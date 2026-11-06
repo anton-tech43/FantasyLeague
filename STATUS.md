@@ -78,14 +78,14 @@ and the notification extension in the archive.
 
 - No full-time articles since 2026-09-20 because no followed club has played since then: the international window runs to the weekend of 10 October. Not a fault.
 - `gd-season-state` last wrote `team_season_state` on 2026-09-07 and that table still lists last season's fixtures. The app only reads it for country follows (switched off) and the unreachable season primer; the "season so far" card comes from the team page. Retire the routine or point it at 2026-27.
-- The `gd-maintenance` cloud environment cannot reach the database directly, so most of its checks come back blocked.
+- The `gd-maintenance` cloud environment (`m-gd-env`) reaches PostgREST and the photo CDN but not raw Postgres (HTTPS-only proxy), so its `cron.*` and catalog checks stay blocked.
 - My Turn copy says he/him for every relationship type (deferred, NEW-9).
 - Privacy policy: new text in [docs/PRIVACY_POLICY_DRAFT.md](./docs/PRIVACY_POLICY_DRAFT.md), not published; Settings opens the site's home page.
 - Usage analytics are built but reach nobody until 2.4 (18) is out; the digest is empty until then.
 
 ## Next
 
-1. Finish the routines' switch to their own narrow credential (goaldigger-routines REBUILD.md, "Switching to routine-ingest"), then rotate the old keys.
+1. Rotate the service key and the DB password (goaldigger-routines REBUILD.md, "Switching to routine-ingest", step 4). Steps 1–3 done 2026-11-06: content routines hold only `ROUTINE_INGEST_KEY`; gd-maintenance has its own environment `m-gd-env`.
 2. Publish the My Turn content (2026-11-04) with `tools/myturn/publish_content.sh`.
 3. Publish the privacy policy at its own URL and match the App Store privacy label to the privacy manifest.
 4. After 2.4 is released, switch the ad set's goal to `activated`.
