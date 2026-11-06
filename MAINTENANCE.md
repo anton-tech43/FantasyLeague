@@ -38,11 +38,11 @@ routine alternatives that cost $0.
 
 ## 1. Environment & access
 
-The routine runs in the cloud (env `gd-env`), on its own checkout — **no
+The routine runs in the cloud (env `m-gd-env`, `env_016ra1L5KJmYjdcBTwXbr6M3`, its own since 2026-11-06; the content routines' `gd-env` holds only the narrow `ROUTINE_INGEST_KEY`), on its own checkout — **no
 `backend/.env`** (it is gitignored). Secrets come from the environment.
 
 ```bash
-# DB (cloud): SUPABASE_DB_URL injected by gd-env
+# DB (cloud): SUPABASE_URL, SUPABASE_SERVICE_KEY, SUPABASE_DB_URL injected by m-gd-env
 psql "$SUPABASE_DB_URL" -c 'select 1'
 # DB (local, when run by hand): set -a && source backend/.env && set +a && \
 #   /opt/homebrew/opt/libpq/bin/psql "$SUPABASE_DB_URL"
@@ -51,7 +51,7 @@ psql "$SUPABASE_DB_URL" -c 'select 1'
 **If the DB is unreachable** (no secret, auth fail, timeout): that IS the finding.
 Report it and push — do not skip the pass silently.
 
-**Known failure mode (first seen 2026-10-06):** `gd-env`'s network egress is HTTPS-to-an-
+**Known failure mode (first seen 2026-10-06, still true in `m-gd-env` 2026-11-06):** the environment's network egress is HTTPS-to-an-
 allowlist only. Raw Postgres on port 5432 (and 6543) to the pooler host times out even
 though `SUPABASE_DB_URL` and credentials are fine: this is the environment's network policy,
 not the database being down. If `psql` hangs/times out but you haven't confirmed the host
@@ -60,15 +60,14 @@ Supabase Data API (`$SUPABASE_URL/rest/v1/<table>` over HTTPS with `$SUPABASE_SE
 same host, not blocked) still work. They cover A1, most of A4, and part of A6/A7 without a
 raw SQL session. They do **not** cover anything in `cron.*`, `pg_stat_activity`, `pg_proc`, or
 `information_schema` (no `public`-schema REST equivalent): A2, A3, and the rest of A8 have no
-fallback and stay blocked until a human adds the pooler host to this environment's allowed
-network egress (environment settings → Network access).
+fallback. Adding `*.pooler.supabase.com` to the allowlist did not help (2026-11-06): the
+proxy carries HTTPS only, so raw Postgres cannot pass whatever the list says.
 
-**Same allowlist blocks `media.api-sports.io` (confirmed 2026-10-09).** The player/manager
+**`media.api-sports.io` was blocked until 2026-11-06** (it now answers 200 from `m-gd-env`, whose allowlist is `*.supabase.co`, `*.pooler.supabase.com`, `media.api-sports.io`, package managers off). The player/manager
 photo CDN used for the placeholder-checksum check (`DATA_SOURCES.md`'s hash table, skill
-§3/3a) gets `CONNECT tunnel failed, response 403` from the agent proxy — not a bad URL, the
-same network policy as the pooler block above. That check is currently un-runnable from
-`gd-env` until a human adds the host to the allowlist; Pass B should report it as skipped,
-not silently pass it.
+§3/3a) used to get `CONNECT tunnel failed, response 403` from the agent proxy — not a bad URL,
+the allowlist. Run the check again; if it ever gets the 403 back, Pass B reports it as skipped,
+not silently passed.
 
 **PostgREST's 1000-row page cap can silently truncate a per-run pull (first seen
 2026-10-09).** A `select` with no per-team filter on a table with >1000 rows (e.g.
@@ -181,5 +180,5 @@ A doc that audits itself twice a week does not go stale.
 
 ---
 
-_Routine: `gd-maintenance` (cloud, `gd-env`), cron `0 6 * * 2,5` (Tue+Fri 08:00
+_Routine: `gd-maintenance` (cloud, `m-gd-env`), cron `0 6 * * 2,5` (Tue+Fri 08:00
 Europe/Stockholm in summer / 07:00 winter). Model: claude-sonnet-5. Created 2026-09-23._
