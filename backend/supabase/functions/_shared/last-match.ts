@@ -8,7 +8,6 @@
 // already read, so no grant, view or RPC was added for it.
 
 import type { StoredGoalEvent } from "./goal-push.ts";
-import { numberWord } from "./stakes-templates.ts";
 
 export type LastMatchState = "win" | "loss" | "draw";
 
@@ -444,17 +443,7 @@ function scoreMeaning(g: SideGoal): string {
   return `Made it ${f}–${a}.`;
 }
 
-// ============================================================
-// The "Say this now:" line under the After card
-// ============================================================
-//
-// Until 2026-11-08 this was renderClubPostMatch's talking point copied over,
-// which knows the score and nothing else: a 3-2 from 0-2 down got "Ask him
-// whether that felt comfortable". Here the goal list is in hand, so the line
-// can carry the fact that made the night (a comeback, a brace, a late winner)
-// and one take on it. Something SHE says, never advice about him. Anything
-// it cannot say for certain falls back to the talking point, which is written
-// in the same voice from the score alone.
+// The "Say this now:" line under the After card lives in say-lines.ts.
 
 /// The name she would say: the league's own when it is one word ("Gabriel",
 /// "Rodri"), otherwise the surname ("Cunha", "Ødegaard", "van Dijk"). An
@@ -471,127 +460,4 @@ export function spokenName(g: SideGoal, info: Map<number, ScorerInfo>): string |
   const last = parts.length - 1;
   const particle = last > 0 && /^(van|von|de|da|di|do|dos|das|der|den|le|la|mac|mc|ten|ter|el)$/i.test(parts[last - 1]);
   return particle ? `${parts[last - 1]} ${parts[last]}` : parts[last];
-}
-
-const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
-const scores = (n: number) => n === 2 ? "scores twice" : n === 3 ? "scores a hat-trick" : `scores ${numberWord(n)} times`;
-
-/// "in stoppage time" / "in the 88th minute".
-const whenIn = (g: SideGoal) => g.shownMinute.includes("+") ? "in stoppage time" : `in ${nth(g)}`;
-
-/// From the first of a run of goals to the end of normal time: "in the last
-/// seven minutes", "in stoppage time", "after the break".
-function window(first: SideGoal): string {
-  if (first.minute >= 90) return " in stoppage time";
-  const left = 90 - Math.floor(first.minute);
-  if (left <= 1) return " in the last minute";
-  if (left <= 15) return ` in the last ${numberWord(left)} minutes`;
-  return first.minute > 45 ? " after the break" : "";
-}
-
-/// The player (never an own goal) with the most of these goals, when he has
-/// at least two, and the first of them.
-function brace(goals: readonly SideGoal[], info: Map<number, ScorerInfo>):
-  { name: string; count: number; first: SideGoal } | null {
-  const by = new Map<string, SideGoal[]>();
-  for (const g of goals) {
-    if (g.isOwnGoal) continue;
-    const name = spokenName(g, info);
-    if (!name) continue;
-    const key = g.playerApiId !== null ? String(g.playerApiId) : name;
-    by.set(key, [...(by.get(key) ?? []), g]);
-  }
-  const best = [...by.values()].sort((a, b) => b.length - a.length)[0];
-  return best && best.length >= 2 ? { name: spokenName(best[0], info)!, count: best.length, first: best[0] } : null;
-}
-
-/// Who scored this goal, for the start of a clause; null for an own goal or
-/// a scorer the feed never named.
-const who = (g: SideGoal | null | undefined, info: Map<number, ScorerInfo>) =>
-  g && !g.isOwnGoal ? spokenName(g, info) : null;
-
-/// The line she can say about the game, from the goals, the half-time score
-/// and the result. `talkingPoint` is the score-only line (renderClubPostMatch)
-/// and is used as it stands after extra time or a shootout, for a cup tie the
-/// night settled (that it settled is the bigger fact), and whenever the goal
-/// list does not add up.
-export function renderSayLine(
-  v: VerdictInput,
-  talkingPoint: string,
-  info: Map<number, ScorerInfo>,
-  knockout = false,
-): string {
-  if (v.unusualFinish || knockout) return talkingPoint;
-  const goals = trustedGoals(v);
-  if (goals.length === 0) return talkingPoint;
-  const { teamScore: gf, oppScore: ga, opponentName: opp } = v;
-  const { down, up } = swings(goals);
-  const deciding = decidingGoal(goals, gf, ga);
-  const last = goals[goals.length - 1];
-  const lateGoal = (g: SideGoal | null): g is SideGoal => !!g && g.minute >= 85;
-  const behindAtHt = !!v.ht && v.ht.mine < v.ht.theirs;
-  const ours = goals.filter((g) => g.ours);
-
-  if (v.state === "win") {
-    if (down && down.by >= 2) {
-      const after = ours.filter((g) => g.minute > down.at.minute);
-      const b = brace(after, info);
-      const winner = who(deciding, info);
-      const turn = b
-        ? `${b.name} ${scores(b.count)}${window(b.first)}`
-        : winner && lateGoal(deciding)
-        ? `${winner} wins it ${whenIn(deciding)}`
-        : `they win ${gf}-${ga}`;
-      return `${cap(numberWord(down.by))} down after ${mins(down.at)}, and ${turn}. That's a proper comeback.`;
-    }
-    if (lateGoal(deciding)) {
-      const w = who(deciding, info);
-      const clause = w ? `${w} wins it ${whenIn(deciding)}` : `the winner comes ${whenIn(deciding)}`;
-      return behindAtHt
-        ? `Behind at half-time, and ${clause}. They never stopped going.`
-        : `${cap(clause)}. Late winners are the best ones.`;
-    }
-    if (behindAtHt) return `Behind at half-time and won ${gf}-${ga}. Whatever was said at the break worked.`;
-    const b = brace(ours, info);
-    if (b) {
-      const haul = b.count === 3 ? `A hat-trick for ${b.name}` : `${cap(numberWord(b.count))} goals for ${b.name}`;
-      return ga === 0 ? `${haul}, and a clean sheet. What a day.` : `${haul} in a ${gf}-${ga} win. What a day.`;
-    }
-    if (ga === 0) {
-      const only = gf === 1 ? who(ours[0], info) : null;
-      return only
-        ? `${cap(only)} with the only goal, and a clean sheet. That'll do.`
-        : `${gf}-0 and a clean sheet. Nothing to complain about there.`;
-    }
-    return talkingPoint;
-  }
-
-  if (v.state === "draw") {
-    if (down && down.by >= 2) {
-      const leveller = who(last, info);
-      return last.ours && lateGoal(last) && leveller
-        ? `${cap(numberWord(down.by))} down, and ${leveller} levels it ${whenIn(last)}. That's character.`
-        : `${cap(numberWord(down.by))} down after ${mins(down.at)}, and they still got back to ${gf}-${ga}. That's character.`;
-    }
-    if (up && up.by >= 2) {
-      return `${cap(numberWord(up.by))} up after ${mins(up.at)}, and it finished ${gf}-${ga}. That should have been won.`;
-    }
-    if (lateGoal(last)) {
-      const leveller = who(last, info);
-      return last.ours
-        ? `${leveller ? `${cap(leveller)} levels it` : "Level"} ${whenIn(last)}. Feels like a win, that.`
-        : `Pegged back ${whenIn(last)}. That one stings.`;
-    }
-    return talkingPoint;
-  }
-
-  // loss
-  if (up && up.by >= 2) {
-    return `${cap(numberWord(up.by))} up after ${mins(up.at)}, and still lost ${gf}-${ga}. That's going to sting.`;
-  }
-  // The deciding goal is not always from level (0-1, 0-2 at 87', 1-2).
-  if (lateGoal(deciding) && deciding.mine === deciding.theirs - 1) {
-    return `Level until ${nth(deciding)}, then ${opp} win it. Cruel.`;
-  }
-  return talkingPoint;
 }

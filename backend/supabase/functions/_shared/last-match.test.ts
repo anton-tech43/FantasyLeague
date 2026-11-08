@@ -6,7 +6,6 @@ import {
   parseFixtureStats,
   pickThreeNumbers,
   renderGoals,
-  renderSayLine,
   renderVerdict,
   type ScorerInfo,
   sideGoals,
@@ -14,6 +13,7 @@ import {
   type VerdictInput,
 } from "./last-match.ts";
 import { decideTake } from "./match-take.ts";
+import { renderSayLine } from "./say-lines.ts";
 
 function assert(c: boolean, m: string): void {
   if (!c) throw new Error("assertion failed: " + m);
@@ -242,7 +242,7 @@ Deno.test("a draw from 0-2 down is not 'Honours even'", () => {
   const late = input({ state: "draw", teamScore: 2, oppScore: 2, ht: { mine: 0, theirs: 2 },
     goals: sideGoals([ev("away", 10), ev("away", 30), ev("home", 60), ev("home", 89)], "home") });
   eq(renderVerdict(late), "From 0-2 down, and level again in the 89th minute.", "late leveller");
-  eq(renderSayLine(late, "x", new Map()), "Two down, and Saka levels it in the 89th minute. That's character.", "late say");
+  eq(renderSayLine(late, "x", new Map()), "Two down after 30 minutes, and Saka levels it in the 89th minute. That's character.", "late say");
 });
 
 Deno.test("a blown 2-0 lead: lost, and drawn", () => {
@@ -256,7 +256,7 @@ Deno.test("a blown 2-0 lead: lost, and drawn", () => {
     goals: sideGoals([ev("home", 10), ev("home", 20), ev("away", 50), ev("away", 90, 2)], "home") });
   eq(renderVerdict(drawn), "Led 2-0, and let it slip in the 90th minute.", "late draw");
   eq(pickThreeNumbers(drawn)[0].caption, "at half-time. And they let it slip.", "half-time");
-  eq(renderSayLine(drawn, "x", new Map()), "Two up after 20 minutes, and it finished 2-2. That should have been won.", "draw say");
+  eq(renderSayLine(drawn, "x", new Map()), "2-0 up after 20 minutes, and pegged back to 2-2 in stoppage time. Should have been won.", "draw say");
 });
 
 Deno.test("a late winner from level keeps its verdict, and names the scorer", () => {
@@ -278,7 +278,7 @@ Deno.test("say line falls back to the talking point when it cannot be sure", () 
     "Through to the last 16. Now it's about who they draw.", "a settled tie says what it settled");
   // 0-1, 0-2 at 87', 1-2: the 87' was not from level.
   const notLevel = input({ state: "loss", teamScore: 1, oppScore: 2, goals: sideGoals([ev("away", 30), ev("away", 87), ev("home", 90, 1)], "home") });
-  eq(renderSayLine(notLevel, "fallback", new Map()), "fallback", "no 'level until' after trailing");
+  eq(renderSayLine(notLevel, "fallback", new Map()), "Saka pulled one back in stoppage time, but it came too late.", "no 'level until' after trailing");
 });
 
 Deno.test("renderGoals: a short list keeps its scorers but claims no running score", () => {
