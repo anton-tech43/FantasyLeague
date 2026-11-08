@@ -977,11 +977,18 @@ struct StandingsEntry: Codable, Identifiable, Equatable {
 /// clubs and "Group A" / "Group B" / etc. for WC countries.
 struct StandingsCard: Codable, Equatable {
     let updatedAt: String?
+    /// API-Football's own stamp on the table (a date, midnight UTC), not when
+    /// the card was built. Nil on cards built before 2026-11-08.
+    let apiUpdatedAt: String?
+    /// Clubs that have played fewer games than the most played.
+    let clubsOnFewerGames: Int?
     let competitionLabel: String
     let entries: [StandingsEntry]
 
     enum CodingKeys: String, CodingKey {
         case updatedAt = "updated_at"
+        case apiUpdatedAt = "api_updated_at"
+        case clubsOnFewerGames = "clubs_on_fewer_games"
         case competitionLabel = "competition_label"
         case entries
     }
@@ -990,6 +997,8 @@ struct StandingsCard: Codable, Equatable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         updatedAt = try? c.decodeIfPresent(String.self, forKey: .updatedAt)
+        apiUpdatedAt = try? c.decodeIfPresent(String.self, forKey: .apiUpdatedAt)
+        clubsOnFewerGames = try? c.decodeIfPresent(Int.self, forKey: .clubsOnFewerGames)
         competitionLabel = try c.decode(String.self, forKey: .competitionLabel)
         entries = (try? c.decode([Lossy<StandingsEntry>].self, forKey: .entries))?
             .compactMap(\.value) ?? []

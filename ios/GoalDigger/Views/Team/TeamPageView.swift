@@ -857,6 +857,7 @@ struct TeamPageView: View {
                         .foregroundColor(.hotRose.opacity(0.7))
                         .padding(.leading, 14)
                     standingsTable(only.entries)
+                    freshnessNote(only)
                     competitionNote(only.competitionLabel)
                 }
             }
@@ -897,8 +898,51 @@ struct TeamPageView: View {
 
         let shown = scope == europe.competitionLabel ? europe : league
         standingsTable(shown.entries)
+        freshnessNote(shown)
         competitionNote(shown.competitionLabel)
     }
+
+    /// "Table as of Sun 8 Nov · 4 clubs have a game in hand", from whichever
+    /// parts the card carries. Right after a match the feed's table can lag by
+    /// hours; this is how she can tell. Nothing at all on older cards.
+    @ViewBuilder
+    private func freshnessNote(_ card: StandingsCard) -> some View {
+        let parts = Self.freshnessParts(card)
+        if !parts.isEmpty {
+            Text(parts.joined(separator: " · "))
+                .font(.jakarta(12, weight: .regular))
+                .foregroundColor(.warmWhite.opacity(0.55))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 14)
+                .accessibilityLabel(parts.joined(separator: ", "))
+        }
+    }
+
+    private static func freshnessParts(_ card: StandingsCard) -> [String] {
+        var parts: [String] = []
+        if let raw = card.apiUpdatedAt, let d = parseISO(raw) {
+            // API-Football stamps a date (midnight UTC), not a time: print the
+            // day in UTC so a phone west of London does not show the day before,
+            // and the time only if the feed ever sends one.
+            var cal = Calendar(identifier: .gregorian)
+            cal.timeZone = TimeZone(identifier: "UTC")!
+            let hm = cal.dateComponents([.hour, .minute], from: d)
+            let midnight = hm.hour == 0 && hm.minute == 0
+            parts.append("Table as of " + (midnight ? tableDayFmt.string(from: d) : kickoffLineFmt.string(from: d)))
+        }
+        if let n = card.clubsOnFewerGames, n > 0 {
+            parts.append(n == 1 ? "1 club has a game in hand" : "\(n) clubs have a game in hand")
+        }
+        return parts
+    }
+
+    private static let tableDayFmt: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = copyLocale
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "EEE d MMM"
+        return f
+    }()
 
     /// One line under the table saying what the competition is, tappable for
     /// the full glossary entry (Anton 2026-10-27). The label can carry a
