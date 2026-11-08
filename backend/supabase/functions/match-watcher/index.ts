@@ -111,13 +111,13 @@ import {
   parseFixtureStats,
   pickThreeNumbers,
   renderGoals,
-  renderSayLine,
   renderVerdict,
   type ScorerInfo,
   type SideStats,
   sideGoals,
   trustedGoals,
 } from "../_shared/last-match.ts";
+import { formBefore, preKickoffTable, redKnownBy, renderSayLine, type SayContext } from "../_shared/say-lines.ts";
 import { decideTake, silenceReason, type Take, takeMarker, type TakeMoment, takeMomentFor } from "../_shared/match-take.ts";
 
 const FINISHED_STATUSES = new Set(["FT", "AET", "PEN"]);
@@ -1166,6 +1166,68 @@ async function deepTableLines(
 
 const LAST_MATCH_TTL_DAYS = 7;
 
+/// What the "Say this now" line knows beyond the match, from rows already in
+/// the database: no API call. Per side, the results before kickoff (the
+/// fetcher's last /fixtures?last=10 for that club), and for both sides the
+/// league positions before kickoff. Anything uncertain is left out, which only
+/// switches off the situations that need it.
+async function sayContexts(
+  supabase: ReturnType<typeof getSupabaseClient>,
+  sides: LastMatchSide[],
+  fx: { fixtureId: number; kickoff: string },
+  apiIdBySlug: Map<string, number>,
+): Promise<Map<string, SayContext>> {
+  const out = new Map<string, SayContext>(sides.map((s) => [s.slug, {}]));
+  if (sides.length === 0) return out;
+  const k = Date.parse(fx.kickoff);
+  const iso = (ms: number) => new Date(ms).toISOString();
+
+  // Form: the newest fetch in the 36 hours before kickoff, and only when
+  // none of the club's games was in play or still to finish between that
+  // fetch and this kickoff (match_status_state), so the list has no gap.
+  for (const side of sides) {
+    const { data: log } = await supabase.from("raw_fetch_logs").select("data, fetched_at")
+      .eq("source", "api_football_fixtures_last").eq("team_id", side.slug)
+      .gte("fetched_at", iso(k - 36 * 3600_000)).lt("fetched_at", fx.kickoff)
+      .order("fetched_at", { ascending: false }).limit(1).maybeSingle();
+    if (!log) continue;
+    const { data: between } = await supabase.from("match_status_state").select("fixture_id")
+      .or(`home_team_id.eq.${side.slug},away_team_id.eq.${side.slug}`)
+      .gte("kickoff_time", iso(Date.parse(log.fetched_at as string) - 3 * 3600_000)).lt("kickoff_time", fx.kickoff)
+      .neq("fixture_id", fx.fixtureId);
+    if ((between ?? []).length > 0) continue;
+    // deno-lint-ignore no-explicit-any
+    out.get(side.slug)!.form = formBefore((log.data as any)?.response, side.apiId, fx.kickoff) || null;
+  }
+
+  // Table: the league positions before kickoff (preKickoffTable), from the
+  // standings the fetcher logged in the 48 hours before and the league
+  // results since.
+  const { data: logs } = await supabase.from("raw_fetch_logs").select("data, fetched_at")
+    .eq("source", "api_football_standings").eq("team_id", sides[0].slug)
+    .gte("fetched_at", iso(k - 48 * 3600_000)).lt("fetched_at", fx.kickoff)
+    .order("fetched_at", { ascending: false }).limit(30);
+  const { data: games } = await supabase.from("match_status_state")
+    .select("fixture_id, status, kickoff_time, home_team_id, away_team_id, home_goals, away_goals")
+    .eq("league_id", 39).gte("kickoff_time", iso(k - 51 * 3600_000)).lt("kickoff_time", fx.kickoff)
+    .neq("fixture_id", fx.fixtureId);
+  const tables = preKickoffTable(
+    (logs ?? []) as Array<{ fetched_at: string; data: unknown }>,
+    (games ?? []).map((g) => ({
+      kickoff: g.kickoff_time as string, status: g.status as string,
+      home: apiIdBySlug.get(g.home_team_id as string) ?? -1, away: apiIdBySlug.get(g.away_team_id as string) ?? -1,
+      hg: g.home_goals as number | null, ag: g.away_goals as number | null,
+    })),
+    fx.kickoff,
+    sides,
+  );
+  for (const side of sides) {
+    const t = tables?.get(side.apiId);
+    if (t) out.get(side.slug)!.table = t;
+  }
+  return out;
+}
+
 interface LastMatchSide {
   slug: string;
   mySide: "home" | "away";
@@ -1194,6 +1256,8 @@ async function writeLastMatch(
   ht: { home: number; away: number },
   events: StoredGoalEvent[] | null | undefined,
   apiKey: string,
+  snapshots: Record<string, unknown> | null | undefined,
+  apiIdBySlug: Map<string, number>,
 ): Promise<Map<number, SideStats> | undefined> {
   let stats: Map<number, SideStats> | undefined;
   try {
@@ -1214,10 +1278,23 @@ async function writeLastMatch(
         });
       }
     }
+    const sayCtx = await sayContexts(supabase, sides, fx, apiIdBySlug)
+      .catch((e) => {
+        console.warn(`say line context fixture=${fx.fixtureId} failed (non-fatal):`, e instanceof Error ? e.message : String(e));
+        return new Map<string, SayContext>();
+      });
     for (const side of sides) {
       const page = pages.find((p) => p.team_id === side.slug);
       if (!page?.content) continue;
       const goals = sideGoals(events, side.mySide);
+      const theirSide = side.mySide === "home" ? "away" : "home";
+      const ctx: SayContext = {
+        ...sayCtx.get(side.slug),
+        seed: `${fx.fixtureId}:${side.slug}`,
+        venue: side.venue,
+        kickoff: fx.kickoff,
+        redBy: { mine: redKnownBy(snapshots, side.mySide), theirs: redKnownBy(snapshots, theirSide) },
+      };
       const v = {
         teamName: side.name, opponentName: side.oppName, state: side.state,
         teamScore: side.gf, oppScore: side.ga,
@@ -1238,7 +1315,7 @@ async function writeLastMatch(
         opp_score: side.ga,
         state: side.state,
         verdict: renderVerdict(v),
-        talking_point: renderSayLine(v, side.talkingPoint, info, side.knockout),
+        talking_point: renderSayLine(v, side.talkingPoint, info, side.knockout, ctx),
         // A list short of the score keeps its scorers but no running score.
         goals: renderGoals(goals, side.name, side.oppName, fx.kickoff, info, trustedGoals(v).length === goals.length),
         numbers: pickThreeNumbers(v),
@@ -3177,6 +3254,8 @@ async function handleRequest(req: Request): Promise<Response> {
                 htLm,
                 (goalEventsStored ?? prior?.goal_events) as StoredGoalEvent[] | null | undefined,
                 apiFootballKey,
+                (prior?.stat_snapshots as Record<string, unknown> | null | undefined) ?? null,
+                apiIdBySlug,
               );
             }
 
