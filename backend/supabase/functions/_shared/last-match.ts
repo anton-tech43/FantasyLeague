@@ -456,13 +456,16 @@ function scoreMeaning(g: SideGoal): string {
 // it cannot say for certain falls back to the talking point, which is written
 // in the same voice from the score alone.
 
-/// The name she would say: the league's own when it is not just the full
-/// name again ("Gabriel", "Rodri"), otherwise the surname ("Cunha", "van
-/// Dijk"). An initial from the feed ("D. Malen") is dropped.
+/// The name she would say: the league's own when it is one word ("Gabriel",
+/// "Rodri"), otherwise the surname ("Cunha", "Ødegaard", "van Dijk"). An
+/// initial from the feed ("D. Malen") is dropped.
+// ponytail: a two-word known name ("João Pedro") comes out as its last word.
+// Upgrade: a verified spoken-name column if that one ever scores.
 export function spokenName(g: SideGoal, info: Map<number, ScorerInfo>): string | null {
   const i = g.playerApiId !== null ? info.get(g.playerApiId) : undefined;
-  const full = (i?.name ?? g.player ?? "").trim();
-  if (i?.knownAs && i.knownAs.trim() !== full) return i.knownAs.trim();
+  const known = (i?.knownAs ?? "").trim();
+  if (known && !/\s/.test(known)) return known;
+  const full = (known || i?.name || g.player || "").trim();
   const parts = full.split(/\s+/).filter((w) => w && !/^\p{Lu}\.$/u.test(w));
   if (parts.length === 0) return null;
   const last = parts.length - 1;
@@ -557,7 +560,7 @@ export function renderSayLine(
     if (ga === 0) {
       const only = gf === 1 ? who(ours[0], info) : null;
       return only
-        ? `${only} with the only goal, and a clean sheet. That'll do.`
+        ? `${cap(only)} with the only goal, and a clean sheet. That'll do.`
         : `${gf}-0 and a clean sheet. Nothing to complain about there.`;
     }
     return talkingPoint;
@@ -576,7 +579,7 @@ export function renderSayLine(
     if (lateGoal(last)) {
       const leveller = who(last, info);
       return last.ours
-        ? `${leveller ? `${leveller} levels it` : "Level"} ${whenIn(last)}. Feels like a win, that.`
+        ? `${leveller ? `${cap(leveller)} levels it` : "Level"} ${whenIn(last)}. Feels like a win, that.`
         : `Pegged back ${whenIn(last)}. That one stings.`;
     }
     return talkingPoint;

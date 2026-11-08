@@ -294,6 +294,8 @@ Deno.test("spokenName: the name she would say", () => {
   eq(spokenName(g("Matheus Cunha", 1), new Map([[1, { name: "Matheus Cunha", knownAs: "Matheus Cunha" }]])), "Cunha", "known_as = full name → surname");
   eq(spokenName(g("Gabriel", 2), new Map([[2, { name: "Gabriel Magalhães", knownAs: "Gabriel" }]])), "Gabriel", "league's own short name");
   eq(spokenName(g("Virgil van Dijk"), new Map()), "van Dijk", "particle kept");
+  eq(spokenName(g("M. Ødegaard", 3), new Map([[3, { name: "M. Ødegaard", knownAs: "Martin Ødegaard" }]])), "Ødegaard", "full known name → surname");
+  eq(spokenName(g("E. Le Fée", 4), new Map([[4, { name: "E. Le Fée", knownAs: "Enzo Le Fée" }]])), "Le Fée", "Le kept");
 });
 
 Deno.test("verdicts fit two rows and say lines are hers to say, across every branch", () => {
