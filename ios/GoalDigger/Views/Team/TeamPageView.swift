@@ -931,7 +931,10 @@ struct TeamPageView: View {
             parts.append("Table as of " + (midnight ? tableDayFmt.string(from: d) : kickoffLineFmt.string(from: d)))
         }
         if let n = card.clubsOnFewerGames, n > 0 {
-            parts.append(n == 1 ? "1 club has a game in hand" : "\(n) clubs have a game in hand")
+            // Four or more clubs behind is a round still being played, not
+            // games in hand: on a Sunday afternoon half the league is on P-1.
+            parts.append(n >= 4 ? "\(n) clubs still to play this round"
+                         : n == 1 ? "1 club has a game in hand" : "\(n) clubs have a game in hand")
         }
         return parts
     }
