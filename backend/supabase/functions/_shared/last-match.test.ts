@@ -6,10 +6,14 @@ import {
   parseFixtureStats,
   pickThreeNumbers,
   renderGoals,
+  renderSayLine,
   renderVerdict,
+  type ScorerInfo,
   sideGoals,
+  spokenName,
   type VerdictInput,
 } from "./last-match.ts";
+import { decideTake } from "./match-take.ts";
 
 function assert(c: boolean, m: string): void {
   if (!c) throw new Error("assertion failed: " + m);
@@ -165,4 +169,169 @@ Deno.test("a goal list that does not add up is not trusted for the winner's minu
   const goals = sideGoals([ev("home", 86), ev("home", 90)], "home");
   const v = input({ teamScore: 1, oppScore: 0, goals, mine: { shots: 18 }, theirs: { shots: 12 } });
   eq(renderVerdict(v), "A clean sheet, and Leeds hardly got a look in.", "no phantom late winner");
+});
+
+// ─── Comebacks and blown leads (2026-11-08) ──────────────────────────────────
+// Man Utd 3-2 AS Roma, fixture 1635695, 3 Nov: Roma 11', 17' (pen), United 58'
+// (pen), 83', 86'. The After card said only "Won it in the 86th minute." and
+// "Ask him whether that felt comfortable, or closer than the scoreline says".
+// match_status_state.goal_events and stat_snapshots, verbatim (read-only).
+const ROMA_EVENTS: StoredGoalEvent[] = [
+  { side: "away", extra: null, minute: 11, player: "Matias Soule", isOwnGoal: false, isPenalty: false, playerApiId: 323936 },
+  { side: "away", extra: null, minute: 17, player: "Donyell Malen", isOwnGoal: false, isPenalty: true, playerApiId: 249 },
+  { side: "home", extra: null, minute: 58, player: "Bruno Fernandes", isOwnGoal: false, isPenalty: true, playerApiId: 1485 },
+  { side: "home", extra: null, minute: 83, player: "Matheus Cunha", isOwnGoal: false, isPenalty: false, playerApiId: 1165 },
+  { side: "home", extra: null, minute: 86, player: "Matheus Cunha", isOwnGoal: false, isPenalty: false, playerApiId: 1165 },
+];
+const MU_FT = { xg: 2.8, red: 1, fouls: 10, saves: 2, shots: 15, yellow: 3, corners: 3, onTarget: 6, possession: 53 };
+const RO_FT = { xg: 1.59, red: 0, fouls: 14, saves: 2, shots: 7, yellow: 3, corners: 1, onTarget: 4, possession: 47 };
+const MU_HT = { xg: 0.16, red: 0, fouls: 3, saves: 1, shots: 5, yellow: 1, corners: 0, onTarget: 1, possession: 54 };
+const RO_HT = { xg: 1.4, red: 0, fouls: 9, saves: 1, shots: 6, yellow: 3, corners: 1, onTarget: 3, possession: 46 };
+// players rows as writeLastMatch reads them (known_as = the full name here).
+const ROMA_INFO = new Map<number, ScorerInfo>([
+  [249, { name: "D. Malen" }],
+  [1485, { name: "Bruno Fernandes", knownAs: "Bruno Fernandes" }],
+  [1165, { name: "Matheus Cunha", knownAs: "Matheus Cunha" }],
+]);
+
+const BANNED_SAY = (l: string) =>
+  /^(Ask him whether|Give him|Let him|He )/.test(l) || /\bhow he\b/i.test(l) || /\b(he|him)\b/i.test(l);
+
+Deno.test("Man Utd 3-2 Roma: the comeback from 0-2 is the verdict and the line to say", () => {
+  const mu = input({ teamName: "Man Utd", opponentName: "AS Roma", teamScore: 3, oppScore: 2, ht: { mine: 0, theirs: 2 },
+    goals: sideGoals(ROMA_EVENTS, "home"), mine: MU_FT, theirs: RO_FT });
+  eq(renderVerdict(mu), "From 0-2 down after 17 minutes, won it in the 86th minute.", "united verdict");
+  const say = renderSayLine(mu, "the old score-only line", ROMA_INFO);
+  eq(say, "Two down after 17 minutes, and Cunha scores twice in the last seven minutes. That's a proper comeback.", "united say");
+  assert(!BANNED_SAY(say), "her line, not advice about him");
+  const n = pickThreeNumbers(mu);
+  eq(n[0], { value: "0–2", caption: "at half-time. And they still won it." }, "the half-time number tells the comeback");
+  assert(!n.some((r) => r.caption === "at half-time."), "no bare half-time caption");
+  // The live take called this turned_it_round; the verdict must agree.
+  const take = decideTake("ft", { name: "Man Utd", stats: MU_FT }, { name: "AS Roma", stats: RO_FT },
+    { mine: 3, theirs: 2, ht: { mine: 0, theirs: 2 } }, { mine: MU_HT, theirs: RO_HT });
+  eq(take?.kind, "turned_it_round", "live take");
+  assert(/down|behind/i.test(renderVerdict(mu)), "verdict and take agree");
+
+  const roma = input({ teamName: "AS Roma", opponentName: "Man Utd", state: "loss", teamScore: 2, oppScore: 3,
+    ht: { mine: 2, theirs: 0 }, goals: sideGoals(ROMA_EVENTS, "away"), mine: RO_FT, theirs: MU_FT });
+  eq(renderVerdict(roma), "Led 2-0, and still lost it in the 86th minute.", "roma verdict");
+  eq(renderSayLine(roma, "x", ROMA_INFO), "Two up after 17 minutes, and still lost 2-3. That's going to sting.", "roma say");
+  eq(pickThreeNumbers(roma).find((r) => r.value === "2–0")?.caption, "at half-time. And they still lost.", "roma half-time");
+});
+
+Deno.test("a comeback the half-time score cannot see: 0-0, then 0-2, then 3-2", () => {
+  const goals = sideGoals([ev("away", 55), ev("away", 60), ev("home", 70), ev("home", 80), ev("home", 88)], "home");
+  const v = input({ teamScore: 3, oppScore: 2, ht: { mine: 0, theirs: 0 }, goals });
+  eq(renderVerdict(v), "From 0-2 down after 60 minutes, won it in the 88th minute.", "late winner variant");
+  // Every goal is "B. Saka" in this fixture: a hat-trick after the 0-2.
+  eq(renderSayLine(v, "x", new Map()), "Two down after 60 minutes, and Saka scores a hat-trick after the break. That's a proper comeback.", "say");
+  const early = input({ teamScore: 3, oppScore: 2, ht: { mine: 0, theirs: 0 },
+    goals: sideGoals([ev("away", 5), ev("away", 9), ev("home", 30, null, { playerApiId: 1 }), ev("home", 50, null, { playerApiId: 2, player: "K. Havertz" }), ev("home", 70, null, { playerApiId: 3, player: "Gabriel Magalhães" })], "home") });
+  eq(renderVerdict(early), "From 0-2 down after 9 minutes to win 3-2.", "not late");
+  eq(renderSayLine(early, "x", new Map([[3, { name: "Gabriel Magalhães", knownAs: "Gabriel" }]])),
+    "Two down after 9 minutes, and they win 3-2. That's a proper comeback.", "no brace, no late winner");
+});
+
+Deno.test("a draw from 0-2 down is not 'Honours even'", () => {
+  const goals = sideGoals([ev("away", 10), ev("away", 30), ev("home", 60), ev("home", 75)], "home");
+  const v = input({ state: "draw", teamScore: 2, oppScore: 2, ht: { mine: 0, theirs: 2 }, goals });
+  eq(renderVerdict(v), "From 0-2 down after 30 minutes, and pulled it back to 2-2.", "verdict");
+  eq(pickThreeNumbers(v)[0], { value: "0–2", caption: "at half-time. They fought back to draw." }, "half-time");
+  eq(renderSayLine(v, "x", new Map()), "Two down after 30 minutes, and they still got back to 2-2. That's character.", "say");
+  const late = input({ state: "draw", teamScore: 2, oppScore: 2, ht: { mine: 0, theirs: 2 },
+    goals: sideGoals([ev("away", 10), ev("away", 30), ev("home", 60), ev("home", 89)], "home") });
+  eq(renderVerdict(late), "From 0-2 down, and level again in the 89th minute.", "late leveller");
+  eq(renderSayLine(late, "x", new Map()), "Two down, and Saka levels it in the 89th minute. That's character.", "late say");
+});
+
+Deno.test("a blown 2-0 lead: lost, and drawn", () => {
+  const goals = sideGoals([ev("home", 10), ev("home", 20), ev("away", 50), ev("away", 60), ev("away", 75)], "home");
+  const v = input({ state: "loss", teamScore: 2, oppScore: 3, ht: { mine: 2, theirs: 0 }, goals,
+    mine: { shots: 14 }, theirs: { shots: 6 } });
+  // Before the "had the chances" line: the lead is the bigger fact.
+  eq(renderVerdict(v), "Led 2-0 after 20 minutes, and still lost 2-3.", "loss verdict");
+  eq(renderSayLine(v, "x", new Map()), "Two up after 20 minutes, and still lost 2-3. That's going to sting.", "loss say");
+  const drawn = input({ state: "draw", teamScore: 2, oppScore: 2, ht: { mine: 2, theirs: 0 },
+    goals: sideGoals([ev("home", 10), ev("home", 20), ev("away", 50), ev("away", 90, 2)], "home") });
+  eq(renderVerdict(drawn), "Led 2-0, and let it slip in the 90th minute.", "late draw");
+  eq(pickThreeNumbers(drawn)[0].caption, "at half-time. And they let it slip.", "half-time");
+  eq(renderSayLine(drawn, "x", new Map()), "Two up after 20 minutes, and it finished 2-2. That should have been won.", "draw say");
+});
+
+Deno.test("a late winner from level keeps its verdict, and names the scorer", () => {
+  const goals = sideGoals([ev("home", 23), ev("away", 61), ev("home", 88)], "home");
+  const v = input({ goals, mine: { shots: 6 }, theirs: { shots: 9 } });
+  eq(renderVerdict(v), "Won it in the 88th minute.", "unchanged");
+  eq(renderSayLine(v, "x", new Map()), "Saka wins it in the 88th minute. Late winners are the best ones.", "say");
+  const behind = input({ ht: { mine: 0, theirs: 1 }, goals: sideGoals([ev("away", 23), ev("home", 61), ev("home", 88)], "home") });
+  eq(renderVerdict(behind), "Behind at half-time, and won it in the 88th minute.", "behind at the break, late winner");
+  eq(renderSayLine(behind, "x", new Map()), "Behind at half-time, and Saka wins it in the 88th minute. They never stopped going.", "say");
+});
+
+Deno.test("say line falls back to the talking point when it cannot be sure", () => {
+  const short = input({ teamScore: 3, oppScore: 2, goals: sideGoals([ev("away", 11), ev("home", 86)], "home") });
+  eq(renderSayLine(short, "fallback", new Map()), "fallback", "a goal list short of the score");
+  eq(renderSayLine({ ...short, unusualFinish: true }, "fallback", new Map()), "fallback", "extra time");
+  const cup = input({ goals: sideGoals([ev("home", 23), ev("away", 61), ev("home", 88)], "home") });
+  eq(renderSayLine(cup, "Through to the last 16. Now it's about who they draw.", new Map(), true),
+    "Through to the last 16. Now it's about who they draw.", "a settled tie says what it settled");
+  // 0-1, 0-2 at 87', 1-2: the 87' was not from level.
+  const notLevel = input({ state: "loss", teamScore: 1, oppScore: 2, goals: sideGoals([ev("away", 30), ev("away", 87), ev("home", 90, 1)], "home") });
+  eq(renderSayLine(notLevel, "fallback", new Map()), "fallback", "no 'level until' after trailing");
+});
+
+Deno.test("renderGoals: a short list keeps its scorers but claims no running score", () => {
+  const goals = sideGoals([ev("away", 11), ev("home", 86, null, { playerApiId: 7, isPenalty: true })], "home");
+  const out = renderGoals(goals, "Man Utd", "AS Roma", "2026-11-03T20:00:00Z",
+    new Map([[7, { name: "Bruno Fernandes", number: 8, goals: 4, statsUpdatedAt: "2026-11-03T05:00:00Z" }]]), false);
+  eq(out.map((g) => [g.score, g.line]), [["AS Roma", "A goal for AS Roma."], ["Man Utd", "Scored from the penalty spot."]], "no score, no count");
+});
+
+Deno.test("spokenName: the name she would say", () => {
+  const g = (player: string, id: number | null = null) => sideGoals([ev("home", 10, null, { player, playerApiId: id })], "home")[0];
+  eq(spokenName(g("D. Malen"), new Map()), "Malen", "initial dropped");
+  eq(spokenName(g("Matheus Cunha", 1), new Map([[1, { name: "Matheus Cunha", knownAs: "Matheus Cunha" }]])), "Cunha", "known_as = full name → surname");
+  eq(spokenName(g("Gabriel", 2), new Map([[2, { name: "Gabriel Magalhães", knownAs: "Gabriel" }]])), "Gabriel", "league's own short name");
+  eq(spokenName(g("Virgil van Dijk"), new Map()), "van Dijk", "particle kept");
+});
+
+Deno.test("verdicts fit two rows and say lines are hers to say, across every branch", () => {
+  // The longest names a card has carried, and a long European one.
+  const names = ["Crystal Palace", "Paris Saint Germain"];
+  const shapes: [number, number, StoredGoalEvent[]][] = [];
+  const H = (m: number, x: number | null = null) => ev("home", m, x);
+  const A = (m: number, x: number | null = null) => ev("away", m, x);
+  for (const list of [
+    [A(11), A(17), H(58), H(83), H(86)], [A(55), A(60), H(70), H(80), H(90, 4)], [A(5), A(9), H(30), H(50), H(70)],
+    [A(10), A(30), H(60), H(75)], [A(10), A(30), H(60), H(89)], [H(10), H(20), A(50), A(60), A(75)],
+    [H(10), H(20), A(50), A(60), A(88)], [H(10), H(20), A(50), A(90, 2)], [H(10), H(20), A(50), A(60)],
+    [H(23), A(61), H(88)], [A(23), H(61), H(88)], [A(30), H(60), H(70)], [H(5), H(50)], [H(40)], [H(5), H(20), H(60), A(70)],
+    [A(30), H(89)], [H(30), A(89)], [A(30), A(87), H(90, 1)], [H(1), A(2)], [], [A(10), A(20), A(30), H(40), H(50), H(60)],
+  ]) {
+    const h = list.filter((e) => e.side === "home").length, a = list.length - h;
+    shapes.push([h, a, list]);
+  }
+  for (const [h, a, list] of shapes) {
+    for (const side of ["home", "away"] as const) {
+      const [gf, ga] = side === "home" ? [h, a] : [a, h];
+      const ht = list.filter((e) => e.minute! <= 45);
+      const hh = ht.filter((e) => e.side === side).length;
+      for (const [teamName, opponentName] of [[names[1], names[0]], [names[0], names[1]]]) {
+        for (const stats of [{}, { mine: { shots: 4, onTarget: 1 }, theirs: { shots: 20, onTarget: 0 } }]) {
+          const v = input({ teamName, opponentName, teamScore: gf, oppScore: ga, state: gf > ga ? "win" : gf < ga ? "loss" : "draw",
+            ht: { mine: hh, theirs: ht.length - hh }, goals: sideGoals(list, side), ...stats });
+          const verdict = renderVerdict(v);
+          // ponytail: about 80 characters of Cormorant fill two rows at the
+          // 18pt design size on a phone; past that MatchdayView.verdictSize
+          // steps the type down (to 12pt) rather than add a row. Upgrade: a
+          // width check against the font metrics if a verdict gets longer.
+          assert(verdict.length <= 80, `too long for two rows (${verdict.length}): ${verdict}`);
+          const say = renderSayLine(v, "fallback", new Map());
+          assert(!BANNED_SAY(say), `coaching line: ${say}`);
+          assert(!/[–—]/.test(verdict + say), "no dashes");
+        }
+      }
+    }
+  }
 });

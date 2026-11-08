@@ -111,10 +111,12 @@ import {
   parseFixtureStats,
   pickThreeNumbers,
   renderGoals,
+  renderSayLine,
   renderVerdict,
   type ScorerInfo,
   type SideStats,
   sideGoals,
+  trustedGoals,
 } from "../_shared/last-match.ts";
 import { decideTake, silenceReason, type Take, takeMarker, type TakeMoment, takeMomentFor } from "../_shared/match-take.ts";
 
@@ -1177,6 +1179,9 @@ interface LastMatchSide {
   state: LastMatchState;
   fallback: string;
   talkingPoint: string;
+  /// The night settled a cup tie, so the talking point (through, out, won it)
+  /// outranks anything the goals could say.
+  knockout: boolean;
 }
 
 /// The Matchday tab's "After" card, merged into team_pages.content.cards like
@@ -1200,11 +1205,12 @@ async function writeLastMatch(
     const info = new Map<number, ScorerInfo>();
     if (ids.length > 0) {
       const { data } = await supabase
-        .from("players").select("api_player_id, name, number, goals, stats_updated_at").in("api_player_id", ids);
+        .from("players").select("api_player_id, name, number, goals, stats_updated_at, known_as").in("api_player_id", ids);
       for (const r of data ?? []) {
         info.set(r.api_player_id as number, {
           name: r.name as string | null, number: r.number as number | null,
           goals: r.goals as number | null, statsUpdatedAt: r.stats_updated_at as string | null,
+          knownAs: r.known_as as string | null,
         });
       }
     }
@@ -1232,8 +1238,9 @@ async function writeLastMatch(
         opp_score: side.ga,
         state: side.state,
         verdict: renderVerdict(v),
-        talking_point: side.talkingPoint,
-        goals: renderGoals(goals, side.name, side.oppName, fx.kickoff, info),
+        talking_point: renderSayLine(v, side.talkingPoint, info, side.knockout),
+        // A list short of the score keeps its scorers but no running score.
+        goals: renderGoals(goals, side.name, side.oppName, fx.kickoff, info, trustedGoals(v).length === goals.length),
         numbers: pickThreeNumbers(v),
         expires_at: new Date(Date.now() + LAST_MATCH_TTL_DAYS * 86_400_000).toISOString(),
       };
@@ -3146,6 +3153,7 @@ async function handleRequest(req: Request): Promise<Response> {
                   state: pmState,
                   fallback: card.text,
                   talkingPoint: card.talking_point,
+                  knockout: side.through !== null,
                 });
               }
               // The Matchday tab's "After" card, after post_match so it reads
