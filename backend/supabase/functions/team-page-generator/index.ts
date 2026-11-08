@@ -37,6 +37,7 @@ import {
   PREDICTIONS_SOURCE,
 } from "../_shared/matchup-card.ts";
 import { classifyBestThird, type GroupThirdBounds } from "../_shared/best-third.ts";
+import { standingsFreshness } from "../_shared/standings-freshness.ts";
 import { classifyExactForTeam, coarseThirdPointsBounds, type GroupTeam, type RemainingGame } from "../_shared/group-scenarios.ts";
 import { guaranteedExactlyThird } from "../_shared/detect-consequences.ts";
 import { describeSubstitution, injuryList, formatSquadStats, pickFeaturedPlayers, type PlayerStatRow } from "../_shared/featured-players.ts";
@@ -298,7 +299,10 @@ function buildStandingsCard(
   });
 
   return {
+    // updated_at is when this card was built; api_updated_at (a date) and
+    // clubs_on_fewer_games say how current the table itself is.
     updated_at: now,
+    ...standingsFreshness(entries),
     competition_label: competitionLabel,
     entries: mapped,
   };
