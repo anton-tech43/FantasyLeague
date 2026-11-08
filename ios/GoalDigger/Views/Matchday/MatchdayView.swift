@@ -223,6 +223,21 @@ extension MatchdaySection {
             && opening(lastFinished: now - 2 * h, nextKickoff: now + 20 * h, now: now) == .before
             && opening(lastFinished: now - 2 * h, nextKickoff: nil, now: now) == .after
             && opening(lastFinished: nil, nextKickoff: nil, now: now) == .before
+            && goalRowsCheck()
+    }
+
+    /// The After goal list: scores in the title's order, pen marks.
+    private static func goalRowsCheck() -> Bool {
+        typealias G = LastMatchCard.Goal
+        let theirs = G(ours: false, team: "Leeds", player: "Own goal", apiPlayerId: nil, number: nil,
+                       minute: "38'", score: "2–0 Leeds", line: "Gabriel put it in his own net.")
+        let pen = G(player: "B. Saka", apiPlayerId: nil, number: 7, minute: "56'", score: "1–2 Arsenal",
+                    line: "Scored from the penalty spot.")
+        return GoalList.runningScore(theirs, awayFirst: false) == "0–2"
+            && GoalList.runningScore(theirs, awayFirst: true) == "2–0"
+            && GoalList.runningScore(pen, awayFirst: true) == "2–1"
+            && GoalList.name(pen) == "Saka (pen)"
+            && GoalList.name(theirs) == "Own goal"
     }
     #endif
 }
@@ -238,8 +253,10 @@ private struct AfterView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
+                // Hugs its content now: score, verdict and every goal on the
+                // first screen with the line to say (Anton, 2026-11-08: the
+                // 82% card left the first screen too thin).
                 ResultCard(card: card, team: team)
-                    .containerRelativeFrame(.vertical) { h, _ in h * 0.82 }
 
                 OutlinedBox(label: "Say this now:", compact: true) {
                     Quote(text: card.talkingPoint, size: 13.5)
@@ -329,19 +346,90 @@ private struct ResultCard: View {
             : "\(us) \(card.teamScore)-\(card.oppScore) \(them)"
     }
 
+    @State private var width: CGFloat = 0
+
     var body: some View {
-        MatchdayCard(title: scoreLine, text: card.verdict, fill: fill, ink: ink)
+        VStack(alignment: .leading, spacing: 14) {
+            MatchdayCard.Words(title: scoreLine, text: card.verdict, width: width - 36, arrow: false)
+            if !card.goals.isEmpty {
+                Rectangle().fill(ink.opacity(0.35)).frame(height: 1).accessibilityHidden(true)
+                GoalList(goals: card.goals, awayFirst: card.venue == "away", ink: ink)
+            }
+        }
+        .foregroundColor(ink)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 26)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(fill)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Matchday's one card shape (Anton's design, 2026-10-07): rounded, 82% of the
-/// screen so the next card shows below it, a title in League Spartan Bold and
+/// Every goal under the verdict, in the order they went in: minute, scorer,
+/// and the score it made, read the way the title reads (home side first).
+/// Her side's scorers in bold. The pager further down keeps the stickers and
+/// the line about each goal.
+private struct GoalList: View {
+    let goals: [LastMatchCard.Goal]
+    let awayFirst: Bool
+    let ink: Color
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 6) {
+            ForEach(Array(goals.enumerated()), id: \.offset) { _, g in
+                let score = Self.runningScore(g, awayFirst: awayFirst)
+                GridRow {
+                    Text(g.minute)
+                        .font(.jakarta(13, weight: .semiBold))
+                        .monospacedDigit()
+                    Text(Self.name(g))
+                        .font(.jakarta(14, weight: g.ours ? .bold : .regular))
+                        .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(score ?? "")
+                        .font(.jakarta(13, weight: .semiBold))
+                        .monospacedDigit()
+                        .gridColumnAlignment(.trailing)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(Self.name(g)), \(g.minute.replacingOccurrences(of: "'", with: "")) minutes\(score.map { ", \($0)" } ?? "")")
+            }
+        }
+        .foregroundColor(ink)
+    }
+
+    /// "Saka (pen)", "Own goal". The card has no penalty flag, only the line
+    /// last-match.ts writes for one ("... from the penalty spot").
+    static func name(_ g: LastMatchCard.Goal) -> String {
+        // ponytail: string match on generated copy. Upgrade: a `penalty` bool
+        // on LastMatchGoal in _shared/last-match.ts, read here.
+        let name = ScorerPager.shortName(g.player)
+        return g.line.localizedCaseInsensitiveContains("penalty spot") ? "\(name) (pen)" : name
+    }
+
+    /// The goal's own score ("2–1 Leeds": the scoring side first) turned into
+    /// the title's order. Read per goal rather than counted, so a goal the
+    /// decoder dropped cannot shift every score after it.
+    static func runningScore(_ g: LastMatchCard.Goal, awayFirst: Bool) -> String? {
+        let nums = g.score.split(whereSeparator: { !$0.isNumber }).prefix(2).compactMap { Int($0) }
+        guard nums.count == 2 else { return nil }
+        let (us, them) = g.ours ? (nums[0], nums[1]) : (nums[1], nums[0])
+        return awayFirst ? "\(them)–\(us)" : "\(us)–\(them)"
+    }
+}
+
+/// Matchday's one card shape (Anton's design, 2026-10-07): rounded, a share of
+/// the screen so the next card shows below it, a title in League Spartan Bold and
 /// one or two serif lines under it. The result card on After, and each of the
 /// three Pre-game cards on Before, with a thin arrow when it is something to
 /// press.
 struct MatchdayCard: View {
-    /// Before's cards: 90% of the screen, more room around the words than the
-    /// result card's 82% (Anton, 2026-10-08).
+    /// Before's cards: 90% of the screen (Anton, 2026-10-08). After's result
+    /// card hugs its content instead (ResultCard).
     static let beforeHeight: CGFloat = 0.9
     /// Matchday's edge: the cards on both halves are the same width.
     static let edge: CGFloat = 16
@@ -351,11 +439,17 @@ struct MatchdayCard: View {
     let fill: Color
     let ink: Color
     var arrow = false
-    @Environment(\.dynamicTypeSize) private var typeSize
 
-    var body: some View {
-        GeometryReader { geo in
-            let width = geo.size.width - 36
+    /// The title in League Spartan Bold and the serif verdict under it.
+    struct Words: View {
+        let title: String
+        let text: String
+        /// The verdict's measure, for sizing it onto two rows.
+        let width: CGFloat
+        let arrow: Bool
+        @Environment(\.dynamicTypeSize) private var typeSize
+
+        var body: some View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title)
                     .font(.spartanBold(30))
@@ -367,11 +461,17 @@ struct MatchdayCard: View {
                     .minimumScaleFactor(0.7)
                     .fixedSize(horizontal: false, vertical: true)
                 if !text.isEmpty {
-                    Text(Self.verdict(text, size: Self.verdictSize(text, width: width)))
+                    Text(MatchdayCard.verdict(text, size: width > 0 ? MatchdayCard.verdictSize(text, width: width) : 18))
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+        }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            Words(title: title, text: text, width: geo.size.width - 36, arrow: arrow)
             .foregroundColor(ink)
             .padding(.horizontal, 18)
             .frame(width: geo.size.width, height: geo.size.height, alignment: .leading)
@@ -561,8 +661,12 @@ private struct ScorerPager: View {
     /// "7. Bukayo Saka". The feed abbreviates some first names ("B. Saka"),
     /// and "7. B. Saka" reads like a list, so an initial is dropped.
     private func nameLine(_ g: LastMatchCard.Goal) -> String {
-        let name = g.player.replacingOccurrences(of: #"^\p{Lu}\.\s+"#, with: "", options: .regularExpression)
+        let name = Self.shortName(g.player)
         return g.number.map { "\($0). \(name)" } ?? name
+    }
+
+    static func shortName(_ player: String) -> String {
+        player.replacingOccurrences(of: #"^\p{Lu}\.\s+"#, with: "", options: .regularExpression)
     }
 }
 
@@ -601,7 +705,8 @@ private struct NumbersGrid: View {
 
 #if DEBUG
 extension LastMatchCard {
-    /// `-gdLastMatch late|crush|bore|unlucky`: the mockup's four games, so
+    /// `-gdLastMatch late|crush|bore|unlucky|comeback`: the mockup's four
+    /// games and an away comeback with a penalty and an own goal, so
     /// After can be checked before match-watcher has written a real card.
     static var debugSample: LastMatchCard? {
         let args = ProcessInfo.processInfo.arguments
@@ -611,9 +716,9 @@ extension LastMatchCard {
         let kickoff = iso.string(from: Date.gdNow.addingTimeInterval(-4 * 3600))
         let expires = iso.string(from: Date.gdNow.addingTimeInterval(7 * 86_400))
         func card(_ gf: Int, _ ga: Int, _ state: TeamPostMatchCard.TeamPostMatchState, _ verdict: String, _ tp: String,
-                  _ goals: [Goal], _ numbers: [(String, String)]) -> LastMatchCard {
+                  _ goals: [Goal], _ numbers: [(String, String)], venue: String = "home") -> LastMatchCard {
             LastMatchCard(fixtureId: 9_000_000 + gf * 10 + ga, kickoff: kickoff, finishedAt: finished, competition: nil,
-                          opponent: "Leeds", venue: "home", teamScore: gf, oppScore: ga, state: state,
+                          opponent: "Leeds", venue: venue, teamScore: gf, oppScore: ga, state: state,
                           verdict: verdict, talkingPoint: tp, goals: goals,
                           numbers: numbers.map { Number(value: $0.0, caption: $0.1) }, expiresAt: expires)
         }
@@ -621,6 +726,17 @@ extension LastMatchCard {
             Goal(player: p, apiPlayerId: nil, number: n, minute: m, score: s, line: l)
         }
         switch args[i + 1] {
+        case "comeback":
+            return card(3, 2, .win, "Two down at half-time, and won it in stoppage time.", "Two down and they still won it. That's the one he'll talk about all week.",
+                        [Goal(ours: false, team: "Leeds", player: "Dominic Calvert-Lewin", apiPlayerId: nil, number: 9,
+                              minute: "14'", score: "1–0 Leeds", line: "The opener."),
+                         Goal(ours: false, team: "Leeds", player: "Own goal", apiPlayerId: nil, number: nil,
+                              minute: "38'", score: "2–0 Leeds", line: "Gabriel put it in his own net."),
+                         g("Bukayo Saka", 7, "56'", "1–2 Arsenal", "Scored from the penalty spot."),
+                         g("Kai Havertz", 29, "71'", "2–2 Arsenal", "The equaliser."),
+                         g("Gabriel Martinelli", 11, "90+2'", "3–2 Arsenal", "Put them back in front.")],
+                        [("90+2'", "when the winner went in."), ("0–2", "at half-time."), ("14–7", "shots. Arsenal had all of the second half.")],
+                        venue: "away")
         case "crush":
             return card(4, 0, .win, "Over long before the end. Leeds never had a shot on target.", "They made that look easy.",
                         [g("Bukayo Saka", 7, "12'", "1–0 Arsenal", "A tap-in after Leeds lost it at the back."),
