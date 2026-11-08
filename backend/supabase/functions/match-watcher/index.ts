@@ -1995,7 +1995,7 @@ async function handleRequest(req: Request): Promise<Response> {
                 // final.
                 talking_points: rendered.talking_points.length > 0
                   ? rendered.talking_points
-                  : [`Ask him what that changes for ${team.short_name || team.display_name}.`],
+                  : [`That changes the picture for ${team.short_name || team.display_name}.`],
                 status: "published",
                 published_at: new Date().toISOString(),
                 });
@@ -2206,20 +2206,20 @@ async function handleRequest(req: Request): Promise<Response> {
                               : "Their World Championship is over.");
                     baseBody = stakes ? `${perspectiveHeadline}. ${stakes}` : `${perspectiveHeadline}.`;
                     talkingPoint = state === "draw"
-                      ? "It went the full distance. Ask him how he got through it."
+                      ? "It went the full distance. Nerves of steel needed for that one."
                       : state === "win"
                         ? (isFinal
-                          ? "His team are world champions. This is as big as it gets."
+                          ? "World champions. This is as big as it gets."
                           : isBronze
-                            ? "Third place at a World Championship. Ask him if that softens it."
-                            : "Ask him how far he thinks they can go now.")
+                            ? "Third place at a World Championship. That's a medal, at least."
+                            : "Through to the next round. Anything can happen from here.")
                         : (isFinal
-                          ? "So close. He will not forget this one for a while."
+                          ? "So close. Losing a final is the cruellest way to go out."
                           : isSemi
-                            ? "The final slipped away, but there is still a medal match. Ask him if he can face it."
+                            ? "The final slipped away, but there's still a medal to play for."
                             : isBronze
-                              ? "Fourth in the world stings. He might need a minute."
-                              : "Their run is over. He might need a minute.");
+                              ? "Fourth in the world. So close to a medal."
+                              : "Their run is over. That one's going to hurt.");
                   }
 
                   // B3: append the ranking framing to this team's result body.

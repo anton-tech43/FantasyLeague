@@ -10,7 +10,7 @@ import {
   renderPostMatch,
   renderThisWeek,
 } from "./stakes-templates.ts";
-import { type FixtureStakes, groupSituation, type GroupStanding } from "./stakes-engine.ts";
+import { type FixtureStakes, groupSituation, type GroupSituation, type GroupStanding } from "./stakes-engine.ts";
 import { CLUB_FAVORITE_GAP, clubPreMatchVerdict, preMatchVerdict } from "./matchup-verdict.ts";
 
 function assert(c: boolean, m: string): void {
@@ -208,7 +208,8 @@ Deno.test("renderClubPreMatch: league game, both clubs in the table", () => {
     out.talking_point.includes("3rd against 12th"),
     `the talking point uses the same fact: ${out.talking_point}`,
   );
-  assert(/\bhim\b/.test(out.talking_point), "the talking point is addressed to her about him");
+  // Her line to say, not advice about him (2026-11-08).
+  assert(!/\b(he|him)\b/i.test(out.talking_point), `the talking point is hers to say: ${out.talking_point}`);
 });
 
 Deno.test("renderClubPreMatch: cup tie against a club with no rank", () => {
@@ -261,7 +262,7 @@ Deno.test("renderClubPreMatch: European night, opponent from another league", ()
   assertHouseRules(out.preview, "europe");
   assert(out.preview.includes("away at Napoli in the Champions League."), out.preview);
   assert(!/takes them through/.test(out.preview), "a league phase settles nothing");
-  eq(out.talking_point, "Ask him how he is feeling about the Napoli game.", "neutral fallback");
+  eq(out.talking_point, "Napoli away next. One game at a time.", "neutral fallback");
 });
 
 Deno.test("renderClubPreMatch: level on points, and a lone win reads singular", () => {
@@ -407,11 +408,11 @@ Deno.test("club post_match: never claims a run, however tempting", () => {
   }
 });
 
-Deno.test("club post_match: never says he or him in the body, always in the talking point", () => {
+Deno.test("club post_match: never says he or him, in the body or the talking point", () => {
   for (const r of [cpm(), cpm({ state: "loss", teamScore: 0, oppScore: 3 }),
                    cpm({ state: "draw", teamScore: 1, oppScore: 1 })]) {
     assert(!/\b(he|him|his)\b/i.test(r.text), `body addresses the clubs: ${r.text}`);
-    assert(/\b(he|him|his)\b/i.test(r.talking_point), `talking point is about him: ${r.talking_point}`);
+    assert(!/\b(he|him)\b/i.test(r.talking_point), `talking point is hers to say: ${r.talking_point}`);
     assert(!/—/.test(r.text + r.talking_point), "no em-dashes");
   }
 });
@@ -422,13 +423,13 @@ Deno.test("club post_match: an away draw and a home draw read differently", () =
   assert(/drew 1-1 with Tottenham at home/.test(home.text), home.text);
   assert(/drew 1-1 with Tottenham away/.test(away.text), away.text);
   assert(/two dropped/.test(home.talking_point), home.talking_point);
-  assert(/would have taken that/.test(away.talking_point), away.talking_point);
+  assert(/taken that before kickoff/.test(away.talking_point), away.talking_point);
 });
 
-Deno.test("club post_match: a heavy defeat is given room, a one-goal defeat is not", () => {
+Deno.test("club post_match: a heavy defeat, a one-goal defeat and a two-goal defeat read differently", () => {
   const heavy = cpm({ state: "loss", teamScore: 0, oppScore: 4 });
   const narrow = cpm({ state: "loss", teamScore: 1, oppScore: 2 });
-  assert(/Give him a minute/.test(heavy.talking_point), heavy.talking_point);
+  assert(/one to forget/.test(heavy.talking_point), heavy.talking_point);
   assert(/A goal in it/.test(narrow.talking_point), narrow.talking_point);
   const two = cpm({ state: "loss", teamScore: 0, oppScore: 2 });
   assert(!/A goal in it/.test(two.talking_point), two.talking_point);
@@ -441,7 +442,7 @@ Deno.test("club post_match: a settled cup tie states what it settled", () => {
   });
   assert(/in the League Cup \(Carabao Cup\), last 32\./.test(through.text), through.text);
   assert(/Through to the last 16\./.test(through.text), through.text);
-  assert(/who he wants to draw in the last 16/.test(through.talking_point), through.talking_point);
+  assert(/Through to the last 16\. Now it's about who they draw/.test(through.talking_point), through.talking_point);
 
   const out = cpm({
     state: "loss", teamScore: 0, oppScore: 1,
@@ -480,4 +481,59 @@ Deno.test("club post_match: a shootout win is a win, not a draw", () => {
 Deno.test("club post_match: extra time is named", () => {
   const aet = cpm({ afterExtraTime: true, competition: "FA Cup" });
   assert(/after extra time\./.test(aet.text), aet.text);
+});
+
+// The house voice (2026-11-08): every talking point is a line SHE says that
+// makes her sound like she knows, never coaching about him. "Ask him whether
+// that felt comfortable" sat under a 3-2 from 0-2 down. Sweeps every branch.
+function coachesHim(line: string): boolean {
+  return /^(Ask him whether|Give him|Let him|He )/.test(line) || /\bhow he\b/i.test(line) ||
+    /\b(ask|tell|give|let) him\b/i.test(line) || /\b(he|him)\b/i.test(line);
+}
+
+Deno.test("voice: no talking point anywhere coaches her about him", () => {
+  const lines: string[] = [];
+  const reasons = [
+    "avoid_defeat_through", "win_through", "seeding_top_spot", "group_won_dead_rubber", "through_dead_rubber",
+    "must_not_lose", "third_place_longshot", "at_worst_second", "third_place_through", "third_place_out",
+    "group_opener", "in_progress", "just_finished", "contention_generic", "non_group", "anything_else",
+  ];
+  for (const reason of reasons) {
+    lines.push(renderThisWeek({ teamName: "Sweden", opponentName: "Tunisia", groupLabel: "Group F",
+      stakes: { reason } as unknown as FixtureStakes }).talking_point);
+  }
+  const states = ["group_won", "through", "top2_gone", "in_contention"];
+  const bts = [undefined, "guaranteed_in", "out", "soft"] as const;
+  for (const state of states) {
+    for (const certainty of ["certain", "soft"]) {
+      for (const bt of bts) {
+        for (const [ts, os, st] of [[3, 0, "win"], [2, 1, "win"], [0, 3, "loss"], [1, 2, "loss"], [0, 2, "loss"], [1, 1, "draw"]] as const) {
+          lines.push(renderPostMatch({ teamName: "Sweden", opponentName: "Tunisia", teamScore: ts, oppScore: os, state: st,
+            situation: { state, certainty } as unknown as GroupSituation,
+            bestThird: bt ? { status: bt, reason: "x" } as never : undefined }).talking_point);
+        }
+      }
+    }
+  }
+  for (const tag of [undefined, "likely_win", "likely_loss", "even"]) {
+    for (const knockoutLine of [null, "Through to the last 16.", "League Cup winners.", "Champions League."]) {
+      for (const placed of [true, false]) {
+        const ctx = { teamName: "Arsenal", opponentName: "Napoli", venue: "away" as const,
+          myPosition: placed ? 3 : null, oppPosition: placed ? 12 : null, knockoutLine,
+          favorite: tag ? { tag } as never : null };
+        lines.push(renderClubPreMatch(ctx).talking_point, renderClubThisWeek(ctx).talking_point);
+      }
+    }
+  }
+  for (const venue of ["home", "away"] as const) {
+    for (const [ts, os, st] of [[4, 0, "win"], [2, 0, "win"], [2, 1, "win"], [0, 4, "loss"], [0, 2, "loss"], [1, 2, "loss"], [1, 1, "draw"], [0, 0, "draw"]] as const) {
+      for (const knockoutLine of [null, "Through to the last 16.", "FA Cup winners.", "Out of the FA Cup."]) {
+        lines.push(cpm({ venue, teamScore: ts, oppScore: os, state: st, knockoutLine }).talking_point);
+      }
+    }
+  }
+  assert(lines.length > 200, `swept ${lines.length}`);
+  const bad = [...new Set(lines)].filter(coachesHim);
+  assert(bad.length === 0, `coaching lines left: ${JSON.stringify(bad)}`);
+  assert(lines.every((l) => l.length > 0 && !/[–—]/.test(l)), "non-empty, no dashes");
 });

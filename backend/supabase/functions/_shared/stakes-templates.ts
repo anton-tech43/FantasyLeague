@@ -134,13 +134,13 @@ export function renderThisWeek(ctx: ThisWeekContext): { text: string; talking_po
   if (stakes.reason === "in_progress") {
     return {
       text: `${grp} this week: ${teamName} are playing ${opp} right now.`,
-      talking_point: `Ask him how the ${opp} game is going.`,
+      talking_point: `${teamName} against ${opp} is on now. Every goal moves this group.`,
     };
   }
   if (stakes.reason === "just_finished") {
     return {
       text: `${grp} this week: ${teamName} have just played ${opp}.`,
-      talking_point: `Ask him what he made of the ${opp} game.`,
+      talking_point: `${teamName} have just played ${opp}. Now it's about the rest of the group.`,
     };
   }
   const other = otherFixtureLabel ? ` ${otherFixtureLabel} in the other game.` : "";
@@ -183,19 +183,20 @@ function talkingPointFor(stakes: FixtureStakes, teamName: string, opp: string): 
   switch (stakes.reason) {
     case "group_won_dead_rubber":
     case "through_dead_rubber":
-      return `Tell him the hard work is done and he can watch this one with his feet up.`;
+      return `The hard work's done. ${teamName} can play this one with their feet up.`;
     case "third_place_longshot":
-      return `Worth a gentle "they need a big one and a favour elsewhere" rather than false hope.`;
+      return `They need a big win and a favour from another group. It's a long shot.`;
     case "at_worst_second":
     case "third_place_through":
-      return `They're safe. Ask him who he wants to avoid in the next round.`;
+      return `They're through whatever happens. Now it's about who they get next.`;
     case "third_place_out":
-      return `Keep it kind, their tournament is over.`;
+      return `Their tournament's over. Shame, honestly.`;
     case "avoid_defeat_through":
+      return `A draw is enough for ${teamName}. Just don't lose it.`;
     case "win_through":
-      return `Ask him what a result here would mean for who they meet next.`;
+      return `Beat ${opp} and they're through. Simple as that.`;
     default:
-      return `Ask him how he is feeling about the ${opp} game.`;
+      return `${opp} next, and everything's still to play for.`;
   }
 }
 
@@ -234,13 +235,13 @@ export function renderPostMatch(
       return {
         state,
         text: `${teamName} ${resultPhrase} and have won their group. Top seeds going into the knockouts.`,
-        talking_point: `He gets to enjoy this one. Ask him who he wants to avoid in the draw.`,
+        talking_point: `Group winners. Now it's all about who they get in the last 16.`,
       };
     case "through":
       return {
         state,
         text: `${teamName} ${resultPhrase} and are through to the last 16.`,
-        talking_point: `Knockout football next. Worth asking him how far he thinks they can go.`,
+        talking_point: `Through to the last 16. It's knockout football from here.`,
       };
     case "top2_gone": {
       // Top-2 is gone. The best-third verdict (across the other groups)
@@ -251,20 +252,20 @@ export function renderPostMatch(
         return {
           state,
           text: `${teamName} ${resultPhrase}, but they are through as one of the best third-placed teams.`,
-          talking_point: `Through the side door. Worth asking him who they might meet next.`,
+          talking_point: `Through as one of the best third-placed teams. Side door, but they're in.`,
         };
       }
       if (bt === "out") {
         return {
           state,
           text: `${teamName} ${resultPhrase} and are out of the tournament.`,
-          talking_point: `Keep it kind, their World Championship is over.`,
+          talking_point: `Out of the tournament. It's over, and that one will hurt for a while.`,
         };
       }
       return {
         state,
         text: `${teamName} ${resultPhrase}. The top-two route has gone; a best-third place is still in play, decided by the other groups.`,
-        talking_point: `Keep it gentle. It is out of their hands now.`,
+        talking_point: `It's out of their hands now. It comes down to the other groups.`,
       };
     }
     default: {
@@ -279,17 +280,17 @@ export function renderPostMatch(
       const margin = Math.abs(teamScore - oppScore);
       const talking_point = state === "win"
         ? (margin >= 3
-          ? `A win by that margin moves a group. Ask him who he would rather avoid now.`
-          : `Ask him whether that felt comfortable, or closer than the scoreline makes it look.`)
+          ? `A ${scoreline} win moves a group. Goal difference could matter now.`
+          : `A win, and the group is still all to play for.`)
         : state === "loss"
         ? (margin >= 3
-          ? `Give him a minute with that one. Then ask what has to change before the next game.`
+          ? `A ${scoreline} defeat hurts, and goal difference could matter now.`
           : margin === 1
-          ? `A goal in it. Ask him what he would have done differently.`
-          : `Two goals down by the end. Ask him where it got away from them.`)
+          ? `Beaten by one goal. The group is still alive.`
+          : `Beaten by two. They need a result in the next one.`)
         : (situation.certainty === "soft"
-          ? `A point keeps them alive. Ask him what they need from the last group game.`
-          : `Ask him whether that was a decent night's work or two points dropped.`);
+          ? `A point keeps them alive. It comes down to the last group game.`
+          : `A draw, so the group is still all to play for.`);
       return {
         state,
         text: `${teamName} ${resultPhrase}. It is still all to play for in the group.`,
@@ -315,8 +316,9 @@ export function renderPostMatch(
 // costs nothing, and cannot go stale by more than two hours.
 //
 // House rules: no em-dashes, UK English, and the preview never says "he" or
-// "him" (it is about the two clubs). The talking point is the opposite: it is
-// addressed to her, about him, and is the one line she can use before kickoff.
+// "him" (it is about the two clubs). Neither does the talking point: it is the
+// one line she can SAY before kickoff, a fact and a take that make her sound
+// like she knows, never advice about him ("Ask him whether...", 2026-11-08).
 // ============================================================
 
 import type { PreMatchVerdict } from "./matchup-verdict.ts";
@@ -417,8 +419,8 @@ export function renderClubThisWeek(
 // stated here would be last week's. The Info tab has its own standings card.
 //
 // House rules, same as the pre-match block: no em-dashes, UK English, and
-// `text` never says "he" or "him" (it is about the two clubs). The talking
-// point is the opposite: addressed to her, about him.
+// `text` never says "he" or "him" (it is about the two clubs), and nor does
+// the talking point: a line she says, not a line about him.
 // ============================================================
 
 /// How long a club post-match card stays on the Info tab.
@@ -516,28 +518,35 @@ function resultSentence(ctx: ClubPostMatchContext): string {
 function postMatchTalkingPoint(ctx: ClubPostMatchContext): string {
   const line = (ctx.knockoutLine ?? "").trim();
   const through = line.match(/^Through to (.+)\.$/);
-  if (through) return `They are through. Ask him who he wants to draw in ${through[1]}.`;
-  if (/ winners\.$/.test(line)) return `They have won it. Let him have this one all evening.`;
-  if (/^Out of the /.test(line)) return `Their run is over. He might need a minute before he wants to talk about it.`;
+  if (through) return `Through to ${through[1]}. Now it's about who they draw.`;
+  if (/ winners\.$/.test(line)) return `They've won it. Nights like this are why you put up with the rest.`;
+  if (/^Out of the /.test(line)) return `The run is over, and that stings.`;
 
-  const margin = Math.abs(ctx.teamScore - ctx.oppScore);
+  // The score is all this card knows, so the take stays with the score:
+  // "comfortable" or "closer than it looks" would be a guess about a game it
+  // never saw (a 3-2 from 0-2 down got "felt comfortable", 2026-11-03). The
+  // After card swaps in a line from the goals when it has them (renderSayLine).
+  const { teamScore: gf, oppScore: ga } = ctx;
+  const margin = Math.abs(gf - ga);
   if (ctx.state === "win") {
     return margin >= 3
-      ? `A win like that changes his week. Ask him whether it was as comfortable as the score makes it look.`
-      : `Ask him whether that felt comfortable, or closer than the scoreline says.`;
+      ? `${gf}-${ga}. Doesn't get much better than that.`
+      : margin === 2
+      ? `Won by two against ${ctx.opponentName}. That's a good night.`
+      : `${gf}-${ga}. A win's a win, on to the next one.`;
   }
   if (ctx.state === "loss") {
     return margin >= 3
-      ? `Give him a minute with that one. Then ask what has to change before the next game.`
+      ? `Lost ${gf}-${ga}. That's one to forget quickly.`
       : margin === 1
-      ? `A goal in it. Ask him what he would have done differently.`
+      ? `A goal in it against ${ctx.opponentName}. Fine margins.`
       // A 0-2 is not "a goal in it" (bug hunt 2026-11-03, man_utd and
       // crystal_palace After cards).
-      : `Two goals down by the end. Ask him where it got away from them.`;
+      : `Lost by two to ${ctx.opponentName}. That's a tough one to take.`;
   }
   return ctx.venue === "home"
-    ? `A point at home. Ask him whether that counts as two dropped.`
-    : `A point away from home. Ask him whether he would have taken that before kickoff.`;
+    ? `A point at home. Feels like two dropped.`
+    : `A point away from home. I'd have taken that before kickoff.`;
 }
 
 function tableSentence(ctx: ClubPreMatchContext): string | null {
@@ -617,38 +626,37 @@ function knockoutTarget(knockoutLine: string | null | undefined): string | null 
 
 function clubTalkingPoint(ctx: ClubPreMatchContext): string {
   const target = knockoutTarget(ctx.knockoutLine);
-  if (target) return `Ask him what reaching ${target} would mean to them.`;
+  if (target) return `This one is all about reaching ${target}.`;
   if ((ctx.knockoutLine ?? "").trim().endsWith(" winners.")) {
-    return `Ask him what winning it would mean to him.`;
+    return `Win this one and they lift the trophy.`;
   }
   const bothPlaced = ctx.myPosition != null && ctx.oppPosition != null;
   switch (ctx.favorite?.tag) {
     case "likely_win":
       return bothPlaced
-        ? `Ask him whether ${ordinal(ctx.myPosition!)} against ${ordinal(ctx.oppPosition!)} is as easy as it sounds.`
-        : `Ask him whether this is one they are supposed to win.`;
+        ? `${ordinal(ctx.myPosition!)} against ${ordinal(ctx.oppPosition!)}. On paper, one they should win.`
+        : `They're the favourites, which is exactly when it can go wrong.`;
     case "likely_loss":
-      return `Ask him what he would settle for against ${ctx.opponentName}.`;
+      return `${ctx.opponentName} go in as favourites. A result there would be a bonus.`;
     case "even":
-      return `Ask him where he thinks the ${ctx.opponentName} game gets decided.`;
+      return `Not much between them on paper, so it's about who turns up.`;
     default:
-      return `Ask him how he is feeling about the ${ctx.opponentName} game.`;
+      return `${ctx.opponentName} ${ctx.venue === "home" ? "at home" : "away"} next. One game at a time.`;
   }
 }
 
 function thisWeekTalkingPoint(ctx: ClubPreMatchContext): string {
-  if (knockoutTarget(ctx.knockoutLine)) {
-    return `Worth asking him how far he thinks they can go in this one.`;
-  }
+  const target = knockoutTarget(ctx.knockoutLine);
+  if (target) return `${cap(target)} is the prize this week.`;
   switch (ctx.favorite?.tag) {
     case "likely_win":
-      return `Tell him you have seen the table and you fancy them for this one.`;
+      return `I've seen the table. I fancy them for this one.`;
     case "likely_loss":
-      return `Tell him you know this is the hard one, then ask what he would take from it.`;
+      return `This is the hard one. Keep it tight and see what happens.`;
     case "even":
-      return `Ask him if he has a feeling about this one either way.`;
+      return `Honestly, I think this one could go either way.`;
     default:
-      return `Ask him what he makes of the ${ctx.opponentName} game.`;
+      return `${ctx.opponentName} this week. Should be a good one.`;
   }
 }
 
@@ -663,6 +671,8 @@ const NUMBER_WORDS = [
 export function numberWord(n: number): string {
   return NUMBER_WORDS[n] ?? String(n);
 }
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /// "3rd", "12th". Local copy: the team-page generator's own getOrdinal is not
 /// exported and this module has no other reason to import it.
