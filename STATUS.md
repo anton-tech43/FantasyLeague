@@ -68,6 +68,13 @@ and the notification extension in the archive.
 - My Turn: one "Your lines" list for slip lines and saved Say This lines; "Get to know {opponent}" only in Pre-game; no "X of Y got" counters in Lingo.
 - The tracking prompt says "free", not "free to try".
 
+## 2026-11-08: Anton's bug report
+
+- The narrower `gd-env` allowlist (11-06) blocked RSS and API-Football; gd-news and gd-matchday wrote nothing for 56 h while every run read SUCCEEDED. The allowlist is restored; a blocked fetch now exits 3 and the heartbeat alerts on it, on a news-only silence and on a fire with no card after 45 min.
+- Live in routines (38deca0): gaps copied from `table_position`, streak and venue checks, talking points that are lines she says, headlines never trimmed, quotes need a source.
+- Live on the server: After cards tell comebacks and blown leads, the say line comes from the goals, no "Ask him" lines in the templates (all 20 current cards recomputed); the standings card carries the API's date and clubs on fewer games; migration 170.
+- Ships with the next build: the goal list on the first Matchday screen, the table caption, "Monday brief".
+
 ## Paused, and why
 
 - **Lineup line in the kickoff push** (LOCK-02-14): the push moved from T−30 to T−25 on 2026-11-03 (the lineup landed at T−29 in the first three matches that logged one). Behind the `LINEUP_PUSH_ENABLED` secret; Anton approved switching it on after the T−25 deploy. A derby follower always gets the plain body.
