@@ -147,16 +147,21 @@ serve(async (req) => {
 
   const successes = pushResults.filter((r) => r.success).length;
 
-  // Mark the row as alerted so the next throttle window starts now.
-  await supabase
-    .from("client_errors")
-    .update({ alerted_at: new Date().toISOString() })
-    .eq("id", inserted.id);
+  // Mark the row as alerted so the next throttle window starts now. Only when
+  // a push actually landed: a row marked after every send failed (a dead
+  // token, APNs down) silenced the same alarm for the whole window while no
+  // phone had heard it once.
+  if (successes > 0) {
+    await supabase
+      .from("client_errors")
+      .update({ alerted_at: new Date().toISOString() })
+      .eq("id", inserted.id);
+  }
 
   return new Response(
     JSON.stringify({
       logged: true,
-      alerted: true,
+      alerted: successes > 0,
       pushes_sent: successes,
       pushes_failed: pushResults.length - successes,
     }),
