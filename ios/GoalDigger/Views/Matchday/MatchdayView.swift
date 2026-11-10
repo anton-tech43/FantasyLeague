@@ -389,7 +389,7 @@ private struct GoalList: View {
                     Text(g.minute)
                         .font(.jakarta(13, weight: .semiBold))
                         .monospacedDigit()
-                    SideMark(side: side, size: 18)
+                    SideMark(side: side, size: 18).alignmentGuide(.firstTextBaseline) { $0.height - 4 } // centred on the name's x-height
                     Text(Self.name(g))
                         .font(.jakarta(14, weight: .regular))
                         .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
