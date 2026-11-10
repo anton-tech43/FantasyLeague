@@ -1506,6 +1506,7 @@ struct OpponentLessonView: View {
         .padding(.horizontal, MatchdayCard.edge)
         .padding(.top, 12)
         .padding(.bottom, 24)
+        .onChange(of: index, initial: true) { _, i in MatchdayLog.log("lesson", i == 0 ? "open" : "page", ["index": i]) }
         .task(id: lesson.opponent) {
             // Shirt numbers off their squad: "9. Isak", as on After.
             let squad = await NamedPlayer.squad(teamId: lesson.opponent.rawValue)

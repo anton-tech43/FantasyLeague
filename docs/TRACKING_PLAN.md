@@ -373,6 +373,7 @@ app's own rawValues wherever one exists.
 | `practice_completed` | `module` (quiz), `pack`, `score`, `of` | `MyTurnStore.nextQuestion` finish without a fixture |
 | `overheard_round_finished` | `score`, `of`, `deck`, `origin` | `MyTurnStore.nextDrillCard` finish |
 | `hype_shown` | `category` (streak), `streak_tick` | `HypeStreakOverlay` shows the card |
+| `matchday_action` | `element`, `action`, and per element: `opponent_quiz` start / answer (`index`, `correct`) / review (`index`); `seven_words` start / answer (`index`, `correct`: right first time); `lesson` open / page (`index`); `slip` yes / no (`call_id`); `scorers` next / previous (`index`) | `MatchdayLog` (`Services/MatchdayActivity.swift`): `MatchdayActivityObserver` in `MatchdayView` watches the store for the two Pre-game rounds (only rounds with a fixture key); one-line hooks in `LingoCallsView.answer`, `OpponentLessonView`, `QuizView` (Pre-game only) and `ScorerPager`. Migration 171. |
 
 ### D. What she changes
 

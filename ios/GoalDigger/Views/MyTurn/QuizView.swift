@@ -151,6 +151,7 @@ struct QuizView: View {
         .animation(.easeInOut(duration: 0.2), value: round?.selected)
         .onChange(of: round?.packId) { _, _ in reviewIndex = nil }
         .onChange(of: paused) { _, _ in reviewIndex = nil }
+        .onChange(of: reviewIndex) { _, i in if onExit != nil, let i { MatchdayLog.log("opponent_quiz", "review", ["index": i]) } }
         .sheet(item: $sheetPlayer) { person in
             PlayerCardModal(
                 player: PlayerCard(teamId: clubId, playerName: person.name, position: person.position,

@@ -30,11 +30,11 @@
 531 ios/GoalDigger/Services/PlayerSlots.swift
 806 ios/GoalDigger/Views/Detail/ContentDetailView.swift
 825 ios/GoalDigger/Views/Feed/FeedView.swift
-751 ios/GoalDigger/Views/Matchday/MatchdayView.swift
+753 ios/GoalDigger/Views/Matchday/MatchdayView.swift  # +2 on 2026-11-10: matchday_action hooks (observer, scorer pager)
 565 ios/GoalDigger/Views/MyTurn/LingoCallsView.swift
 403 ios/GoalDigger/Views/MyTurn/LingoOverheardView.swift
-1668 ios/GoalDigger/Views/MyTurn/LingoView.swift
-529 ios/GoalDigger/Views/MyTurn/QuizView.swift
+1669 ios/GoalDigger/Views/MyTurn/LingoView.swift  # +1 on 2026-11-10: matchday_action hook (lesson pages)
+530 ios/GoalDigger/Views/MyTurn/QuizView.swift  # +1 on 2026-11-10: matchday_action hook (review)
 944 ios/GoalDigger/Views/Settings/SettingsView.swift
 660 scripts/db-health.sh
 525 backend/supabase/functions/team-page-generator/dynamic-club.ts  # split out of index.ts 2026-11-10; updateDynamicFields is one ~465-line function

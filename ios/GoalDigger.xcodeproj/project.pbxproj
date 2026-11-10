@@ -123,6 +123,7 @@
 		C8D06CD38DF3FEBE15567E43 /* SeasonPrimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B5B3A50DCC8E9B41626BB81 /* SeasonPrimerView.swift */; };
 		CA11ED01CA11ED01CA11ED01 /* LingoCalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA11ED00CA11ED00CA11ED00 /* LingoCalls.swift */; };
 		AB1BA77549780434F3897C94 /* LingoCallOutcomes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB8BB9722B0ADFF42479AEA6 /* LingoCallOutcomes.swift */; };
+		AA0F0171 /* MatchdayActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0F0171 /* MatchdayActivity.swift */; };
 		AB146DA7D97F96DC5D777D40 /* LingoCallTemplates.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABD06BF207C9BD7036E29BB3 /* LingoCallTemplates.swift */; };
 		AB45B25882D3045235B58F1B /* MyTurnStoreMatchCalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABAB75A5602E421F1D3A4498 /* MyTurnStoreMatchCalls.swift */; };
 		CA11ED11CA11ED11CA11ED11 /* call_vectors.json in Resources */ = {isa = PBXBuildFile; fileRef = CA11ED10CA11ED10CA11ED10 /* call_vectors.json */; };
@@ -298,6 +299,7 @@
 		C9B7B4A91229A7B66DD56083 /* MyTurnView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MyTurnView.swift; sourceTree = "<group>"; };
 		CA11ED00CA11ED00CA11ED00 /* LingoCalls.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LingoCalls.swift; sourceTree = "<group>"; };
 		AB8BB9722B0ADFF42479AEA6 /* LingoCallOutcomes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LingoCallOutcomes.swift; sourceTree = "<group>"; };
+		AB0F0171 /* MatchdayActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchdayActivity.swift; sourceTree = "<group>"; };
 		ABD06BF207C9BD7036E29BB3 /* LingoCallTemplates.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LingoCallTemplates.swift; sourceTree = "<group>"; };
 		ABAB75A5602E421F1D3A4498 /* MyTurnStoreMatchCalls.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MyTurnStoreMatchCalls.swift; sourceTree = "<group>"; };
 		CA11ED10CA11ED10CA11ED10 /* call_vectors.json */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json; name = call_vectors.json; path = ../../../tools/myturn/call_vectors.json; sourceTree = "<group>"; };
@@ -556,6 +558,7 @@
 				B704D2F20367B101AF1B118A /* LingoDeck.swift */,
 				CA11ED00CA11ED00CA11ED00 /* LingoCalls.swift */,
 				AB8BB9722B0ADFF42479AEA6 /* LingoCallOutcomes.swift */,
+				AB0F0171 /* MatchdayActivity.swift */,
 				ABD06BF207C9BD7036E29BB3 /* LingoCallTemplates.swift */,
 				ABAB75A5602E421F1D3A4498 /* MyTurnStoreMatchCalls.swift */,
 			);
@@ -944,6 +947,7 @@
 				8B0B08958242D8A2904E2895 /* LingoDeck.swift in Sources */,
 				CA11ED01CA11ED01CA11ED01 /* LingoCalls.swift in Sources */,
 				AB1BA77549780434F3897C94 /* LingoCallOutcomes.swift in Sources */,
+				AA0F0171 /* MatchdayActivity.swift in Sources */,
 				AB146DA7D97F96DC5D777D40 /* LingoCallTemplates.swift in Sources */,
 				AB45B25882D3045235B58F1B /* MyTurnStoreMatchCalls.swift in Sources */,
 				DFF6288FF22ACD8929487E28 /* LingoOverheardView.swift in Sources */,

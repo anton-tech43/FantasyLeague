@@ -14,6 +14,7 @@ Everything that talks to the backend, the OS or UserDefaults, plus the pure buil
 - `GlossaryService.swift`: `GlossaryService`, loads and indexes the bundled glossary (term or alias lookup).
 - `LingoCalls.swift`: `LingoCalls`, the "called it" slip (what is offered, and whether a line came up). Pure.
 - `LingoCallOutcomes.swift`: `LingoCalls.WireOutcome` and the outcomes for a played game, from the `last_match` card's `call_outcomes` (goal, half-time, full-time) or the scoreline. Pure.
+- `MatchdayActivity.swift`: `MatchdayLog`, the `matchday_action` event (element + action), and `MatchdayActivityObserver`, which logs each answer in the two Pre-game rounds from the store.
 - `LingoCallTemplates.swift`: `LingoCalls.personalised`, which fills a call's `lineTemplate` (`{opp}`, `{us}`, `{oppStar}`) for the fixture, and `MatchCalls.applying`. Pure.
 - `LingoDeck.swift`: `LingoCalendar` (hand-kept transfer-window dates), `MatchContext`, `LingoWeekendDeck`, `LingoFixtures`. Deals Overheard rounds from the fixture's context.
 - `LiveClubPack.swift`: `LiveClubPack` (builder for "His club, right now") and `LiveClubPackService` (fetches `team_pages` and caches).

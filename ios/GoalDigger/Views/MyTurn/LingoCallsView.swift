@@ -276,7 +276,7 @@ struct LingoCallsView: View {
         // Only the line on screen, once: a tap on the card fading out, or a
         // second tap while the next one slides in, is dropped.
         guard index < offered.count, offered[index].id == call.id, gate.allow() else { return }
-        if yes { Analytics.shared.log(.lineSaved, ["source": "slip"]) }
+        MatchdayLog.slip(call.id, yes: yes)
         withAnimation(.easeInOut(duration: 0.2)) {
             if yes { picked.insert(call.id) }
             index += 1

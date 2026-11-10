@@ -66,6 +66,7 @@ struct MatchdayView: View {
                         .allowsHitTesting(section == .before)
                         .accessibilityHidden(section != .before)
                     HypeStreakOverlay(store: store)
+                    MatchdayActivityObserver()
                 }
                 .id(store.resetTick)
             }
@@ -685,6 +686,7 @@ private struct ScorerPager: View {
             if dir == .decrement, i > 0 { index = i - 1 }
         }
         .onChange(of: goals) { _, _ in index = 0 }
+        .onChange(of: index) { old, new in MatchdayLog.log("scorers", new > old ? "next" : "previous", ["index": new]) }
     }
 
     @ViewBuilder

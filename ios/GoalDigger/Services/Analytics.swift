@@ -27,6 +27,9 @@ enum AnalyticsEvent: String, CaseIterable {
     case notificationPermissionChanged = "notification_permission_changed"
     case notificationsBanner = "notifications_banner"
     case settingsRowOpened = "settings_row_opened"
+    /// Everything she does on Matchday between opening it and finishing a
+    /// card (`MatchdayLog`, migration 171).
+    case matchdayAction = "matchday_action"
     /// Written by the server (`delete_app_events`, migration 148), never by
     /// `log()`; still in the RPC's allow-list for older builds.
     case dataDeleted = "data_deleted"
