@@ -24,15 +24,17 @@ skip() { printf '  \033[33mSKIP\033[0m  %s\n' "$1"; }
 echo
 echo "── 1. EVERY SENDER IS DOCUMENTED ─────────────────────────"
 # _shared/apns-client.ts is the only path to APNs, so importing it is the same
-# question as "can this thing buzz her phone?".
-while IFS= read -r f; do
-  name=$(basename "$(dirname "$f")")
+# question as "can this thing buzz her phone?". Any file in a function's
+# folder counts, not only index.ts: match-watcher sends from alerts.ts and
+# push.ts since its split (2026-11-10).
+while IFS= read -r d; do
+  name=$(basename "$d")
   if grep -q "$name" "$DOC"; then
     ok "$name is named in PUSH_RULES.md"
   else
     bad "$name imports apns-client.ts and PUSH_RULES.md has never heard of it"
   fi
-done < <(grep -rl "apns-client" "$FN" --include=index.ts | sort)
+done < <(grep -rl "apns-client" "$FN" --include='*.ts' | grep -vE '\.test\.ts$|/_shared/' | xargs -n1 dirname | sort -u)
 
 echo
 echo "── 2. THE LIVE-MATCH TIER FLOORS MATCH ───────────────────"
