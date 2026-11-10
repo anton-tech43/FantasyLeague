@@ -40,4 +40,4 @@
 660 scripts/db-health.sh
 525 backend/supabase/functions/team-page-generator/dynamic-club.ts  # split out of index.ts 2026-11-10; updateDynamicFields is one ~465-line function
 525 backend/supabase/functions/team-page-generator/full-page.ts  # split out of index.ts 2026-11-10; generateFullPage is one ~510-line function
-2347 backend/supabase/functions/match-watcher/tick.ts  # 2026-11-10: handleRequest moved out of match-watcher/index.ts (3,647) verbatim; next: alerts.ts + matchday-fire.ts
+1239 backend/supabase/functions/match-watcher/tick.ts  # 2026-11-10: handleRequest out of match-watcher/index.ts (3,647); alerts + matchday fire extracted; next: the Live Activity drive
