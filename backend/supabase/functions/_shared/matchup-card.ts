@@ -151,7 +151,7 @@ export function opponentApiIdIn(payload: unknown, fixtureId: number, ourApiId: n
 }
 
 /** Club Friendlies (667) and international Friendlies (10), by id or name. */
-function isFriendly(m: Any): boolean {
+export function isFriendly(m: Any): boolean {
   const id = m?.league?.id;
   return id === 667 || id === 10 || /friendl/i.test(String(m?.league?.name ?? ""));
 }

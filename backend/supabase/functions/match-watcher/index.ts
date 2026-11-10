@@ -102,11 +102,12 @@ import {
   reconcileGoalEvents,
 } from "../_shared/goal-push.ts";
 import {
-  halfTimeGoals,
+  fullTimeOutcome,
   type Outcome,
   type ScorerRole,
 } from "../_shared/match-calls.ts";
 import {
+  classifyFinish,
   type LastMatchState,
   parseFixtureStats,
   pickThreeNumbers,
@@ -253,10 +254,23 @@ function toScorerRole(position: unknown): ScorerRole | null {
   return typeof position === "string" && SCORER_ROLES.has(position) ? position as ScorerRole : null;
 }
 
-/// `mine` against `theirs`, as one of three labels. The half-time and full-time
-/// "Called it" outcomes differ only in what the three labels are called.
+/// `mine` against `theirs`, as one of three labels (the half-time "Called it"
+/// outcome; full time reads classifyFinish).
 function sideState<T>(mine: number, theirs: number, up: T, level: T, down: T): T {
   return mine > theirs ? up : mine < theirs ? down : level;
+}
+
+/// The half-time score, home first: this tick's payload (it still carries
+/// score.halftime at full time), then the stored column (mig 118). Null when
+/// neither has it: unknown, never a 0-0. At full time classifyFinish then
+/// reads the half from the goal list when that list adds up.
+function resolveHt(
+  feed: { home: number | null; away: number | null } | null | undefined,
+  prior: { ht_home?: unknown; ht_away?: unknown } | null | undefined,
+): { home: number; away: number } | null {
+  if (typeof feed?.home === "number" && typeof feed?.away === "number") return { home: feed.home, away: feed.away };
+  if (typeof prior?.ht_home === "number" && typeof prior?.ht_away === "number") return { home: prior.ht_home, away: prior.ht_away };
+  return null;
 }
 
 /// One players lookup by provider id, stamping photo URLs onto stored events.
@@ -1253,7 +1267,7 @@ async function writeLastMatch(
   supabase: ReturnType<typeof getSupabaseClient>,
   sides: LastMatchSide[],
   fx: { fixtureId: number; kickoff: string; competition: string | null; unusualFinish: boolean },
-  ht: { home: number; away: number },
+  ht: { home: number; away: number } | null,
   events: StoredGoalEvent[] | null | undefined,
   apiKey: string,
   snapshots: Record<string, unknown> | null | undefined,
@@ -1298,7 +1312,7 @@ async function writeLastMatch(
       const v = {
         teamName: side.name, opponentName: side.oppName, state: side.state,
         teamScore: side.gf, oppScore: side.ga,
-        ht: side.mySide === "home" ? { mine: ht.home, theirs: ht.away } : { mine: ht.away, theirs: ht.home },
+        ht: !ht ? null : side.mySide === "home" ? { mine: ht.home, theirs: ht.away } : { mine: ht.away, theirs: ht.home },
         goals, mine: stats.get(side.apiId) ?? {}, theirs: stats.get(side.oppApiId) ?? {},
         unusualFinish: fx.unusualFinish, fallback: side.fallback,
       };
@@ -3234,14 +3248,8 @@ async function handleRequest(req: Request): Promise<Response> {
                 });
               }
               // The Matchday tab's "After" card, after post_match so it reads
-              // the page that write left behind. Half-time from the same three
-              // sources, best first, as the "Called it" outcome below.
-              const feedHtLm = fx.score?.halftime;
-              const htLm = typeof feedHtLm?.home === "number" && typeof feedHtLm?.away === "number"
-                ? { home: feedHtLm.home, away: feedHtLm.away }
-                : typeof prior?.ht_home === "number" && typeof prior?.ht_away === "number"
-                ? { home: prior.ht_home as number, away: prior.ht_away as number }
-                : halfTimeGoals(goalEventsStored ?? prior?.goal_events);
+              // the page that write left behind.
+              const htLm = resolveHt(fx.score?.halftime, prior);
               ftStats = await writeLastMatch(
                 supabase,
                 lastMatchSides,
@@ -3259,44 +3267,25 @@ async function handleRequest(req: Request): Promise<Response> {
               );
             }
 
-            // "Called it" at the whistle, per side. A shootout decides the
-            // result, so win/loss follows the pens exactly as the copy pool does;
-            // a clean sheet is still about GOALS, and a shootout is not a save
-            // the defence made.
-            //
-            // `comeback` is the one fact the fixture payload does not carry: we
-            // never fetch the half-time score. It is counted off the goal_events
-            // list we already hold (minute <= 45), which fails to 0-0 when that
-            // list is missing, so the worst case is that her longshot quietly
-            // does not land rather than landing when it should not.
-            // Three sources, best first. This tick's payload is authoritative
-            // and still carries score.halftime at full-time; the stored column
-            // covers a payload that has dropped it; counting goal_events by
-            // minute covers a row written before migration 118, and fails to
-            // 0-0, so the worst case is her longshot (or the push's comeback
-            // line) quietly not landing.
-            const feedHt = fx.score?.halftime;
-            const ht = typeof feedHt?.home === "number" && typeof feedHt?.away === "number"
-              ? { home: feedHt.home, away: feedHt.away }
-              : typeof prior?.ht_home === "number" && typeof prior?.ht_away === "number"
-              ? { home: prior.ht_home as number, away: prior.ht_away as number }
-              : halfTimeGoals(goalEventsStored ?? prior?.goal_events);
-            const ftOutcomes: Record<string, Outcome> = (() => {
-              const [h, a] = ftPen && typeof ftPen.home === "number" && typeof ftPen.away === "number" &&
-                  ftPen.home !== ftPen.away && status === "PEN"
-                ? [ftPen.home, ftPen.away]
-                : [homeGoals ?? 0, awayGoals ?? 0];
-              const side = (mine: number, theirs: number, conceded: number, htMine: number, htTheirs: number): Outcome => ({
-                kind: "fulltime",
-                state: sideState(mine, theirs, "win" as const, "draw" as const, "loss" as const),
-                cleanSheet: conceded === 0,
-                comeback: htMine < htTheirs && mine > theirs,
-              });
-              return {
-                [homeTeamId]: side(h, a, awayGoals ?? 0, ht.home, ht.away),
-                [awayTeamId]: side(a, h, homeGoals ?? 0, ht.away, ht.home),
-              };
-            })();
+            // "Called it" at the whistle, per side (fullTimeOutcome).
+            const ht = resolveHt(fx.score?.halftime, prior);
+            const ftEvents = (goalEventsStored ?? prior?.goal_events) as StoredGoalEvent[] | null | undefined;
+            const ftPens = status === "PEN" &&
+                typeof ftPen?.home === "number" && typeof ftPen?.away === "number" &&
+                ftPen.home !== ftPen.away
+              ? { home: ftPen.home, away: ftPen.away }
+              : null;
+            const ftOutcomes: Record<string, Outcome> = Object.fromEntries((["home", "away"] as const).map((s) => {
+              const home = s === "home";
+              return [home ? homeTeamId : awayTeamId, fullTimeOutcome(classifyFinish({
+                teamScore: (home ? homeGoals : awayGoals) ?? 0,
+                oppScore: (home ? awayGoals : homeGoals) ?? 0,
+                goals: sideGoals(ftEvents, s),
+                ht: ht && (home ? { mine: ht.home, theirs: ht.away } : { mine: ht.away, theirs: ht.home }),
+                unusualFinish: status === "AET" || status === "PEN",
+                pens: ftPens && (home ? { mine: ftPens.home, theirs: ftPens.away } : { mine: ftPens.away, theirs: ftPens.home }),
+              }))];
+            }));
 
             const copy = renderFullTimePush({
               home: homeTeam,
@@ -3309,7 +3298,7 @@ async function handleRequest(req: Request): Promise<Response> {
               // every goal (ftSituation), so a list missing a scorer falls
               // back to the plain result.
               ht,
-              goals: (goalEventsStored ?? prior?.goal_events) as StoredGoalEvent[] | null | undefined,
+              goals: ftEvents,
               cupBySide: {
                 [homeTeamId]: cupResult(homeThrough, fixtureLeagueId, fixtureRound),
                 [awayTeamId]: cupResult(homeThrough === null ? null : !homeThrough, fixtureLeagueId, fixtureRound),
@@ -3317,11 +3306,7 @@ async function handleRequest(req: Request): Promise<Response> {
               extraTime: status === "AET" || status === "PEN",
               afterExtraTime: playedExtraTime(fixtureLeagueId, fixtureRound, fx.score?.extratime),
               rng: seededRng(fixtureId * 7 + 3),
-              pens: status === "PEN" &&
-                  typeof ftPen?.home === "number" && typeof ftPen?.away === "number" &&
-                  ftPen.home !== ftPen.away
-                ? { home: ftPen.home, away: ftPen.away }
-                : null,
+              pens: ftPens,
             });
             // A held tie the feed settled late (after 23:30 London, or five
             // hours on) gets its cards above but no push: a result at 01:00
@@ -3466,7 +3451,6 @@ async function handleRequest(req: Request): Promise<Response> {
         const homeName = liveMeta(homeTeamId)?.name;
         const awayName = liveMeta(awayTeamId)?.name;
         if (takeMoment && homeName && awayName && homeGoals != null && awayGoals != null) {
-          const feedHtTake = fx.score?.halftime;
           try {
             await liveTake(supabase, {
               fixtureId,
@@ -3475,11 +3459,8 @@ async function handleRequest(req: Request): Promise<Response> {
               home: { slug: homeTeamId, apiId: homeApiId, name: homeName, goals: homeGoals, followed: activeTeamIds.has(homeTeamId) },
               away: { slug: awayTeamId, apiId: awayApiId, name: awayName, goals: awayGoals, followed: activeTeamIds.has(awayTeamId) },
               // Missing stays missing: no 0-0 fallback for the half-time score.
-              ht: typeof feedHtTake?.home === "number" && typeof feedHtTake?.away === "number"
-                ? { home: feedHtTake.home, away: feedHtTake.away }
-                : typeof prior?.ht_home === "number" && typeof prior?.ht_away === "number"
-                ? { home: prior.ht_home as number, away: prior.ht_away as number }
-                : takeMoment === "ht" ? { home: homeGoals, away: awayGoals } : null,
+              ht: resolveHt(fx.score?.halftime, prior) ??
+                (takeMoment === "ht" ? { home: homeGoals, away: awayGoals } : null),
               events: (goalEventsStored ?? prior?.goal_events) as StoredGoalEvent[] | null | undefined,
               snapshots: (prior?.stat_snapshots as Record<string, unknown> | null | undefined) ?? null,
               ftStats: takeMoment === "ft" ? ftStats : undefined,

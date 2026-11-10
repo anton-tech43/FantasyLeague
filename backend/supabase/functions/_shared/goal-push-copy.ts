@@ -106,7 +106,7 @@ export const KICKOFF_SOON: readonly string[] = [
 export type HtSituation = "ahead_big" | "ahead_one" | "nil_nil" | "level_goals" | "behind_one" | "behind_big";
 
 export type FtSituation =
-  | "win_big" | "win_plain" | "win_narrow" | "win_late" | "win_comeback"
+  | "win_big" | "win_plain" | "win_narrow" | "win_late" | "win_comeback" | "win_from_behind"
   | "draw_nil" | "draw_goals" | "draw_late_for" | "draw_late_against"
   | "loss_narrow" | "loss_big" | "loss_late"
   | "cup_through" | "cup_out" | "cup_won";
@@ -253,6 +253,17 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
       "What a second half.",
       "Showed some character there.",
       "Completely different team after the break.",
+      "Never gave up. Brilliant.",
+      "Comebacks feel twice as good.",
+      "Turned it round. Proper fight, that.",
+    ],
+  },
+  // Behind at some point, but not at the break (0-2 after 30, 2-2 at
+  // half-time): win_comeback's "at the break" lines would be false.
+  win_from_behind: {
+    body: ["Came from behind to win {score}.", "Went behind and still won {score}."],
+    say: [
+      "Showed some character there.",
       "Never gave up. Brilliant.",
       "Comebacks feel twice as good.",
       "Turned it round. Proper fight, that.",

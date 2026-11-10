@@ -7,7 +7,7 @@
 // The card lives at team_pages.content.cards.last_match, which the app can
 // already read, so no grant, view or RPC was added for it.
 
-import type { StoredGoalEvent } from "./goal-push.ts";
+import { formatMinute, type StoredGoalEvent } from "./goal-push.ts";
 
 export type LastMatchState = "win" | "loss" | "draw";
 
@@ -109,7 +109,7 @@ export function sideGoals(events: readonly StoredGoalEvent[] | null | undefined,
       player: e.player ?? null,
       playerApiId: e.playerApiId ?? null,
       minute: e.minute! + (e.extra ?? 0) / 100,
-      shownMinute: e.extra ? `${e.minute}+${e.extra}'` : `${e.minute}'`,
+      shownMinute: formatMinute(e.minute, e.extra),
       isOwnGoal: !!e.isOwnGoal,
       isPenalty: !!e.isPenalty,
       mine,
@@ -169,98 +169,204 @@ export function swings(goals: readonly SideGoal[]): { down: Swing | null; up: Sw
   return { down, up };
 }
 
+/// One reading of how a finished match went, shared by every surface that says
+/// it: the full-time push (ftSituation), the After card (renderVerdict,
+/// pickThreeNumbers), the say line and "Called it". Until 2026-11-10 each had
+/// its own rules, and the 3-2 from 0-2 down against Roma was a late winner in
+/// the push and a comeback on the card.
+///
+/// `situation` is the one story to lead with, from one precedence order:
+/// wins: comeback from two or more down > deciding goal 85'+ > comeback from
+/// one down > margin of three or more > clean sheet > margin of two > narrow;
+/// draws: blown lead of two or more > back from two or more down > late
+/// leveller > goalless > score draw; defeats: blown lead of two or more >
+/// deciding goal 85'+ > margin of three or more > two > narrow. Each surface
+/// keeps its own wording, and may add a fact the situation does not lead with,
+/// but never one that contradicts it.
+export type FinishSituation =
+  | "win_comeback_big" | "win_late" | "win_comeback" | "win_big" | "win_clean_sheet" | "win_two" | "win_narrow"
+  | "draw_blown_lead_big" | "draw_comeback_big" | "draw_late_for" | "draw_late_against" | "draw_nil" | "draw_goals"
+  | "loss_blown_lead_big" | "loss_late" | "loss_big" | "loss_two" | "loss_narrow";
+
+export interface Finish {
+  /// The shootout decides it when the score is level.
+  state: LastMatchState;
+  /// Goals for minus goals against; never the shootout.
+  margin: number;
+  cleanSheet: boolean;
+  /// The goal list accounts for every goal. When it does not, the swings come
+  /// from the half-time score and nothing is said about a minute.
+  trusted: boolean;
+  /// Trusted goals, or none.
+  goals: SideGoal[];
+  down: Swing | null;
+  up: Swing | null;
+  deciding: SideGoal | null;
+  /// Furthest behind and furthest ahead: from the goal list, or from the
+  /// half-time score when the list is not trusted. 0 when never.
+  maxDeficit: number;
+  maxLead: number;
+  /// Null when neither the half-time score nor a trusted list says.
+  behindAtHt: boolean | null;
+  /// Won from behind; drew or lost from ahead. Never after extra time.
+  comeback: boolean;
+  blownLead: boolean;
+  /// The deciding goal (in a draw, the leveller) when it came 85'+. `minute`
+  /// is "86'" or "90+3'"; `when` is "in the 86th minute" or "in stoppage time".
+  lateDecider: { goal: SideGoal; minute: string; when: string } | null;
+  /// Extra time was played or a shootout settled it: the minutes mean
+  /// something else, so no comeback and no late claims.
+  afterEtOrPens: boolean;
+  situation: FinishSituation;
+}
+
+export function classifyFinish(
+  v: Pick<VerdictInput, "teamScore" | "oppScore" | "goals" | "ht" | "unusualFinish"> & {
+    pens?: { mine: number; theirs: number } | null;
+  },
+): Finish {
+  const { teamScore: gf, oppScore: ga } = v;
+  const p = gf === ga && v.pens && v.pens.mine !== v.pens.theirs ? v.pens : null;
+  const [a, b] = p ? [p.mine, p.theirs] : [gf, ga];
+  const state: LastMatchState = a > b ? "win" : a < b ? "loss" : "draw";
+  const trusted = v.goals.length === gf + ga;
+  const goals = trustedGoals(v);
+  const { down, up } = swings(goals);
+  const deciding = decidingGoal(goals, gf, ga);
+  // The half-time score only when the list is not to be trusted.
+  const htGap = !trusted && v.ht ? v.ht.mine - v.ht.theirs : 0;
+  const maxDeficit = trusted ? (down?.by ?? 0) : Math.max(0, -htGap);
+  const maxLead = trusted ? (up?.by ?? 0) : Math.max(0, htGap);
+  const lastFirstHalf = goals.filter((g) => g.minute < 46).at(-1);
+  const behindAtHt = v.ht ? v.ht.mine < v.ht.theirs
+    : trusted ? !!lastFirstHalf && lastFirstHalf.mine < lastFirstHalf.theirs
+    : null;
+  const extra = v.unusualFinish;
+  const comeback = !extra && state === "win" && maxDeficit > 0;
+  const blownLead = !extra && state !== "win" && maxLead > 0;
+  const lateGoal = extra ? null : gf === ga ? (goals.at(-1) ?? null) : deciding;
+  const lateDecider = lateGoal && lateGoal.minute >= 85
+    ? {
+      goal: lateGoal,
+      minute: lateGoal.shownMinute,
+      when: lateGoal.shownMinute.includes("+") ? "in stoppage time" : `in the ${ordinal(Math.floor(lateGoal.minute))} minute`,
+    }
+    : null;
+  const margin = gf - ga;
+  const situation: FinishSituation = state === "win"
+    ? (comeback && maxDeficit >= 2 ? "win_comeback_big"
+      : lateDecider ? "win_late"
+      : comeback ? "win_comeback"
+      : margin >= 3 ? "win_big"
+      : ga === 0 ? "win_clean_sheet"
+      : margin === 2 ? "win_two"
+      : "win_narrow")
+    : state === "draw"
+    ? (blownLead && maxLead >= 2 ? "draw_blown_lead_big"
+      : !extra && maxDeficit >= 2 ? "draw_comeback_big"
+      : lateDecider ? (lateDecider.goal.ours ? "draw_late_for" : "draw_late_against")
+      : gf === 0 ? "draw_nil"
+      : "draw_goals")
+    : (blownLead && maxLead >= 2 ? "loss_blown_lead_big"
+      : lateDecider ? "loss_late"
+      : -margin >= 3 ? "loss_big"
+      : -margin === 2 ? "loss_two"
+      : "loss_narrow");
+  return {
+    state, margin, cleanSheet: ga === 0, trusted, goals, down, up, deciding, maxDeficit, maxLead,
+    behindAtHt, comeback, blownLead, lateDecider, afterEtOrPens: extra, situation,
+  };
+}
+
 const at = (g: SideGoal) => `${g.mine}-${g.theirs}`;
 const mins = (g: SideGoal) => {
   const m = Math.floor(g.minute);
   return `${m} minute${m === 1 ? "" : "s"}`;
 };
-const nth = (g: SideGoal) => `the ${ordinal(Math.floor(g.minute))} minute`;
 
 /// The serif line under the score: what kind of game it was, in one sentence
 /// that fits two rows on the card. Facts only, from the score, the half-time
 /// score, the goal minutes and the shot counts, and never a claim the three
-/// numbers beneath it contradict.
+/// numbers beneath it contradict. The story it leads with is classifyFinish's.
 export function renderVerdict(v: VerdictInput): string {
   if (v.unusualFinish) return v.fallback;
   const { teamScore: gf, oppScore: ga, opponentName: opp } = v;
-  const goals = trustedGoals(v);
-  const deciding = decidingGoal(goals, gf, ga);
+  const f = classifyFinish(v);
   // A missing count is unknown, not 0 (LIVE_TAKES_PLAN trap 7).
   const gap = v.mine.shots !== undefined && v.theirs.shots !== undefined ? v.mine.shots - v.theirs.shots : null;
   const onT = (s: SideStats) => s.onTarget ?? null;
+  const { down, up } = f;
+  const late = f.lateDecider;
+  // Only read when the swing came from the half-time score, so v.ht is set.
+  const ht = v.ht ? `${v.ht.mine}-${v.ht.theirs}` : "";
+  const clearAtHt = !!v.ht && v.ht.mine - v.ht.theirs >= 2;
 
-  const { down, up } = swings(goals);
-  const late = (g: SideGoal | null | undefined): g is SideGoal => !!g && g.minute >= 85;
-  const behindAtHt = !!v.ht && v.ht.mine < v.ht.theirs;
-
-  if (v.state === "win") {
+  switch (f.situation) {
     // Two down and won it: the story of the night, before the winner's minute
     // (until 2026-11-08 the 0-2 to 3-2 against Roma read only "Won it in the
     // 86th minute.").
-    if (down && down.by >= 2) {
+    case "win_comeback_big": {
+      if (!down) return `From ${ht} down at half-time to win ${gf}-${ga}.`;
       const from = `From ${at(down.at)} down after ${mins(down.at)}`;
-      return late(deciding) ? `${from}, won it in ${nth(deciding)}.` : `${from} to win ${gf}-${ga}.`;
+      return late ? `${from}, won it ${late.when}.` : `${from} to win ${gf}-${ga}.`;
     }
-    if (late(deciding)) {
-      if (behindAtHt) return `Behind at half-time, and won it in ${nth(deciding)}.`;
+    case "win_late": {
+      if (f.behindAtHt) return `Behind at half-time, and won it ${late!.when}.`;
       const theyPushed = gap !== null && gap <= -SHOT_GAP;
-      return `Won it in ${nth(deciding)}` +
-        (theyPushed ? ` after ${opp} had more of the chances.` : `.`);
+      return `Won it ${late!.when}` + (theyPushed ? ` after ${opp} had more of the chances.` : `.`);
     }
-    if (behindAtHt) return `Behind at half-time, and still won it.`;
-    if (gf - ga >= 3) {
+    case "win_comeback":
+      return f.behindAtHt ? `Behind at half-time, and still won it.` : `Came from behind to win ${gf}-${ga}.`;
+    case "win_big":
       if (onT(v.theirs) === 0) return `Over long before the end. ${opp} never had a shot on target.`;
-      if (v.ht && v.ht.mine - v.ht.theirs >= 2) return `Over by half-time. The second half was a lap of honour.`;
+      if (clearAtHt) return `Over by half-time. The second half was a lap of honour.`;
       return `A proper hammering. ${opp} will want to forget this one.`;
-    }
-    if (ga === 0) {
+    case "win_clean_sheet":
       if (onT(v.theirs) === 0) return `A clean sheet, and ${opp} never had a shot on target.`;
       if (gap !== null && gap <= -SHOT_GAP) return `A clean sheet, and it took some defending.`;
       if (gap !== null && gap >= SHOT_GAP) return `A clean sheet, and ${opp} hardly got a look in.`;
       return `Kept a clean sheet and took the points.`;
-    }
-    // The numbers say "The second half was a formality." for this one.
-    if (v.ht && v.ht.mine - v.ht.theirs >= 2) return `Clear by half-time, and they saw it out.`;
-    if (gf - ga >= 2) return `Won it with a goal to spare.`;
-    return `Won it, without ever making it comfortable.`;
-  }
+    case "win_two":
+    case "win_narrow":
+      // The numbers say "The second half was a formality." for this one.
+      if (clearAtHt) return `Clear by half-time, and they saw it out.`;
+      return f.situation === "win_two" ? `Won it with a goal to spare.` : `Won it, without ever making it comfortable.`;
 
-  if (v.state === "draw") {
-    const lateLeveller = goals.length > 0 ? goals[goals.length - 1] : null;
-    if (down && down.by >= 2) {
-      return late(lateLeveller) && lateLeveller.ours
-        ? `From ${at(down.at)} down, and level again in ${nth(lateLeveller)}.`
-        : `From ${at(down.at)} down after ${mins(down.at)}, and pulled it back to ${gf}-${ga}.`;
-    }
-    if (up && up.by >= 2) {
-      return late(lateLeveller) && !lateLeveller.ours
-        ? `Led ${at(up.at)}, and let it slip in ${nth(lateLeveller)}.`
+    case "draw_blown_lead_big":
+      if (!up) return `Led ${ht} at half-time, and let it slip to ${gf}-${ga}.`;
+      return late && !late.goal.ours
+        ? `Led ${at(up.at)}, and let it slip ${late.when}.`
         : `Led ${at(up.at)} after ${mins(up.at)}, and let it slip to ${gf}-${ga}.`;
-    }
-    if (lateLeveller && lateLeveller.minute >= 85 && lateLeveller.mine === lateLeveller.theirs) {
-      return lateLeveller.ours
-        ? `Saved a point in ${nth(lateLeveller)}.`
-        : `Let it slip in ${nth(lateLeveller)}.`;
-    }
-    if (gf === 0) {
+    case "draw_comeback_big":
+      if (!down) return `From ${ht} down at half-time, and pulled it back to ${gf}-${ga}.`;
+      return late && late.goal.ours
+        ? `From ${at(down.at)} down, and level again ${late.when}.`
+        : `From ${at(down.at)} down after ${mins(down.at)}, and pulled it back to ${gf}-${ga}.`;
+    case "draw_late_for":
+      return `Saved a point ${late!.when}.`;
+    case "draw_late_against":
+      return `Let it slip ${late!.when}.`;
+    case "draw_nil": {
       const [mo, to] = [onT(v.mine), onT(v.theirs)];
       const total = mo !== null && to !== null ? mo + to : null;
       return total !== null && total <= 4
         ? `Ninety minutes, ${total} shot${total === 1 ? "" : "s"} on target between them.`
         : `No goals, and not much to remember it by.`;
     }
-    return `Honours even. Neither side could put it away.`;
-  }
+    case "draw_goals":
+      return `Honours even. Neither side could put it away.`;
 
-  // loss
-  if (up && up.by >= 2) {
-    return late(deciding)
-      ? `Led ${at(up.at)}, and still lost it in ${nth(deciding)}.`
-      : `Led ${at(up.at)} after ${mins(up.at)}, and still lost ${gf}-${ga}.`;
+    case "loss_blown_lead_big":
+      if (!up) return `Led ${ht} at half-time, and still lost ${gf}-${ga}.`;
+      return late
+        ? `Led ${at(up.at)}, and still lost it ${late.when}.`
+        : `Led ${at(up.at)} after ${mins(up.at)}, and still lost ${gf}-${ga}.`;
+    case "loss_late":
+      return `Lost it ${late!.when}. Cruel.`;
   }
+  // loss_big, loss_two, loss_narrow
   if (gap !== null && gap >= SHOT_GAP) return `${v.teamName} had the chances, ${opp} had the goal${ga === 1 ? "" : "s"}.`;
-  if (late(deciding)) return `Lost it in ${nth(deciding)}. Cruel.`;
-  if (ga - gf >= 3) return `A night to forget. Best not to replay it this evening.`;
+  if (f.situation === "loss_big") return `A night to forget. Best not to replay it this evening.`;
   // "Not much in it" on the shots: the score, not the game, went their way.
   if (gap !== null && gap > -SHOT_GAP) return `Not their day. ${opp} took their chances.`;
   return `Not their day. ${opp} were the better side.`;
@@ -286,6 +392,7 @@ export interface NumberRow {
 export function pickThreeNumbers(v: VerdictInput): NumberRow[] {
   const out: (NumberRow & { rank: number })[] = [];
   const { mine, theirs, teamName: team, opponentName: opp } = v;
+  const f = classifyFinish(v);
 
   if (theirs.onTarget === 0) {
     out.push({ rank: 10, value: "0", caption: `${opp} shots on target. In the whole game.` });
@@ -306,25 +413,29 @@ export function pickThreeNumbers(v: VerdictInput): NumberRow[] {
   if (v.ht && Math.abs(v.ht.mine - v.ht.theirs) >= 2) {
     // Two clear at the break: what the second half did with it. A bare "at
     // half-time." under a 3-2 win from 0-2 left the comeback to the reader.
+    // After extra time, or with a winner 85'+, the second half was no
+    // formality and coming back is not claimed (classifyFinish).
     const ahead = v.ht.mine > v.ht.theirs;
     const caption = ahead
-      ? (v.state === "win" ? `at half-time. The second half was a formality.`
+      ? (v.state === "win"
+        ? (f.lateDecider || f.afterEtOrPens ? `at half-time.` : `at half-time. The second half was a formality.`)
         : v.state === "draw" ? `at half-time. And they let it slip.`
         : `at half-time. And they still lost.`)
+      : f.afterEtOrPens && v.state !== "loss" ? `at half-time.`
       : (v.state === "win" ? `at half-time. And they still won it.`
         : v.state === "draw" ? `at half-time. They fought back to draw.`
         : `at half-time. Too much to come back from.`);
     const turned = ahead ? v.state !== "win" : v.state !== "loss";
     out.push({ rank: turned ? 9 : 7, value: `${v.ht.mine}–${v.ht.theirs}`, caption });
-  } else if (v.ht && v.ht.mine < v.ht.theirs && v.state !== "loss") {
+  } else if (v.ht && v.ht.mine < v.ht.theirs && v.state !== "loss" && !f.afterEtOrPens) {
     out.push({ rank: 9, value: `${v.ht.mine}–${v.ht.theirs}`, caption: `at half-time. They came from behind.` });
   }
-  const deciding = decidingGoal(trustedGoals(v), v.teamScore, v.oppScore);
-  if (deciding && deciding.minute >= 85) {
+  const late = f.deciding ? f.lateDecider : null;
+  if (late) {
     out.push({
       rank: 9,
-      value: deciding.shownMinute,
-      caption: deciding.ours ? `when the winner went in.` : `when ${opp} won it.`,
+      value: late.minute,
+      caption: late.goal.ours ? `when the winner went in.` : `when ${opp} won it.`,
     });
   }
   if (v.state === "loss" && mine.xg !== undefined && theirs.xg !== undefined && mine.xg - theirs.xg >= 1) {

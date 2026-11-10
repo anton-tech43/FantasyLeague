@@ -22,6 +22,8 @@
 //
 // No em-dashes (campaign rule).
 
+import type { Finish } from "./last-match.ts";
+
 /// The four values `players.position` actually holds (PlayerSlots refuses to
 /// invent a fifth).
 export type ScorerRole = "Goalkeeper" | "Defender" | "Midfielder" | "Attacker";
@@ -228,25 +230,12 @@ export function withCallLine(
   return rendered.length <= PUSH_BODY_BUDGET ? rendered : args.body;
 }
 
-/// Goals each side had scored by half-time, counted off a stored `goal_events`
-/// list (minute <= 45, so a 45+2 goal counts to the first half). This exists to
-/// answer one question, "were we behind at the break", which is the `comeback`
-/// trigger at full-time. The half-time score is not in the fixture payload
-/// match-watcher fetches, and this is derivable from a list we already hold, so
-/// it costs no call.
-///
-/// Tolerant of a missing, partial or malformed list, and biased to the safe
-/// answer: nothing readable counts as 0-0, which means no comeback, which means
-/// her longshot simply does not land. A false negative costs one line; a false
-/// positive would tell her she called something she did not.
-export function halfTimeGoals(events: unknown): { home: number; away: number } {
-  const out = { home: 0, away: 0 };
-  if (!Array.isArray(events)) return out;
-  for (const e of events) {
-    if (!isObject(e)) continue;
-    if (!isFiniteNumber(e.minute) || e.minute > 45) continue;
-    if (e.side === "home") out.home++;
-    else if (e.side === "away") out.away++;
-  }
-  return out;
+/// The full-time outcome for one side, from classifyFinish: the same reading
+/// as the push and the After card. A shootout decides the state; a clean sheet
+/// is still about GOALS. `comeback` lands only when they were behind at the
+/// break, because the pick that asks for it says so ("Behind at the break.
+/// Game of two halves, that.", lingo.json comeback-win), and never after
+/// extra time.
+export function fullTimeOutcome(f: Finish): Extract<Outcome, { kind: "fulltime" }> {
+  return { kind: "fulltime", state: f.state, cleanSheet: f.cleanSheet, comeback: f.comeback && f.behindAtHt === true };
 }

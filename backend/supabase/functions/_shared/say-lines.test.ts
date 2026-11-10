@@ -56,6 +56,7 @@ const CASES: Array<{ id: string; yes: [VerdictInput, SayContext?, Map<number, Sc
   { id: "win_ten_men", yes: [game([H(10), A(20), H(30)], { mine: { red: 1 } }), { redBy: { mine: 60, theirs: null } }], no: [game([H(10), A(20), H(30)], { mine: { red: 1 } }), { redBy: { mine: null, theirs: null } }] },
   { id: "win_hat_trick", yes: [game([H(10, { id: 7 }), H(20, { id: 7 }), H(30, { id: 7 })])], no: [game([H(10, { id: 7 }), H(20, { id: 7 }), H(30)])] },
   { id: "win_behind_ht", yes: [game([A(10), H(50), H(60)])], no: [game([A(10), H(40), H(60)])] },
+  { id: "win_from_behind", yes: [game([A(10), H(40), H(60)])], no: [game([A(10), H(50), H(60)])] },
   { id: "win_top_side", yes: [game([H(10)]), table(8, 2)], no: [game([H(10)]), table(8, 2, 4)] },
   { id: "win_smash_and_grab", yes: [game([H(10)], { mine: { shots: 5 }, theirs: { shots: 16 } })], no: [game([H(10)], { mine: { shots: 5 }, theirs: { shots: 12 } })] },
   { id: "win_smash_and_grab", yes: [game([H(10)], { mine: { xg: 0.4 }, theirs: { xg: 1.6 } })], no: [game([H(10)], { mine: { xg: 0.8 }, theirs: { xg: 1.6 } })] },

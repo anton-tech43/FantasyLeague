@@ -24,7 +24,7 @@ import {
   type HtSituation,
   KICKOFF_SOON,
 } from "./goal-push-copy.ts";
-import { decidingGoal, ordinal, sideGoals } from "./last-match.ts";
+import { classifyFinish, ordinal, sideGoals } from "./last-match.ts";
 
 export type GoalSide = "home" | "away" | "both";
 
@@ -526,10 +526,11 @@ export interface FtSideContext {
   cup?: CupResult | null;
 }
 
-/// What kind of game it was for one side, plus the {when} of a late goal.
-/// Late (85'+) and comeback claims need the goal list to account for every
-/// goal, and are never made after extra time, where the minutes mean
-/// something else. Anything uncertain falls back to the plain result.
+/// What kind of game it was for one side, plus the {when} of a late goal. The
+/// facts and their order are classifyFinish's, so the push leads with the same
+/// story as the After card: a 3-2 from 0-2 down with an 86th-minute winner is
+/// a comeback here too. Draws and defeats have no blown-lead copy, so a late
+/// goal is still said there.
 export function ftSituation(a: {
   mine: number;
   theirs: number;
@@ -543,28 +544,31 @@ export function ftSituation(a: {
   // A shootout settles a tie even when we could not say which round it was.
   if (pens) return { situation: pens.mine > pens.theirs ? "cup_through" : "cup_out" };
 
-  const goals = ctx && !a.extraTime ? sideGoals(a.goals, ctx.side) : [];
-  const trusted = goals.length > 0 && goals.length === mine + theirs;
-  const late = (g: { minute: number; shownMinute: string }) =>
-    g.minute >= 85 ? (g.shownMinute.includes("+") ? "in stoppage time" : `in the ${ordinal(Math.floor(g.minute))} minute`) : null;
-
+  const f = classifyFinish({
+    teamScore: mine, oppScore: theirs, goals: ctx ? sideGoals(a.goals, ctx.side) : [],
+    ht: ctx?.ht ?? null, unusualFinish: !!a.extraTime,
+  });
+  const late = f.lateDecider;
+  switch (f.situation) {
+    // "Behind at the break" only when they were.
+    case "win_comeback_big":
+    case "win_comeback":
+      return { situation: f.behindAtHt ? "win_comeback" : "win_from_behind" };
+    case "win_late":
+      return { situation: "win_late", when: late!.when };
+    case "win_big":
+    case "win_clean_sheet":
+    case "win_two":
+    case "win_narrow":
+      // "Comfortably" only when the goal list shows it was decided before 85'
+      // (LOCK-02-05: "Easy in the end" after an 88th-minute winner).
+      return { situation: f.margin < 2 ? "win_narrow" : f.trusted && !f.afterEtOrPens ? "win_big" : "win_plain" };
+  }
   if (mine === theirs) {
-    const last = trusted ? goals[goals.length - 1] : null;
-    const when = last ? late(last) : null;
-    if (last && when) return { situation: last.ours ? "draw_late_for" : "draw_late_against", when };
+    if (late) return { situation: late.goal.ours ? "draw_late_for" : "draw_late_against", when: late.when };
     return { situation: mine === 0 ? "draw_nil" : "draw_goals" };
   }
-  const deciding = trusted ? decidingGoal(goals, mine, theirs) : null;
-  const when = deciding ? late(deciding) : null;
-  if (mine > theirs) {
-    if (when) return { situation: "win_late", when };
-    if (!a.extraTime && ctx?.ht && ctx.ht.mine < ctx.ht.theirs) return { situation: "win_comeback" };
-    if (mine - theirs < 2) return { situation: "win_narrow" };
-    // "Comfortably" only when the goal list shows it was decided before 85'
-    // (LOCK-02-05: "Easy in the end" after an 88th-minute winner).
-    return { situation: deciding ? "win_big" : "win_plain" };
-  }
-  if (when) return { situation: "loss_late", when };
+  if (late) return { situation: "loss_late", when: late.when };
   return { situation: theirs - mine >= 2 ? "loss_big" : "loss_narrow" };
 }
 

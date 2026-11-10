@@ -22,17 +22,18 @@
 // last fallback only.
 
 import {
-  decidingGoal,
+  classifyFinish,
+  type Finish,
   type LastMatchState,
   ordinal,
   type ScorerInfo,
   type SideGoal,
   type SideStats,
   spokenName,
-  swings,
-  trustedGoals,
+  type Swing,
   type VerdictInput,
 } from "./last-match.ts";
+import { isFriendly } from "./matchup-card.ts";
 import { numberWord } from "./stakes-templates.ts";
 
 /// What the line knows beyond the match itself. Every field is optional: a
@@ -104,6 +105,10 @@ export function pickSayLine(
 interface Facts {
   v: VerdictInput;
   ctx: SayContext;
+  /// How the match went (classifyFinish). The comeback, late and blown-lead
+  /// situations hold exactly when it leads with them, so the line never
+  /// tells a different story from the push and the verdict.
+  finish: Finish;
   gf: number;
   ga: number;
   opp: string;
@@ -114,8 +119,8 @@ interface Facts {
   goals: SideGoal[];
   ours: SideGoal[];
   against: SideGoal[];
-  down: ReturnType<typeof swings>["down"];
-  up: ReturnType<typeof swings>["up"];
+  down: Swing | null;
+  up: Swing | null;
   deciding: SideGoal | null;
   first: SideGoal | null;
   last: SideGoal | null;
@@ -125,17 +130,16 @@ interface Facts {
 }
 
 function facts(v: VerdictInput, info: Map<number, ScorerInfo>, ctx: SayContext): Facts {
-  const goalsOk = v.goals.length === v.teamScore + v.oppScore;
-  const goals = goalsOk ? trustedGoals(v) : [];
-  const { down, up } = swings(goals);
+  const finish = classifyFinish(v);
+  const { goals, down, up } = finish;
   return {
-    v, ctx, info,
+    v, ctx, info, finish,
     gf: v.teamScore, ga: v.oppScore, opp: v.opponentName, mine: v.mine, theirs: v.theirs,
-    goalsOk, goals,
+    goalsOk: finish.trusted, goals,
     ours: goals.filter((g) => g.ours),
     against: goals.filter((g) => !g.ours),
     down, up,
-    deciding: decidingGoal(goals, v.teamScore, v.oppScore),
+    deciding: finish.deciding,
     first: goals[0] ?? null,
     last: goals[goals.length - 1] ?? null,
     who: (g) => g && !g.isOwnGoal ? spokenName(g, info) : null,
@@ -152,7 +156,6 @@ const mins = (g: SideGoal) => `${minute(g)} minute${minute(g) === 1 ? "" : "s"}`
 const whenIn = (g: SideGoal) =>
   !g.shownMinute.includes("+") ? `in the ${ordinal(minute(g))} minute`
   : minute(g) === 45 ? "just before half-time" : "in stoppage time";
-const isLate = (g: SideGoal | null | undefined): g is SideGoal => !!g && g.minute >= 85;
 const poss = (name: string) => /s$/i.test(name) ? `${name}'` : `${name}'s`;
 const score = (a: number, b: number) => `${a}-${b}`;
 /// "Ten men", "Nine men".
@@ -248,16 +251,18 @@ interface Situation {
 export const SITUATIONS: readonly Situation[] = [
   // ── Wins ──────────────────────────────────────────────────────────────────
   {
-    id: "win_comeback", state: "win", needsGoals: true,
+    id: "win_comeback", state: "win",
     say: (f) => {
+      if (f.finish.situation !== "win_comeback_big") return null;
       const { down } = f;
-      if (!down || down.by < 2) return null;
+      // A list short of the score: the half-time score is all there is.
+      if (!down) return [`${Num(f.finish.maxDeficit)} down at half-time, and they win ${score(f.gf, f.ga)}. That's a proper comeback.`];
       const b = brace(f.ours.filter((g) => g.minute > down.at.minute), f.info);
       const winner = f.who(f.deciding);
       const turn = b
         ? `${b.name} ${scores(b.count)}${window(b.first)}`
-        : winner && isLate(f.deciding)
-        ? `${winner} wins it ${whenIn(f.deciding)}`
+        : winner && f.finish.lateDecider
+        ? `${winner} wins it ${whenIn(f.deciding!)}`
         : `they win ${score(f.gf, f.ga)}`;
       return [
         `${Num(down.by)} down after ${mins(down.at)}, and ${turn}. That's a proper comeback.`,
@@ -268,17 +273,40 @@ export const SITUATIONS: readonly Situation[] = [
   {
     id: "win_late_winner", state: "win", needsGoals: true,
     say: (f) => {
-      const d = f.deciding;
-      if (!isLate(d)) return null;
+      if (f.finish.situation !== "win_late") return null;
+      const d = f.finish.lateDecider!.goal;
       const w = f.who(d);
       const clause = w ? `${w} wins it ${whenIn(d)}` : `the winner comes ${whenIn(d)}`;
-      if (f.v.ht && f.v.ht.mine < f.v.ht.theirs) {
+      if (f.finish.behindAtHt) {
         return [`Behind at half-time, and ${clause}. They never stopped going.`, `Behind at the break, and ${clause}. Never gave up.`];
       }
       if ((f.mine.red ?? 0) >= 1 && redBefore(f.ctx.redBy?.mine, d)) {
         return [`Down to ${men(f.mine.red!).toLowerCase()}, and ${clause}. That's some effort.`];
       }
       return [`${cap(clause)}. Late winners are the best ones.`, `${cap(clause)}. Nothing beats a late winner.`];
+    },
+  },
+  {
+    id: "win_behind_ht", state: "win",
+    say: (f) => {
+      const ht = f.v.ht;
+      if (f.finish.situation !== "win_comeback" || !f.finish.behindAtHt || !ht) return null;
+      return [
+        `Behind at half-time and won ${score(f.gf, f.ga)}. Whatever was said at the break worked.`,
+        `${score(ht.mine, ht.theirs)} at the break, ${score(f.gf, f.ga)} at the end. Big second half.`,
+      ];
+    },
+  },
+  {
+    // Behind at some point, level or ahead again by the break.
+    id: "win_from_behind", state: "win", needsGoals: true,
+    say: (f) => {
+      const { down } = f;
+      if (f.finish.situation !== "win_comeback" || !down) return null;
+      return [
+        `Went behind after ${mins(down.at)}, and still beat ${f.opp} ${score(f.gf, f.ga)}. Good response.`,
+        `Behind to ${f.opp} after ${mins(down.at)}, and won ${score(f.gf, f.ga)}. Proper fight in that.`,
+      ];
     },
   },
   {
@@ -301,17 +329,6 @@ export const SITUATIONS: readonly Situation[] = [
       return [
         `${haul} in a ${score(f.gf, f.ga)} win. What a day.`,
         `${b.name} ${scores(b.count)} against ${f.opp}. That's the match ball.`,
-      ];
-    },
-  },
-  {
-    id: "win_behind_ht", state: "win",
-    say: (f) => {
-      const ht = f.v.ht;
-      if (!ht || ht.mine >= ht.theirs) return null;
-      return [
-        `Behind at half-time and won ${score(f.gf, f.ga)}. Whatever was said at the break worked.`,
-        `${score(ht.mine, ht.theirs)} at the break, ${score(f.gf, f.ga)} at the end. Big second half.`,
       ];
     },
   },
@@ -501,12 +518,15 @@ export const SITUATIONS: readonly Situation[] = [
 
   // ── Draws ─────────────────────────────────────────────────────────────────
   {
-    id: "draw_from_two_down", state: "draw", needsGoals: true,
+    id: "draw_from_two_down", state: "draw",
     say: (f) => {
+      if (f.finish.situation !== "draw_comeback_big") return null;
       const { down, last } = f;
-      if (!down || down.by < 2 || !last) return null;
+      if (!down || !last) {
+        return [`${Num(f.finish.maxDeficit)} down at half-time, and they still got back to ${score(f.gf, f.ga)}. That's character.`];
+      }
       const leveller = f.who(last);
-      if (last.ours && isLate(last)) {
+      if (f.finish.lateDecider?.goal.ours) {
         // The last time they were that far behind, not the first: a 4-4 from
         // 2-4 after 53 minutes is not "two down after 4 minutes".
         const at = [...f.goals].reverse().find((g) => g.theirs - g.mine === down.by)!;
@@ -519,11 +539,14 @@ export const SITUATIONS: readonly Situation[] = [
     },
   },
   {
-    id: "draw_blown_lead", state: "draw", needsGoals: true,
+    id: "draw_blown_lead", state: "draw",
     say: (f) => {
+      if (f.finish.situation !== "draw_blown_lead_big") return null;
       const { up, last } = f;
-      if (!up || up.by < 2 || !last) return null;
-      if (!last.ours && isLate(last)) {
+      if (!up || !last) {
+        return [`${Num(f.finish.maxLead)} up at half-time, and it finished ${score(f.gf, f.ga)}. That should have been won.`];
+      }
+      if (f.finish.lateDecider && !f.finish.lateDecider.goal.ours) {
         const at = [...f.goals].reverse().find((g) => g.mine - g.theirs === up.by)!;
         return [`${score(at.mine, at.theirs)} up after ${mins(at)}, and pegged back to ${score(f.gf, f.ga)} ${whenIn(last)}. Should have been won.`];
       }
@@ -536,8 +559,9 @@ export const SITUATIONS: readonly Situation[] = [
   {
     id: "draw_late", state: "draw", needsGoals: true,
     say: (f) => {
-      const g = f.last;
-      if (!isLate(g)) return null;
+      const s = f.finish.situation;
+      if (s !== "draw_late_for" && s !== "draw_late_against") return null;
+      const g = f.finish.lateDecider!.goal;
       const w = f.who(g);
       return g.ours
         ? [`${w ? `${w} levels it` : "Level"} ${whenIn(g)}. Feels like a win, that.`, `${w ? `${w} with the equaliser` : "The equaliser comes"} ${whenIn(g)}. That point feels like a win.`]
@@ -679,10 +703,11 @@ export const SITUATIONS: readonly Situation[] = [
 
   // ── Defeats ───────────────────────────────────────────────────────────────
   {
-    id: "loss_blown_lead", state: "loss", needsGoals: true,
+    id: "loss_blown_lead", state: "loss",
     say: (f) => {
+      if (f.finish.situation !== "loss_blown_lead_big") return null;
       const { up } = f;
-      if (!up || up.by < 2) return null;
+      if (!up) return [`${Num(f.finish.maxLead)} up at half-time, and still lost ${score(f.gf, f.ga)}. That's going to sting.`];
       return [
         `${Num(up.by)} up after ${mins(up.at)}, and still lost ${score(f.gf, f.ga)}. That's going to sting.`,
         `${Num(up.by)} up after ${mins(up.at)} and lost ${score(f.ga, f.gf)} to ${f.opp}. Hard to explain that one.`,
@@ -694,7 +719,7 @@ export const SITUATIONS: readonly Situation[] = [
     say: (f) => {
       const d = f.deciding;
       // The deciding goal is not always from level (0-1, 0-2 at 87', 1-2).
-      if (!isLate(d) || d.mine !== d.theirs - 1) return null;
+      if (f.finish.situation !== "loss_late" || !d || d.mine !== d.theirs - 1) return null;
       const w = f.who(d);
       return w
         ? [`Level until ${w} won it for ${f.opp} ${whenIn(d)}. Cruel.`, `Level until ${whenIn(d).replace(/^in /, "")}, then ${w} wins it for ${f.opp}. Cruel.`]
@@ -872,8 +897,7 @@ export function formBefore(response: unknown, teamApiId: number, kickoff: string
   // deno-lint-ignore no-explicit-any
   return (response as any[])
     .filter((m) => {
-      const id = m?.league?.id;
-      if (id === 667 || id === 10 || /friendl/i.test(String(m?.league?.name ?? ""))) return false;
+      if (isFriendly(m)) return false;
       const at = Date.parse(m?.fixture?.date ?? "");
       return Number.isFinite(at) && at < k;
     })

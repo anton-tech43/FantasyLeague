@@ -1,7 +1,9 @@
 // deno test backend/supabase/functions/_shared/last-match.test.ts
 
-import type { StoredGoalEvent } from "./goal-push.ts";
+import { ftSituation, type StoredGoalEvent } from "./goal-push.ts";
 import {
+  classifyFinish,
+  type Finish,
   ordinal,
   parseFixtureStats,
   pickThreeNumbers,
@@ -13,7 +15,8 @@ import {
   type VerdictInput,
 } from "./last-match.ts";
 import { decideTake } from "./match-take.ts";
-import { renderSayLine } from "./say-lines.ts";
+import { pickSayLine, renderSayLine } from "./say-lines.ts";
+import { fullTimeOutcome } from "./match-calls.ts";
 
 function assert(c: boolean, m: string): void {
   if (!c) throw new Error("assertion failed: " + m);
@@ -78,7 +81,7 @@ Deno.test("unlucky loss and late equalisers", () => {
   eq(renderVerdict(v), "Arsenal had the chances, Leeds had the goal.", "verdict");
   assert(pickThreeNumbers(v).some((r) => r.value === "2.4"), "xG shows on an unlucky loss");
   const saved = input({ state: "draw", teamScore: 1, oppScore: 1, goals: sideGoals([ev("away", 30), ev("home", 90, 3)], "home") });
-  eq(renderVerdict(saved), "Saved a point in the 90th minute.", "late equaliser");
+  eq(renderVerdict(saved), "Saved a point in stoppage time.", "late equaliser");
 });
 
 Deno.test("extra time falls back to the plain sentence", () => {
@@ -254,7 +257,7 @@ Deno.test("a blown 2-0 lead: lost, and drawn", () => {
   eq(renderSayLine(v, "x", new Map()), "Two up after 20 minutes, and still lost 2-3. That's going to sting.", "loss say");
   const drawn = input({ state: "draw", teamScore: 2, oppScore: 2, ht: { mine: 2, theirs: 0 },
     goals: sideGoals([ev("home", 10), ev("home", 20), ev("away", 50), ev("away", 90, 2)], "home") });
-  eq(renderVerdict(drawn), "Led 2-0, and let it slip in the 90th minute.", "late draw");
+  eq(renderVerdict(drawn), "Led 2-0, and let it slip in stoppage time.", "late draw");
   eq(pickThreeNumbers(drawn)[0].caption, "at half-time. And they let it slip.", "half-time");
   eq(renderSayLine(drawn, "x", new Map()), "2-0 up after 20 minutes, and pegged back to 2-2 in stoppage time. Should have been won.", "draw say");
 });
@@ -334,6 +337,117 @@ Deno.test("verdicts fit two rows and say lines are hers to say, across every bra
           assert(!/[–—]/.test(verdict + say), "no dashes");
         }
       }
+    }
+  }
+});
+
+// ─── classifyFinish: one reading for every surface ──────────────────────────
+
+const H = (m: number, x: number | null = null) => ev("home", m, x);
+const A = (m: number, x: number | null = null) => ev("away", m, x);
+
+/// One finished match from the home side: the list, the score it adds up to
+/// unless given, the half-time score, extra time and a shootout.
+interface FinishCase {
+  name: string;
+  events: StoredGoalEvent[];
+  score?: [number, number];
+  ht: { mine: number; theirs: number } | null;
+  et?: boolean;
+  pens?: { mine: number; theirs: number };
+  want: Partial<Finish>;
+}
+const FINISH_CASES: FinishCase[] = [
+  { name: "Roma: 0-2, then 3-2 with an 86th-minute winner", events: [A(11), A(17), H(58), H(83), H(86)], ht: { mine: 0, theirs: 2 },
+    want: { state: "win", situation: "win_comeback_big", comeback: true, maxDeficit: 2, behindAtHt: true } },
+  { name: "0-2 after 30, 2-2 at half-time, won 3-2", events: [A(10), A(30), H(35), H(44), H(70)], ht: { mine: 2, theirs: 2 },
+    want: { situation: "win_comeback_big", comeback: true, maxDeficit: 2, behindAtHt: false, lateDecider: null } },
+  { name: "0-1 at half-time, won 2-1", events: [A(20), H(60), H(70)], ht: { mine: 0, theirs: 1 },
+    want: { situation: "win_comeback", comeback: true, maxDeficit: 1, behindAtHt: true } },
+  { name: "led 2-0, drew 2-2", events: [H(10), H(20), A(50), A(60)], ht: { mine: 2, theirs: 0 },
+    want: { state: "draw", situation: "draw_blown_lead_big", blownLead: true, maxLead: 2, comeback: false } },
+  { name: "led 2-0, lost 2-3", events: [H(10), H(20), A(50), A(60), A(75)], ht: { mine: 2, theirs: 0 },
+    want: { state: "loss", situation: "loss_blown_lead_big", blownLead: true, maxLead: 2 } },
+  { name: "winner at 90+3", events: [H(10), A(50), H(90, 3)], ht: { mine: 1, theirs: 0 },
+    want: { situation: "win_late", comeback: false } },
+  { name: "behind at the break, winner at 90+2", events: [A(30), H(60), H(90, 2)], ht: { mine: 0, theirs: 1 },
+    want: { situation: "win_late", comeback: true, behindAtHt: true } },
+  { name: "won after extra time, behind at the break", events: [A(20), H(80), H(105)], ht: { mine: 0, theirs: 1 }, et: true,
+    want: { state: "win", afterEtOrPens: true, comeback: false, lateDecider: null, situation: "win_narrow" } },
+  { name: "won on penalties after trailing at half-time", events: [A(20), H(70)], ht: { mine: 0, theirs: 1 }, et: true,
+    pens: { mine: 4, theirs: 2 }, want: { state: "win", afterEtOrPens: true, comeback: false, lateDecider: null } },
+  { name: "a list short of a goal: the half-time score decides", events: [A(20)], score: [2, 1], ht: { mine: 0, theirs: 1 },
+    want: { trusted: false, situation: "win_comeback", comeback: true, maxDeficit: 1, lateDecider: null } },
+  { name: "no list at all, two down at half-time", events: [], score: [3, 2], ht: { mine: 0, theirs: 2 },
+    want: { trusted: false, situation: "win_comeback_big", maxDeficit: 2 } },
+];
+
+function finishInput(c: FinishCase): VerdictInput & { pens?: { mine: number; theirs: number } } {
+  const gf = c.score?.[0] ?? c.events.filter((e) => e.side === "home").length;
+  const ga = c.score?.[1] ?? c.events.length - gf;
+  const [a, b] = c.pens && gf === ga ? [c.pens.mine, c.pens.theirs] : [gf, ga];
+  return {
+    ...input({
+      teamScore: gf, oppScore: ga, state: a > b ? "win" : a < b ? "loss" : "draw", ht: c.ht,
+      goals: sideGoals(c.events, "home"), unusualFinish: !!c.et, fallback: "FALLBACK",
+    }),
+    pens: c.pens,
+  };
+}
+
+Deno.test("classifyFinish: comebacks from the goal list, late deciders, extra time", () => {
+  for (const c of FINISH_CASES) {
+    const f = classifyFinish(finishInput(c));
+    for (const [k, v] of Object.entries(c.want)) eq(f[k as keyof Finish], v, `${c.name}: ${k}`);
+  }
+  eq(classifyFinish(finishInput(FINISH_CASES[0])).lateDecider?.minute, "86'", "Roma winner minute");
+  const stoppage = classifyFinish(finishInput(FINISH_CASES[5])).lateDecider;
+  eq([stoppage?.minute, stoppage?.when], ["90+3'", "in stoppage time"], "90+3 is stoppage time");
+});
+
+Deno.test("push, verdict, say line and Called it tell the same story", () => {
+  const COMEBACK_SAY = new Set(["win_comeback", "win_behind_ht", "win_from_behind"]);
+  const LATE_SAY = new Set(["win_late_winner", "draw_late", "loss_late"]);
+  for (const c of FINISH_CASES) {
+    const v = finishInput(c);
+    const f = classifyFinish(v);
+    const push = ftSituation({
+      mine: v.teamScore, theirs: v.oppScore, goals: c.events, extraTime: !!c.et, pens: c.pens ?? null,
+      ctx: { side: "home", ht: c.ht },
+    });
+    const verdict = renderVerdict(v);
+    const say = pickSayLine(v, new Map(), false, {})?.id ?? null;
+    const called = fullTimeOutcome(f);
+    const at = `${c.name}: push ${push.situation}, verdict "${verdict}", say ${say}`;
+
+    eq(called.state, f.state, `${at}: Called it state`);
+    // A fact, not the lead story: the pick that asks for a comeback says
+    // "Behind at the break", so it lands exactly when they were, and won.
+    eq(called.comeback, f.comeback && f.behindAtHt === true, `${at}: Called it lands only from behind at the break`);
+    if (called.comeback) assert(/behind at half-time|down/i.test(verdict), `${at}: verdict says they were behind`);
+    if (!f.comeback) assert(!called.comeback, `${at}: Called it comeback`);
+    if (f.situation === "win_comeback" || f.situation === "win_comeback_big") {
+      assert(push.situation === "win_comeback" || push.situation === "win_from_behind", `${at}: push says comeback`);
+      eq(push.situation === "win_comeback", f.behindAtHt === true, `${at}: "at the break" only when it was`);
+      assert(/behind|down/i.test(verdict), `${at}: verdict says they were behind`);
+      assert(say !== null && COMEBACK_SAY.has(say), `${at}: say line is a comeback`);
+    } else {
+      assert(!/comeback|from_behind/.test(push.situation), `${at}: push leads with no comeback`);
+      assert(say === null || !COMEBACK_SAY.has(say), `${at}: say line leads with no comeback`);
+      if (f.state === "win" && !f.behindAtHt) assert(!/behind|down/i.test(verdict), `${at}: verdict claims no comeback`);
+    }
+    const late = f.lateDecider;
+    if (late && /late/.test(f.situation)) {
+      eq(push.when, late.when, `${at}: push minute`);
+      assert(verdict.includes(late.when), `${at}: verdict minute`);
+      assert(say !== null && LATE_SAY.has(say), `${at}: say line is the late goal`);
+    }
+    if (late?.minute.includes("+")) assert(!/90th minute/.test(verdict), `${at}: stoppage reads as stoppage`);
+    if (f.afterEtOrPens) {
+      assert(!/comeback|from_behind|late/.test(push.situation), `${at}: no comeback or late push after extra time`);
+      eq(verdict, "FALLBACK", `${at}: verdict falls back`);
+      eq(say, null, `${at}: no say line`);
+      assert(!pickThreeNumbers(v).some((n) => /came from behind|still won|winner went in/.test(n.caption)), `${at}: numbers claim nothing`);
     }
   }
 });
