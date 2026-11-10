@@ -4,18 +4,17 @@
 # Adding a line or raising a count is a hand edit with a reason after "#".
 561 backend/supabase/functions/_shared/apns-client.ts
 618 backend/supabase/functions/_shared/detect-consequences.ts
-678 backend/supabase/functions/_shared/goal-push.ts
-463 backend/supabase/functions/_shared/last-match.ts
-483 backend/supabase/functions/_shared/match-take.ts
-972 backend/supabase/functions/_shared/say-lines.ts
+682 backend/supabase/functions/_shared/goal-push.ts  # +4 on 2026-11-10: ftSituation reads classifyFinish (the duplicate checks it replaced were inline)
+434 backend/supabase/functions/_shared/last-match.ts
+480 backend/supabase/functions/_shared/match-take.ts
+996 backend/supabase/functions/_shared/say-lines.ts  # +24 on 2026-11-10: detectors rewired to classifyFinish; next split: the SITUATIONS catalogue into its own file
 419 backend/supabase/functions/_shared/stakes-engine.ts
-683 backend/supabase/functions/_shared/stakes-templates.ts
+676 backend/supabase/functions/_shared/stakes-templates.ts
 1025 backend/supabase/functions/content-generator/index.ts
 803 backend/supabase/functions/data-fetcher/index.ts
-411 backend/supabase/functions/live-brief-current/index.ts
-3666 backend/supabase/functions/match-watcher/index.ts
+3647 backend/supabase/functions/match-watcher/index.ts
 467 backend/supabase/functions/matchday-reminder/index.ts
-614 backend/supabase/functions/notification-sender/index.ts
+613 backend/supabase/functions/notification-sender/index.ts
 721 backend/supabase/functions/routine-ingest/ingest.ts
 405 backend/supabase/functions/team-season-state-generator/index.ts
 532 ios/GoalDigger/App/GoalDiggerApp.swift

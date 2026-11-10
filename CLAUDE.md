@@ -78,7 +78,7 @@ Defaults: no unrequested abstractions, deletion over addition, boring over cleve
 
 **Surgical changes.** Every changed line traces back to the request. Don't "improve" adjacent code, don't refactor what isn't broken, and don't change a size, layout or line of copy nobody asked for (build 18 shrank the feed card's dark zone on its own; it had to be reverted). Spot dead code or a bug next door: mention it, don't fix it. A bigger job's plan lists the files allowed to change.
 
-**One source per logic.** Before writing logic, grep for it; call what exists. How a finished match went comes from `classifyFinish` in `_shared/last-match.ts`, never a second classifier (on 2026-11-08 seven of them described one match three ways).
+**One source per logic.** Before writing logic, grep for it; call what exists. How a finished match went comes from `classifyFinish` in `_shared/finish.ts`, never a second classifier (on 2026-11-08 seven of them described one match three ways).
 
 **Done means green.** Run `./scripts/check.sh` (add `--routines` when you touched that repo, `--live` for the read-only production checks) and paste its last line. No new code file over 400 lines and no listed file may grow (`scripts/verify-file-size.sh`, run by the pre-commit hook: `ln -sf ../../scripts/pre-commit.sh .git/hooks/pre-commit`). Each code folder with a `MAP.md` says what lives there; read it first, and update it when you add a file.
 

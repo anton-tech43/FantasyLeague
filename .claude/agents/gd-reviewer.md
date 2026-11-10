@@ -12,7 +12,7 @@ Inputs you need from the caller: the task as asked, the list of files allowed to
 Check each, with `path:line` evidence:
 
 1. **Surgical.** Every changed line traces to the task. Flag files outside the allowed list, unrequested refactors, renamed things, changed sizes/layout/copy nobody asked for (build 18's shrunk feed card is the precedent).
-2. **One source per logic.** Grep for an existing function that already does what new code does; a second copy is a finding. Match-ending facts come from `classifyFinish` in `_shared/last-match.ts`.
+2. **One source per logic.** Grep for an existing function that already does what new code does; a second copy is a finding. Match-ending facts come from `classifyFinish` in `_shared/finish.ts`.
 3. **Pushes.** Any change that can reach a lock screen matches `PUSH_RULES.md`, tiers decided in code (`_shared/push-tiers.ts`), and `./scripts/verify-push-rules.sh` passes.
 4. **Facts.** Anything she sees rests on a field `DATA_SOURCES.md` trusts; untrusted feeds (`/coachs`, shirt numbers, transfers) are not read.
 5. **Voice.** User-facing lines give her a sharp line she says; no "Ask him", "Give him a minute", lines about his mood, or present-tense superlatives.
