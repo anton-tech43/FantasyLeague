@@ -51,3 +51,10 @@ __pycache__/
 # Bug-hunt reports and the open-gap checklist: a map of holes, never in this public repo.
 docs/bug-hunt/
 .agents/skills/bug-hunt/CHECKLIST.md
+
+# Local renders and screenshots (1.2 GB on 2026-11-10), the agent tool's copies
+# of our skills (the bug-hunt one carries the private checklist), and old QA
+# reports: never in this public repo (bug hunt 2026-11-10).
+output/
+.agents/skills/
+QA_REPORT_*.md
