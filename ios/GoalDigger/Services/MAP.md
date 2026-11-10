@@ -16,7 +16,8 @@ Everything that talks to the backend, the OS or UserDefaults, plus the pure buil
 - `LingoCallOutcomes.swift`: `LingoCalls.WireOutcome` and the outcomes for a played game, from the `last_match` card's `call_outcomes` (goal, half-time, full-time) or the scoreline. Pure.
 - `MatchdayActivity.swift`: `MatchdayLog`, the `matchday_action` event (element + action), and `MatchdayActivityObserver`, which logs each answer in the two Pre-game rounds from the store.
 - `LingoCallTemplates.swift`: `LingoCalls.personalised`, which fills a call's `lineTemplate` (`{opp}`, `{us}`, `{oppStar}`) for the fixture, and `MatchCalls.applying`. Pure.
-- `LingoDeck.swift`: `LingoCalendar` (hand-kept transfer-window dates), `MatchContext`, `LingoWeekendDeck`, `LingoFixtures`. Deals Overheard rounds from the fixture's context.
+- `LingoDeck.swift`: `LingoCalendar` (hand-kept transfer-window dates), `MatchContext`, `LingoFixtures`, and the deck's self-check. Reads the fixture's context.
+- `LingoWeekendDeck.swift`: `LingoWeekendDeck` (the seven: which words, in what order, the two options) and `lingoLeadSelfCheck`.
 - `LiveClubPack.swift`: `LiveClubPack` (builder for "His club, right now") and `LiveClubPackService` (fetches `team_pages` and caches).
 - `LiveSquadPack.swift`: `LiveSquadPack` and `LiveSquadService`: the "His squad" and league big-names packs from the `players` table.
 - `MyTurnContentService.swift`: `MyTurnContentService`, bundled My Turn JSON plus newer downloads from `my_turn_content`.

@@ -23,7 +23,7 @@
 403 ios/GoalDigger/Models/MyTurnContent.swift
 645 ios/GoalDigger/Services/APIClient.swift
 840 ios/GoalDigger/Services/LingoCalls.swift
-1518 ios/GoalDigger/Services/LingoDeck.swift
+1327 ios/GoalDigger/Services/LingoDeck.swift
 1159 ios/GoalDigger/Services/LiveClubPack.swift
 700 ios/GoalDigger/Services/LiveSquadPack.swift
 955 ios/GoalDigger/Services/MyTurnStore.swift
