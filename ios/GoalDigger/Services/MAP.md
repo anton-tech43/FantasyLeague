@@ -13,10 +13,13 @@ Everything that talks to the backend, the OS or UserDefaults, plus the pure buil
 - `CalendarSyncService.swift`: `CalendarSyncService`, one-way sync of fixtures into per-club iOS calendars.
 - `GlossaryService.swift`: `GlossaryService`, loads and indexes the bundled glossary (term or alias lookup).
 - `LingoCalls.swift`: `LingoCalls`, the "called it" slip (what is offered, and whether a line came up). Pure.
+- `LingoCallOutcomes.swift`: `LingoCalls.WireOutcome` and the outcomes for a played game, from the `last_match` card's `call_outcomes` (goal, half-time, full-time) or the scoreline. Pure.
+- `LingoCallTemplates.swift`: `LingoCalls.personalised`, which fills a call's `lineTemplate` (`{opp}`, `{us}`, `{oppStar}`) for the fixture, and `MatchCalls.applying`. Pure.
 - `LingoDeck.swift`: `LingoCalendar` (hand-kept transfer-window dates), `MatchContext`, `LingoWeekendDeck`, `LingoFixtures`. Deals Overheard rounds from the fixture's context.
 - `LiveClubPack.swift`: `LiveClubPack` (builder for "His club, right now") and `LiveClubPackService` (fetches `team_pages` and caches).
 - `LiveSquadPack.swift`: `LiveSquadPack` and `LiveSquadService`: the "His squad" and league big-names packs from the `players` table.
 - `MyTurnContentService.swift`: `MyTurnContentService`, bundled My Turn JSON plus newer downloads from `my_turn_content`.
+- `MyTurnStoreMatchCalls.swift`: `MyTurnStore.MatchCalls`, the stored slip (ids, and the words each line said when she picked it).
 - `MyTurnStore.swift`: `MyTurnStore`, one tolerant-decoded JSON blob in UserDefaults (quiz rounds, drill sessions, saved lines, calls).
 - `NotificationService.swift`: `NotificationService` (permission, APNs token registration) and `LatestOnlyQueue`.
 - `PlayerHooks.swift`: `PlayerHooks`, one dated sentence per player from season columns. Pure.

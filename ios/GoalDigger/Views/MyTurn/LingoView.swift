@@ -370,6 +370,7 @@ struct LingoView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Layout.cardSpacing) {
+                    if mode == .prep, !roundOnScreen { PregameSayBox(talkingPoint: opponentFixture?.talkingPoint) }
                     if roundOnScreen {
                         LingoOverheardView(
                             content: content, store: store, context: context,
@@ -538,7 +539,11 @@ struct LingoView: View {
         callsCard
     }
 
-    private var calls: [LingoCall] { LingoCalls.published(content) }
+    /// The published lines, the ones that name the game filled for this fixture.
+    private var calls: [LingoCall] {
+        LingoCalls.personalised(LingoCalls.published(content), context: context, us: team,
+                                oppStar: opponentWatch.first?.name)
+    }
 
     /// Called it: up to seven lines she might get to say, under the one thing
     /// to press. Draws nothing at all when this fixture has no slip to offer
@@ -547,7 +552,7 @@ struct LingoView: View {
         // On the landing, once she has acted: the compact "watching for these"
         // card. Draws nothing while an offer is un-acted, because that is the
         // takeover's job above.
-        LingoCallsView(calls: calls, store: store, context: context,
+        LingoCallsView(calls: calls, store: store, context: context, lastMatch: page?.cards.lastMatch,
                        presentation: .inline) { _ in
             Task { await uploadSlip() }
         }
@@ -560,7 +565,7 @@ struct LingoView: View {
 
     /// The offer filling the Lingo content: a cover, then one line at a time.
     private var calledItTakeover: some View {
-        LingoCallsView(calls: calls, store: store, context: context,
+        LingoCallsView(calls: calls, store: store, context: context, lastMatch: page?.cards.lastMatch,
                        presentation: .takeover) { _ in
             // Her pick is already in the store. The upload is best effort, and
             // retried on the next open of the tab if it does not land.
@@ -583,7 +588,7 @@ struct LingoView: View {
         guard let slip = store.matchCalls, slip.uploadedAt == nil, slip.fixtureId > 0,
               let token = UserDefaults.standard.string(forKey: "apnsToken"), !token.isEmpty,
               APIClient.shared.isConfigured else { return }
-        let byId = Dictionary(calls.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let byId = Dictionary(slip.applying(to: calls).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let picks = slip.pickedIds.compactMap { byId[$0] }
         guard !picks.isEmpty else { return }
         do {
@@ -1118,6 +1123,8 @@ struct LingoView: View {
         // vectors the Deno resolver's test reads, and the moment rules against
         // whichever calls are actually loaded.
         LingoCalls.selfCheck(published: calls)
+        LingoCalls.templateSelfCheck(published: calls)
+        LingoCalls.outcomesSelfCheck()
 
         let args = ProcessInfo.processInfo.arguments
         func value(_ flag: String) -> String? {
@@ -1239,8 +1246,8 @@ struct LingoView: View {
         guard !ids.isEmpty else { return }
         // 900001 is a fixture id no calendar row carries, which is the point: a
         // harness slip must never be mistaken for one the push could resolve.
-        store.commitMatchCalls(fixtureId: context.fixtureId ?? 900001,
-                               fixtureKey: context.fixtureKey, pickedIds: ids)
+        store.commitMatchCalls(fixtureId: context.fixtureId ?? 900001, fixtureKey: context.fixtureKey,
+                               pickedIds: ids, lines: Dictionary(uniqueKeysWithValues: chosen.map { ($0.id, $0.line) }))
         if store.drillSession?.finished == true { store.endDrill() }
         showingLanding = true
     }
@@ -1330,32 +1337,6 @@ struct LingoView: View {
     }
     #endif
 }
-
-#if DEBUG
-/// Where the landing screen's two cards ended up, keyed by name. Only ever
-/// filled while `-gdLingoFrames` is on.
-struct LingoFramePreference: PreferenceKey {
-    static var defaultValue: [String: CGRect] { [:] }
-    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
-        value.merge(nextValue()) { _, new in new }
-    }
-}
-
-extension View {
-    /// Report this view's frame under `name`, and nothing at all unless
-    /// `-gdLingoFrames` is on: a GeometryReader behind every card is a layout
-    /// pass nobody asked for.
-    func lingoFrame(_ name: String) -> some View {
-        guard ProcessInfo.processInfo.arguments.contains("-gdLingoFrames") else {
-            return AnyView(self)
-        }
-        return AnyView(background(GeometryReader { geo in
-            Color.clear.preference(key: LingoFramePreference.self,
-                                   value: [name: geo.frame(in: .named(LingoView.frameSpace))])
-        }))
-    }
-}
-#endif
 
 
 // MARK: - Get to know them: the lesson before the quiz

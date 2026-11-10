@@ -11,12 +11,14 @@ Every SwiftUI screen, grouped by subfolder. `ios/GoalDigger/App/GoalDiggerApp.sw
 ## Matchday
 - `Matchday/MatchdayView.swift`: After and Before sections, `MatchdayCard` (also used by the My Turn cards); After reads `cards.last_match`.
 - `Matchday/MatchdayView+Debug.swift`: DEBUG-only `LastMatchCard.debugSample` behind `-gdLastMatch`; no shipping code.
+- `Matchday/PregameSayBox.swift`: "Say this before:", the compact box that opens Before, from `next_fixture.talking_point`; uses `OutlinedBox` and `Quote` from `Matchday/MatchdayView.swift`.
 - `Matchday/OnesToWatchView.swift`: the Ones to Watch block, used by `Detail/ContentDetailView.swift`.
 ## MyTurn
 - `MyTurn/MyTurnView.swift`: three-segment shell (Say This, Lingo, Quiz) and the shared rows, popups and option buttons.
 - `MyTurn/MyTurnPopup.swift`: `MyTurnPopup` (scrim, top placement, expand-in, VoiceOver modal), `MyTurnAnswerBox` (the mauve box with the rose frame) and the right/wrong badge; used by the quiz and the Overheard reveal.
 - `MyTurn/HypeOverlay.swift`: `HypeCard`, the one-line reply after a round, and `HypeContent`.
 - `MyTurn/LingoCallsView.swift`: the "called it" slip in Pre-game; reads `ios/GoalDigger/Services/LingoCalls.swift`.
+- `MyTurn/LingoFrameDebug.swift`: DEBUG only, the `-gdLingoFrames` frame measurement `LingoView` reports to.
 - `MyTurn/LingoOverheardView.swift`: the Overheard round and its reveal popup.
 - `MyTurn/LingoView.swift`: Lingo landing, glossary, Pre-game (`.prep` mode) and `OpponentLessonView`; opened by My Turn and by Matchday Before.
 - `MyTurn/MyTurnPractiseButton.swift`: the one primary button at the top of each module.

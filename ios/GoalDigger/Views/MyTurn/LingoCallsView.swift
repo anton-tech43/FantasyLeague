@@ -27,6 +27,8 @@ struct LingoCallsView: View {
     /// This weekend. Before kick-off it deals the offer; after the match it is
     /// what ties the stored slip to the game that has just been played.
     let context: MatchContext
+    /// The `last_match` card: what actually happened, for the lines that came up.
+    var lastMatch: LastMatchCard? = nil
     /// The offer filling the Lingo content, the compact filled card on the
     /// landing, or (`.list`) the saved lines alone at the top of Say This's
     /// "Your lines". The caller decides which; this only draws it.
@@ -311,7 +313,8 @@ struct LingoCallsView: View {
         let picks = offered.filter { picked.contains($0.id) }
         withAnimation(.easeInOut(duration: 0.2)) {
             store.commitMatchCalls(fixtureId: fixtureId, fixtureKey: context.fixtureKey,
-                                   pickedIds: picks.map(\.id))
+                                   pickedIds: picks.map(\.id),
+                                   lines: Dictionary(uniqueKeysWithValues: picks.map { ($0.id, $0.line) }))
         }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         onConfirm(picks)
@@ -324,17 +327,16 @@ struct LingoCallsView: View {
     ///
     /// Only the ones we know landed are marked. Nothing is ever marked as
     /// having missed: the push resolves against the feed's events while she is
-    /// watching, and what the app can work out for itself afterwards is the
-    /// full-time result and nothing else (`LingoCalls.outcomes(after:)`), so a
-    /// cross here would be a claim the app cannot stand behind.
+    /// watching, and what the app can work out for itself afterwards is what
+    /// `last_match` says happened (`LingoCalls.outcomes(after:lastMatch:)`), or
+    /// the scoreline alone, so a cross here would be a claim it cannot back.
     /// Done, the card goes small in its own gold, like the words card once
     /// played (Anton, 2026-10-02), and opens in place onto the lines.
     @ViewBuilder
     private func filled(_ slip: MyTurnStore.MatchCalls) -> some View {
         let mine = picks(slip)
         if !(mine.isEmpty && played) {
-            let landed = LingoCalls.matched(stored: slip, fixtureId: slip.fixtureId, calls: mine,
-                                            outcomes: LingoCalls.outcomes(after: context)).count
+            let landed = LingoCalls.matched(stored: slip, context: context, lastMatch: lastMatch, calls: mine).count
             let summary = mine.isEmpty ? "None of those took your fancy. More next game."
                 : played ? "\(landed) of \(mine.count) came up."
                 : "\(when)\(mine.count == 1 ? "1 line" : "\(mine.count) lines") on your slip."
@@ -375,9 +377,7 @@ struct LingoCallsView: View {
                 }
             }
         } else {
-            let landed = Set(LingoCalls.matched(stored: slip, fixtureId: slip.fixtureId,
-                                                calls: mine,
-                                                outcomes: LingoCalls.outcomes(after: context)).map(\.id))
+            let landed = Set(LingoCalls.matched(stored: slip, context: context, lastMatch: lastMatch, calls: mine).map(\.id))
             onGold {
                 // The one place the promise is made, and afterwards the one
                 // place it is answered. Both read back what she picked; neither
@@ -429,7 +429,7 @@ struct LingoCallsView: View {
     private func picks(_ slip: MyTurnStore.MatchCalls) -> [LingoCall] {
         let ids = Set(slip.pickedIds)
         let order = Dictionary(uniqueKeysWithValues: LingoCalls.Band.allCases.enumerated().map { ($1.rawValue, $0) })
-        return calls.filter { ids.contains($0.id) && LingoCalls.usable($0) }
+        return slip.applying(to: calls).filter { ids.contains($0.id) && LingoCalls.usable($0) }
             .sorted { (order[$0.band ?? ""] ?? 9, $0.id) < (order[$1.band ?? ""] ?? 9, $1.id) }
     }
 
