@@ -94,7 +94,7 @@ Five files, and nothing else may send a push to her (plus a test harness that re
 
 | File | Decides |
 |---|---|
-| `backend/supabase/functions/match-watcher/index.ts` | The five live-match pushes. |
+| `backend/supabase/functions/match-watcher/alerts.ts` | The five live-match pushes (full time in `full-time.ts`, the send in `push.ts`). |
 | `backend/supabase/functions/_shared/push-tiers.ts` | Which tier and which cup rounds get the framing pushes. A goal bypasses it. |
 | `backend/supabase/functions/notification-sender/index.ts` | The single gate for everything written. Claims before sending, one push per club per three hours per tier (`notification-sender/throttle.ts`), quiet hours, tier filter, skips consequence cards and the League Cup feed, pages past 1,000 rows. |
 | `backend/supabase/functions/matchday-reminder/index.ts` | The one scheduled push. |
