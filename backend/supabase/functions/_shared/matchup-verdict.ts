@@ -61,6 +61,13 @@ export function clubPreMatchVerdict(
   return byRank;
 }
 
+/// The verdict as the matchup card's side. The card used to take API-Football's
+/// prediction, which disagreed with the chip on 8 of 20 pages (bug hunt
+/// 2026-11-10): one verdict per page, and the app's sayings follow it.
+export function verdictSide(v: PreMatchVerdict): "us" | "them" | "even" {
+  return v.tag === "likely_win" ? "us" : v.tag === "likely_loss" ? "them" : "even";
+}
+
 export type ResultFraming =
   | "as_expected" // favourite won / underdog lost — the ranking held
   | "upset" // the lower-ranked side won

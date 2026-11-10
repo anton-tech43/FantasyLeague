@@ -95,7 +95,7 @@ async function leadingScorer(
     const { data } = await supabase.from("players")
       .select("api_player_id, name, known_as, league_goals")
       .eq("team_id", opponentTeamId).gt("minutes", 0).gt("league_goals", 0)
-      .order("league_goals", { ascending: false }).limit(1);
+      .order("league_goals", { ascending: false }).order("minutes", { ascending: true }).order("api_player_id").limit(1);
     const r = data?.[0];
     if (!r || typeof r.league_goals !== "number") return null;
     const name = spokenName(

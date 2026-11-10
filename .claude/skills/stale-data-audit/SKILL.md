@@ -95,7 +95,7 @@ UPDATE team_pages tp SET content = jsonb_set(tp.content, '{cards,manager}',
     || jsonb_build_object('name', t.manager_name, 'photo_url', t.manager_photo_url,
                           'updated_at', to_char(now() at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'))
     || CASE WHEN tp.content->'cards'->'manager'->>'name' IS DISTINCT FROM t.manager_name
-            THEN jsonb_build_object('summary','', 'talking_point', NULL, 'summary_stale', true)
+            THEN jsonb_build_object('summary','', 'question', NULL, 'summary_stale', true)
             ELSE '{}'::jsonb END, true), updated_at = now()
 FROM teams t WHERE t.id = tp.team_id AND t.manager_name IS NOT NULL;
 ```

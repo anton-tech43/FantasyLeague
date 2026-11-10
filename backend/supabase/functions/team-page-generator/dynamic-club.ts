@@ -7,7 +7,7 @@ import { competitionName, competitionProse, COVERED_CUP_LEAGUES, roundLabel } fr
 import { type ClubPreMatchContext, renderClubPreMatch, renderClubThisWeek } from "../_shared/stakes-templates.ts";
 import { buildUpcomingFixtures, collectFinishedFixtureIds } from "../_shared/fixture-rollover.ts";
 import { knockoutOutcome } from "../_shared/goal-push.ts";
-import { clubPreMatchVerdict } from "../_shared/matchup-verdict.ts";
+import { clubPreMatchVerdict, verdictSide } from "../_shared/matchup-verdict.ts";
 import { injuryList } from "../_shared/featured-players.ts";
 import { loadOpponentCardInfo, loadMatchupCard } from "./cards.ts";
 import { preMatchSay } from "./pre-say.ts";
@@ -246,7 +246,7 @@ export async function updateDynamicFields(
       // A new manager makes the old prose wrong (it described the last one).
       // Blank it rather than show it; the gd-team-page routine writes fresh
       // prose and clears summary_stale. iOS keeps showing the card (name only).
-      ...(changed ? { summary: "", talking_point: null, summary_stale: true } : {}),
+      ...(changed ? { summary: "", question: null, summary_stale: true } : {}),
     };
   }
 
@@ -354,7 +354,7 @@ export async function updateDynamicFields(
           opponentInfo?.teamId ?? null,
           now,
         );
-        if (matchup) cards.matchup = matchup;
+        if (matchup) cards.matchup = favorite ? { ...matchup, favourite: verdictSide(favorite) } : matchup;
       }
       const standingsData = standingsLog?.data as Record<string, unknown> | undefined;
       const preMatchCtx: ClubPreMatchContext = {

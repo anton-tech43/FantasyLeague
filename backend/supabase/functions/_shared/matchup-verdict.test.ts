@@ -3,6 +3,7 @@ import {
   CLUB_FAVORITE_GAP,
   clubPreMatchVerdict,
   preMatchVerdict,
+  verdictSide,
   resultFraming,
   WC_FAVORITE_GAP,
 } from "./matchup-verdict.ts";
@@ -108,4 +109,10 @@ Deno.test("clubPreMatchVerdict: five places on one point is not a favourite", ()
   // Points unknown (strength_rank callers): positions alone still decide.
   assertEquals(clubPreMatchVerdict(3, 12)?.tag, "likely_win");
   assertEquals(clubPreMatchVerdict(4, null, 6, null), null);
+});
+
+Deno.test("verdictSide: the chip's verdict as the matchup card's side (bug hunt 2026-11-10)", () => {
+  assertEquals(verdictSide({ tag: "likely_win", label: "Likely win" }), "us");
+  assertEquals(verdictSide({ tag: "likely_loss", label: "Likely loss" }), "them");
+  assertEquals(verdictSide({ tag: "even", label: "Could go either way" }), "even");
 });
