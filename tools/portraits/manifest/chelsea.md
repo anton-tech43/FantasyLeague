@@ -15,7 +15,7 @@ Import: `python3 tools/portraits/import.py <zip> chelsea`
 | 29 | Pep Chavarría | Defender | 388 | bw-chelsea-chavarria | — |
 | 27 | M. Gusto | Defender | 386 | bw-chelsea-gusto | — |
 | 9 | João Pedro | Attacker | 377 | bw-chelsea-pedro | — |
-| 1 | E. Martínez | Goalkeeper | 360 | bw-chelsea-martinez | — |
+| 1 | E. Martínez | Goalkeeper | 360 | bw-chelsea-martinez | removed 2026-11-10: a clean-shaven young keeper, not Martínez (33, bearded); recut before importing |
 | 3 | W. Fofana | Defender | 329 | bw-chelsea-fofana | — |
 | 4 | V. Barco | Midfielder | 296 | bw-chelsea-barco | — |
 | 45 | R. Lavia | Midfielder | 284 | bw-chelsea-lavia | — |
