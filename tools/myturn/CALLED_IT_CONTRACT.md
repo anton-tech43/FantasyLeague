@@ -64,6 +64,21 @@ a set-piece side the offer can reach for set-piece lines.
 `termId` is optional and links the call back to a Lingo term she has met, which is the whole
 point — the words she learned are the words she gets to use.
 
+### `lineTemplate` (2026-11-10)
+
+Anton: the sayings were generic and never named the game. An optional `lineTemplate` is `line`
+with `{opp}` (the opponent, as she says it: "Palace", "Man Utd"), `{us}` (her club) and `{oppStar}`
+(their top one to watch, surname only) in it, filled on the phone from the fixture
+(`LingoCalls.personalised`). `line` stays as the plain fallback and is what a template falls back to
+when a name is missing or the filled text is over 50 characters: builds from before the field read the
+same file and must never show a raw `{opp}`. The filled text is what the card draws, what the slip
+stores (`MatchCalls.lines`) and what `save_match_calls` uploads.
+
+`{oppStar}` is only allowed where nothing was conceded (half-time `conceded: 0`, full-time
+`cleanSheet`): the grammar has no scorer, so "{oppStar} scores" would be wrong whenever somebody else
+did, and "he has been quiet" cannot be. `validate_calls.py` enforces it, and checks the template with
+sample names under the same rules as `line`.
+
 ### `situation` and `cue` (2026-09-23)
 
 Anton looked at the card and could not tell **when** he would get the line or **why** he would

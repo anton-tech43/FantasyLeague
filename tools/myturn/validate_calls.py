@@ -50,7 +50,7 @@ MIN_PER_TAG = 3      # below this an offer for that week keeps handing her the s
 MAX_TAGS = 5
 
 CALL_KEYS = {"id", "line", "trigger", "band", "when"}
-CALL_OPTIONAL = {"termId", "situation", "cue"}
+CALL_OPTIONAL = {"termId", "situation", "cue", "lineTemplate"}
 
 # `situation` and `cue` answer the two questions Anton asked of the card: when
 # do I get this, and why would I want it. Neither enters the push body, so
@@ -212,6 +212,8 @@ def validate_calls(calls, *, err, warn, check_idiom, lingo_ids: set) -> int:
     lines: Counter = Counter()
     situations: Counter = Counter()
     cues: Counter = Counter()
+    templates: Counter = Counter()
+    long_templates = 0
 
     for c in calls:
         if not isinstance(c, dict):
@@ -236,27 +238,11 @@ def validate_calls(calls, *, err, warn, check_idiom, lingo_ids: set) -> int:
             err(f"{where}: line must be a string")
             continue
         lines[line] += 1
-        n = len(line)
-        if n > LINE_CAP:
-            err(f"{where}: line is {n} chars (cap {LINE_CAP}, what the 90-char push has left after the scorer and the wrapper): {line[:50]}…")
-        if n < LINE_MIN:
-            err(f"{where}: line is {n} chars (min {LINE_MIN}), too short to sound like a person: {line}")
-        if "—" in line or "–" in line:
-            err(f"{where}: line has an em-dash, write two sentences: {line}")
-        if line.count("!") > 1:
-            err(f"{where}: line has more than one exclamation mark: {line}")
-        if EMOJI.search(line):
-            err(f"{where}: line has an emoji")
-        if line[0] in "\"“'‘":
-            err(f"{where}: line must not be wrapped in quotes, the app supplies them: {line}")
-        if line.rstrip()[-1] not in ".!?…":
-            err(f"{where}: line must end with . ! ? or …: {line}")
-        if CLUBS.search(line):
-            err(f"{where}: line names a club; it ships in the binary and is dealt against all twenty: {line}")
-        m = STALE_FACT.search(line)
-        if m:
-            err(f"{where}: line has a dated-fact superlative ('{m.group(0)}'): {line}")
-        check_idiom(where, line)
+        check_line_text(line, where=where, label="line", err=err, check_idiom=check_idiom)
+        if "lineTemplate" in c:
+            templates[c["lineTemplate"]] += 1
+            if check_template(c, where=where, err=err, check_idiom=check_idiom):
+                long_templates += 1
 
         # --- band
         if c["band"] not in BANDS:
@@ -323,6 +309,9 @@ def validate_calls(calls, *, err, warn, check_idiom, lingo_ids: set) -> int:
             err(f"calls: duplicate line: {text}")
     # Two cards reading the same are one card she is asked about twice: the
     # offer draws one per band and nothing stops both of them being written.
+    for text, k in templates.items():
+        if k > 1:
+            err(f"calls: duplicate lineTemplate: {text}")
     for text, k in situations.items():
         if k > 1:
             err(f"calls: duplicate situation: {text}")
@@ -345,10 +334,86 @@ def validate_calls(calls, *, err, warn, check_idiom, lingo_ids: set) -> int:
         if uncovered:
             err(f"calls: no banker carries 'any', and these tags have no banker of their own: "
                 f"{', '.join(uncovered)}. The offer function would refuse to build a slip")
+    if long_templates:
+        warn(f"calls: {long_templates} of {sum(templates.values())} lineTemplates pass {LINE_CAP} chars with the "
+             f"longest club names; a fixture against one of those gets the plain line")
     with_term = sum(1 for c in calls if isinstance(c, dict) and c.get("termId"))
     if with_term * 2 < len(calls):
         warn(f"calls: only {with_term} of {len(calls)} carry a termId; the link back to Lingo is the point")
     return len(calls)
+
+
+def check_line_text(line: str, *, where: str, label: str, err, check_idiom) -> None:
+    """What a line she says out loud has to be, plain or filled in."""
+    n = len(line)
+    if n > LINE_CAP:
+        err(f"{where}: {label} is {n} chars (cap {LINE_CAP}, what the 90-char push has left after the scorer and the wrapper): {line[:50]}…")
+    if n < LINE_MIN:
+        err(f"{where}: {label} is {n} chars (min {LINE_MIN}), too short to sound like a person: {line}")
+    if "—" in line or "–" in line:
+        err(f"{where}: {label} has an em-dash, write two sentences: {line}")
+    if line.count("!") > 1:
+        err(f"{where}: {label} has more than one exclamation mark: {line}")
+    if EMOJI.search(line):
+        err(f"{where}: {label} has an emoji")
+    if line[0] in "\"“'‘":
+        err(f"{where}: {label} must not be wrapped in quotes, the app supplies them: {line}")
+    if line.rstrip()[-1] not in ".!?…":
+        err(f"{where}: {label} must end with . ! ? or …: {line}")
+    if CLUBS.search(line):
+        err(f"{where}: {label} names a club; it ships in the binary and is dealt against all twenty: {line}")
+    m = STALE_FACT.search(line)
+    if m:
+        err(f"{where}: {label} has a dated-fact superlative ('{m.group(0)}'): {line}")
+    check_idiom(where, line)
+
+
+
+# `lineTemplate`: the line with the game in it, filled on the phone
+# (LingoCallTemplates.swift). `line` stays beside it as the fallback, because
+# builds from before the field read the same file and must never see a `{opp}`.
+PLACEHOLDERS = ("{opp}", "{us}", "{oppStar}")
+# Invented names of ordinary length, so the filled line is judged as it will
+# read and the club banlist does not trip on the sample itself.
+SAMPLE = {"{opp}": "Ashfield", "{us}": "Redmoor", "{oppStar}": "Okonkwo"}
+# The longest real values (the spoken club names, `LingoCalls.spoken`, and a
+# hyphenated surname). A template that only fits with shorter ones is allowed,
+# because the phone falls back to `line` over the cap, but it is counted: those
+# fixtures get the plain line.
+WORST = {"{opp}": "Bournemouth", "{us}": "Bournemouth", "{oppStar}": "Calvert-Lewin"}
+
+
+def check_template(c: dict, *, where: str, err, check_idiom) -> bool:
+    """Returns True when the template only fits with a short name."""
+    tpl = c["lineTemplate"]
+    if not isinstance(tpl, str) or not tpl.strip():
+        err(f"{where}: lineTemplate must be a non-empty string; leave the key out for a plain line")
+        return False
+    used = [p for p in PLACEHOLDERS if p in tpl]
+    leftover = re.sub("|".join(re.escape(p) for p in PLACEHOLDERS), "", tpl)
+    if not used:
+        err(f"{where}: lineTemplate has no placeholder ({', '.join(PLACEHOLDERS)}); it is just a second line: {tpl}")
+    if "{" in leftover or "}" in leftover:
+        err(f"{where}: lineTemplate has a placeholder this build cannot fill (only {', '.join(PLACEHOLDERS)}): {tpl}")
+    if CLUBS.search(tpl):
+        err(f"{where}: lineTemplate names a club; the opponent comes from {{opp}}: {tpl}")
+    # The star can only be named where nothing he did can be wrong. The trigger
+    # grammar has no scorer, so "{oppStar} scores" would be untrue whenever
+    # somebody else did; nothing conceded makes "he has been quiet" true.
+    t = c.get("trigger") if isinstance(c.get("trigger"), dict) else {}
+    if "{oppStar}" in tpl and not (t.get("conceded") == 0 or t.get("cleanSheet") is True):
+        err(f"{where}: {{oppStar}} is only safe where nothing was conceded (halftime conceded 0, fulltime "
+            f"cleanSheet), or the line says something about him that may not be true: {tpl}")
+    filled = tpl
+    for p, v in SAMPLE.items():
+        filled = filled.replace(p, v)
+    check_line_text(filled, where=where, label="lineTemplate", err=err, check_idiom=check_idiom)
+    if filled == c.get("line"):
+        err(f"{where}: lineTemplate fills to the same words as line; drop it")
+    worst = tpl
+    for p, v in WORST.items():
+        worst = worst.replace(p, v)
+    return len(worst) > LINE_CAP
 
 
 def check_voice(text, *, where: str, field: str, cap: int, warn_at: int, minimum: int,
