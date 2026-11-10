@@ -83,6 +83,12 @@ and the notification extension in the archive.
 - `./scripts/check.sh` runs every check; no new code file over 400 lines and listed big files may only shrink (`verify-file-size.sh`, pre-commit); a `MAP.md` in six code folders (`verify-maps.sh`); agents by job in `.claude/agents/` (rules in CLAUDE.md).
 - First real match after the deploy: compare the FT push text with the After card.
 
+## 2026-11-10 evening: Anton's Matchday and club-page feedback
+
+- Live on the server: "Say this before" (`_shared/pre-say-lines.ts`, written to `next_fixture.talking_point` by team-page-generator, no model call); `call_outcomes` on the `last_match` card so goal and half-time sayings can show "came up"; `routine-ingest` stores `manager.question` and drops `talking_point` (routines main 910c57e asks for the question; all 20 seeded by hand); migration 171 (`matchday_action`).
+- In the next build: crests per goal on After; Spartan Black + Jakarta only (Cormorant removed, no italics in the boxes); stickers fade at the bottom and 132 got the top of their outline back (`tools/portraits/cap_top_outline.py`), four wrong stickers removed; quiz answer box restyled, Previous/Next review; the seven words open on two about the game; sayings name the opponent (`lineTemplate`); "Ask him:" on the manager card, bigger portrait; Likely loss on Before; Out chip in "Get to know"; calendar label on two rows; Coming up header stays put; onboarding How it works rewritten.
+- Before the next build: publish the My Turn content (`lingo.json` 2026-11-10.1 carries the templates) and run bug-hunt.
+
 ## Paused, and why
 
 - **Lineup line in the kickoff push** (LOCK-02-14): the push moved from T−30 to T−25 on 2026-11-03 (the lineup landed at T−29 in the first three matches that logged one). Behind the `LINEUP_PUSH_ENABLED` secret; Anton approved switching it on after the T−25 deploy. A derby follower always gets the plain body.
