@@ -24,9 +24,9 @@ import { mapWithConcurrency, PUSH_CONCURRENCY } from "../_shared/concurrency.ts"
 import { requireServiceAuth } from "../_shared/require-service-auth.ts";
 import { sendPushNotification, buildAPNsPayload } from "../_shared/apns-client.ts";
 // Anti-spam removed 2026-05-17 — see _shared/anti-spam.ts header for rationale.
-// Volume control now lives in tier-based content-type filtering (minTierForType)
-// + iOS-side Do Not Disturb. Server no longer applies quiet-hours, daily limits,
-// or 3-hour gap checks. Those rules were redundant with tier segmentation and
+// Volume control now lives in tier-based content-type filtering (minTierForType),
+// the per-tier three-hour throttle (throttle.ts) and the quiet hours checked at
+// the top of the handler (21:00 UTC to 07:00 London). The old anti-spam rules
 // had a real bug: the gap check compared the item being pushed against itself
 // (it's already 'published' before the check runs), so any item with no prior
 // pushed item in 24h would silently fail.
@@ -116,9 +116,9 @@ serve(async (req) => {
       //
       // Bug hunt 2026-10-27: a late push is a downgrade, not a queue
       // (PUSH_RULES §3). Match-watcher's consequence cards reach a lock screen
-      // only through this sweep, so it applies the same two rules as
-      // post_news.sh: nothing older than 90 minutes, and nothing pushed in
-      // quiet hours (21:00–05:59 UTC). Missed ones stay in the feed, unpushed.
+      // only through this sweep, so it applies two rules: nothing older than
+      // 90 minutes, and nothing pushed in quiet hours (21:00 UTC to 07:00
+      // London, checked at the top). Missed ones stay in the feed, unpushed.
       const fiveMinAgo = new Date(now - 5 * 60_000).toISOString();
       const freshFloor = new Date(now - 90 * 60_000).toISOString();
       query = query
@@ -369,9 +369,8 @@ serve(async (req) => {
       //   T1 ≈ matchday + result + news (3-4 pushes/day on busy days)
       //   T2 ≈ T1 + sunday_brief
       //   T3 ≈ T2 + future T3-only surfaces
-      // Quiet hours handled by iOS Do Not Disturb on the device, not by the
-      // server (server-side quiet hours meant matchday pushes for late-evening
-      // games never reached the user — bad trade for a feature iOS does natively).
+      // Quiet hours are checked once at the top of the handler (21:00 UTC to
+      // 07:00 London): only a force_push replay sends inside them.
       // minTierForType is decided once per item at the top of the loop
       // (minTierFor); tierCeiling is Guard B's per-tier throttle.
       type TokenEntry = { token: string; env: "development" | "production" };
