@@ -10,6 +10,7 @@ Every SwiftUI screen, grouped by subfolder. `ios/GoalDigger/App/GoalDiggerApp.sw
 - `Feed/FeedView.swift`: immersive full-screen cards, live box, notification banner, `FreshnessCard`; keyed on `appState.activeContext`.
 ## Matchday
 - `Matchday/MatchdayView.swift`: After and Before sections, `MatchdayCard` (also used by the My Turn cards); After reads `cards.last_match`.
+- `Matchday/MatchdayView+Debug.swift`: DEBUG-only `LastMatchCard.debugSample` behind `-gdLastMatch`; no shipping code.
 - `Matchday/OnesToWatchView.swift`: the Ones to Watch block, used by `Detail/ContentDetailView.swift`.
 ## MyTurn
 - `MyTurn/MyTurnView.swift`: three-segment shell (Say This, Lingo, Quiz) and the shared rows, popups and option buttons.

@@ -29,7 +29,7 @@ extension TeamPageView {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 Image(portrait)
                     .resizable()
-                    .scaledToFit()
+                    .scaledToFit().stickerFade()
                     .frame(maxWidth: 190, maxHeight: PlayerPortrait.height(portrait, wanted: 218),
                            alignment: .bottomTrailing)
                     // Same 16 pt inset as the name on the left, so he sits

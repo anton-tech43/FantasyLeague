@@ -30,7 +30,7 @@
 531 ios/GoalDigger/Services/PlayerSlots.swift
 806 ios/GoalDigger/Views/Detail/ContentDetailView.swift
 825 ios/GoalDigger/Views/Feed/FeedView.swift
-765 ios/GoalDigger/Views/Matchday/MatchdayView.swift
+751 ios/GoalDigger/Views/Matchday/MatchdayView.swift
 565 ios/GoalDigger/Views/MyTurn/LingoCallsView.swift
 403 ios/GoalDigger/Views/MyTurn/LingoOverheardView.swift
 1687 ios/GoalDigger/Views/MyTurn/LingoView.swift

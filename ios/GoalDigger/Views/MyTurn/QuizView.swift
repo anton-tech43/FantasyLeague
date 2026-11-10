@@ -352,7 +352,7 @@ struct QuizView: View {
                 // to a circle — the shirt is half of who he is.
                 Image(asset)
                     .resizable()
-                    .scaledToFit()
+                    .scaledToFit().stickerFade()
                     .frame(height: PlayerPortrait.height(asset, wanted: 230))
                     .frame(height: 230, alignment: .bottom)
                     .frame(maxWidth: .infinity)

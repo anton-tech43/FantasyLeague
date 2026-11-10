@@ -62,6 +62,7 @@
 		AA000033 /* TierSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000033 /* TierSelectionView.swift */; };
 		AA000035 /* OnesToWatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000035 /* OnesToWatchView.swift */; };
 		AA0F0001 /* MatchdayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0F0001 /* MatchdayView.swift */; };
+		AA0F0005 /* MatchdayView+Debug.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0F0005 /* MatchdayView+Debug.swift */; };
 		AA000036 /* PlayerCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000036 /* PlayerCardView.swift */; };
 		AA000037 /* TeamPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000037 /* TeamPageView.swift */; };
 		AA000040 /* ProgressDotsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000040 /* ProgressDotsView.swift */; };
@@ -81,7 +82,6 @@
 		AA000075 /* PlusJakartaSans-MediumItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB000075 /* PlusJakartaSans-MediumItalic.ttf */; };
 		AA000076 /* PlusJakartaSans-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB000076 /* PlusJakartaSans-ExtraBold.ttf */; };
 		AA000077 /* LeagueSpartan-Black.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB000077 /* LeagueSpartan-Black.ttf */; };
-		AA0F0004 /* CormorantGaramond-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0F0004 /* CormorantGaramond-Medium.ttf */; };
 		AA0F0003 /* PlusJakartaSans-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0F0003 /* PlusJakartaSans-BoldItalic.ttf */; };
 		AA0F0002 /* LeagueSpartan-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AB0F0002 /* LeagueSpartan-Bold.ttf */; };
 		AA000090 /* TeamPageCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000090 /* TeamPageCard.swift */; };
@@ -233,6 +233,7 @@
 		AB000033 /* TierSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TierSelectionView.swift; sourceTree = "<group>"; };
 		AB000035 /* OnesToWatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnesToWatchView.swift; sourceTree = "<group>"; };
 		AB0F0001 /* MatchdayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchdayView.swift; sourceTree = "<group>"; };
+		AB0F0005 /* MatchdayView+Debug.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MatchdayView+Debug.swift"; sourceTree = "<group>"; };
 		AB000036 /* PlayerCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerCardView.swift; sourceTree = "<group>"; };
 		AB000037 /* TeamPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageView.swift; sourceTree = "<group>"; };
 		AB000040 /* ProgressDotsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressDotsView.swift; sourceTree = "<group>"; };
@@ -252,7 +253,6 @@
 		AB000075 /* PlusJakartaSans-MediumItalic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PlusJakartaSans-MediumItalic.ttf"; sourceTree = "<group>"; };
 		AB000076 /* PlusJakartaSans-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PlusJakartaSans-ExtraBold.ttf"; sourceTree = "<group>"; };
 		AB000077 /* LeagueSpartan-Black.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "LeagueSpartan-Black.ttf"; sourceTree = "<group>"; };
-		AB0F0004 /* CormorantGaramond-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "CormorantGaramond-Medium.ttf"; sourceTree = "<group>"; };
 		AB0F0003 /* PlusJakartaSans-BoldItalic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PlusJakartaSans-BoldItalic.ttf"; sourceTree = "<group>"; };
 		AB0F0002 /* LeagueSpartan-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "LeagueSpartan-Bold.ttf"; sourceTree = "<group>"; };
 		AB000090 /* TeamPageCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageCard.swift; sourceTree = "<group>"; };
@@ -595,6 +595,7 @@
 			children = (
 				AB000035 /* OnesToWatchView.swift */,
 				AB0F0001 /* MatchdayView.swift */,
+				AB0F0005 /* MatchdayView+Debug.swift */,
 			);
 			path = Matchday;
 			sourceTree = "<group>";
@@ -626,7 +627,6 @@
 				AB000075 /* PlusJakartaSans-MediumItalic.ttf */,
 				AB000076 /* PlusJakartaSans-ExtraBold.ttf */,
 				AB000077 /* LeagueSpartan-Black.ttf */,
-				AB0F0004 /* CormorantGaramond-Medium.ttf */,
 				AB0F0003 /* PlusJakartaSans-BoldItalic.ttf */,
 				AB0F0002 /* LeagueSpartan-Bold.ttf */,
 			);
@@ -780,7 +780,6 @@
 				AA000075 /* PlusJakartaSans-MediumItalic.ttf in Resources */,
 				AA000076 /* PlusJakartaSans-ExtraBold.ttf in Resources */,
 				AA000077 /* LeagueSpartan-Black.ttf in Resources */,
-				AA0F0004 /* CormorantGaramond-Medium.ttf in Resources */,
 				AA0F0003 /* PlusJakartaSans-BoldItalic.ttf in Resources */,
 				AA0F0002 /* LeagueSpartan-Bold.ttf in Resources */,
 				52553E77A05FC21AFD39FE05 /* glossary.json in Resources */,
@@ -855,6 +854,7 @@
 				AA000307 /* OptionalPLTeamView.swift in Sources */,
 				AA000035 /* OnesToWatchView.swift in Sources */,
 				AA0F0001 /* MatchdayView.swift in Sources */,
+				AA0F0005 /* MatchdayView+Debug.swift in Sources */,
 				AA000040 /* ProgressDotsView.swift in Sources */,
 				AA000036 /* PlayerCardView.swift in Sources */,
 				AA000037 /* TeamPageView.swift in Sources */,

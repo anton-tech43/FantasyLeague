@@ -1554,7 +1554,7 @@ struct OpponentLessonView: View {
 
     private func big(_ text: String, _ size: CGFloat = 32) -> some View {
         Text(text)
-            .font(.spartanBold(size))
+            .font(.spartanBlack(size))
             .tracking(-0.045 * size)
             .foregroundColor(.white)
             .lineLimit(2)
@@ -1582,7 +1582,7 @@ struct OpponentLessonView: View {
             // the label and read as cut off (Anton, 2026-10-28).
             Image(asset)
                 .resizable()
-                .scaledToFit()
+                .scaledToFit().stickerFade()
                 .frame(maxWidth: .infinity, maxHeight: 240)
                 .padding(.top, 14)
                 .accessibilityHidden(true)

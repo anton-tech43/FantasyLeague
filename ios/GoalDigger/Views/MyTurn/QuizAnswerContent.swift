@@ -24,7 +24,7 @@ struct QuizAnswerContent: View {
         if let asset = PlayerPortrait.assetName(q.answerImage) {
             Image(asset)
                 .resizable()
-                .scaledToFit()
+                .scaledToFit().stickerFade()
                 .frame(maxWidth: .infinity, maxHeight: PlayerPortrait.height(asset, wanted: 150))
                 .accessibilityHidden(true)
         }

@@ -321,8 +321,8 @@ private struct AfterView: View {
     }
 }
 
-/// The rounded pink card: the score in League Spartan Bold, the verdict in a
-/// serif on two rows. Pink for a win or a loss, blush (with mauve type) after
+/// The rounded pink card: the score in League Spartan Black, the verdict in
+/// Plus Jakarta Sans Medium on two rows. Pink for a win or a loss, blush (with mauve type) after
 /// a draw.
 private struct ResultCard: View {
     let card: LastMatchCard
@@ -353,7 +353,7 @@ private struct ResultCard: View {
             MatchdayCard.Words(title: scoreLine, text: card.verdict, width: width - 36, arrow: false)
             if !card.goals.isEmpty {
                 Rectangle().fill(ink.opacity(0.35)).frame(height: 1).accessibilityHidden(true)
-                GoalList(goals: card.goals, awayFirst: card.venue == "away", ink: ink)
+                GoalList(goals: card.goals, awayFirst: card.venue == "away", ink: ink, team: team, opponent: card.opponent)
             }
         }
         .foregroundColor(ink)
@@ -369,24 +369,29 @@ private struct ResultCard: View {
 
 /// Every goal under the verdict, in the order they went in: minute, scorer,
 /// and the score it made, read the way the title reads (home side first).
-/// Her side's scorers in bold. The pager further down keeps the stickers and
-/// the line about each goal.
+/// The scoring side's crest on every row (Anton, 2026-11-10), all names the
+/// same weight. The pager further down keeps the stickers and the line about
+/// each goal.
 private struct GoalList: View {
     let goals: [LastMatchCard.Goal]
     let awayFirst: Bool
     let ink: Color
+    let team: Team
+    let opponent: String
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 6) {
             ForEach(Array(goals.enumerated()), id: \.offset) { _, g in
                 let score = Self.runningScore(g, awayFirst: awayFirst)
+                let side = ScoringSide(g, team: team, opponent: opponent)
                 GridRow {
                     Text(g.minute)
                         .font(.jakarta(13, weight: .semiBold))
                         .monospacedDigit()
+                    SideMark(side: side, size: 18)
                     Text(Self.name(g))
-                        .font(.jakarta(14, weight: g.ours ? .bold : .regular))
+                        .font(.jakarta(14, weight: .regular))
                         .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -396,10 +401,16 @@ private struct GoalList: View {
                         .gridColumnAlignment(.trailing)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(Self.name(g)), \(g.minute.replacingOccurrences(of: "'", with: "")) minutes\(score.map { ", \($0)" } ?? "")")
+                .accessibilityLabel("\(Self.name(g)), \(side.name), \(Self.minutes(g.minute))\(score.map { ", \($0)" } ?? "")")
             }
         }
         .foregroundColor(ink)
+    }
+
+    /// "1'" → "1 minute", "90+2'" → "90+2 minutes".
+    static func minutes(_ minute: String) -> String {
+        let m = minute.replacingOccurrences(of: "'", with: "")
+        return m == "1" ? "1 minute" : "\(m) minutes"
     }
 
     /// "Saka (pen)", "Own goal". The card has no penalty flag, only the line
@@ -423,8 +434,8 @@ private struct GoalList: View {
 }
 
 /// Matchday's one card shape (Anton's design, 2026-10-07): rounded, a share of
-/// the screen so the next card shows below it, a title in League Spartan Bold and
-/// one or two serif lines under it. The result card on After, and each of the
+/// the screen so the next card shows below it, a title in League Spartan Black and
+/// one or two Jakarta lines under it. The result card on After, and each of the
 /// three Pre-game cards on Before, with a thin arrow when it is something to
 /// press.
 struct MatchdayCard: View {
@@ -440,7 +451,7 @@ struct MatchdayCard: View {
     let ink: Color
     var arrow = false
 
-    /// The title in League Spartan Bold and the serif verdict under it.
+    /// The title in League Spartan Black and the Jakarta verdict under it.
     struct Words: View {
         let title: String
         let text: String
@@ -452,7 +463,7 @@ struct MatchdayCard: View {
         var body: some View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title)
-                    .font(.spartanBold(30))
+                    .font(.spartanBlack(30))
                     .tracking(-0.045 * 30)
                     // A second row at the accessibility sizes: on one, the
                     // score read "Arsenal 2-1…" and hid who it was against
@@ -494,7 +505,7 @@ struct MatchdayCard: View {
     /// two rows (Anton, 2026-10-07), the way the feed sizes its headline.
     static func verdictSize(_ text: String, width: CGFloat) -> CGFloat {
         for size in stride(from: 18.0, through: 12.0, by: -0.5) {
-            guard let font = UIFont(name: "CormorantGaramond-Medium", size: size) else { return 16 }
+            guard let font = UIFont(name: "PlusJakartaSans-Medium", size: size) else { return 16 }
             let h = (text as NSString).boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
                                                      options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil).height
             if h <= font.lineHeight * 2 + 1 { return size }
@@ -505,11 +516,11 @@ struct MatchdayCard: View {
     /// "88th" with its suffix raised, as in the design.
     static func verdict(_ text: String, size: CGFloat) -> AttributedString {
         var out = AttributedString(text)
-        out.font = .garamond(size)
+        out.font = .jakarta(size, weight: .medium)
         if let r = text.range(of: #"\d+(st|nd|rd|th)\b"#, options: .regularExpression),
            let found = out.range(of: String(text[r])) {
             let suffix = out.index(found.upperBound, offsetByCharacters: -2)..<found.upperBound
-            out[suffix].font = .garamond(size * 0.6)
+            out[suffix].font = .jakarta(size * 0.6, weight: .medium)
             out[suffix].baselineOffset = size * 0.35
         }
         return out
@@ -519,7 +530,7 @@ struct MatchdayCard: View {
 /// A square box with a 4pt rose outline and a bold-italic label. Tall and
 /// centred, so each box is one thing on the screen; "Say this now" is the
 /// compact one.
-private struct OutlinedBox<Content: View>: View {
+struct OutlinedBox<Content: View>: View {
     let label: String
     var compact = false
     @ViewBuilder let content: Content
@@ -541,7 +552,7 @@ private struct OutlinedBox<Content: View>: View {
     }
 }
 
-private struct Quote: View {
+struct Quote: View {
     let text: String
     let size: CGFloat
     var body: some View {
@@ -550,6 +561,38 @@ private struct Quote: View {
             .foregroundColor(.softBlush)
             .lineSpacing(size * 0.35)
             .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Who scored a goal: his club, or the opponent (a crest when it is one of the
+/// twenty, a text tag when it is anyone else).
+private struct ScoringSide {
+    let team: Team?
+    /// Short club name: VoiceOver's "Aston Villa", and the tag's first word.
+    let name: String
+
+    init(_ g: LastMatchCard.Goal, team mine: Team, opponent: String) {
+        if g.ours { team = mine; name = mine.shortName; return }
+        team = Team.allCases.first { MatchContext.sameClub($0.displayName, opponent) }
+        name = MatchdayView.short(opponent)
+    }
+}
+
+/// The scoring side's crest, or its first word in small type, never a gap.
+private struct SideMark: View {
+    let side: ScoringSide
+    let size: CGFloat
+
+    var body: some View {
+        if let team = side.team {
+            TeamCrestView(team: team, size: size)
+        } else {
+            Text(side.name.split(separator: " ").first.map(String.init) ?? side.name)
+                .font(.jakarta(11, weight: .semiBold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: 48, minHeight: size)
+        }
     }
 }
 
@@ -566,7 +609,7 @@ private struct ScorerPager: View {
     /// The club whose portraits to look in: his, or the opponent's when it is
     /// one of the twenty. Nil for anyone else, and the name stands alone.
     private func club(_ g: LastMatchCard.Goal) -> String? {
-        g.ours ? team.rawValue : Team.allCases.first { MatchContext.sameClub($0.displayName, opponent) }?.rawValue
+        ScoringSide(g, team: team, opponent: opponent).team?.rawValue
     }
 
     var body: some View {
@@ -579,7 +622,7 @@ private struct ScorerPager: View {
                     ZStack {
                         Image(asset)
                             .resizable()
-                            .scaledToFit()
+                            .scaledToFit().stickerFade()
                             .frame(width: geo.size.width * 0.96)
                             .accessibilityHidden(true)
                         chevrons(i)
@@ -597,7 +640,7 @@ private struct ScorerPager: View {
             }
 
             Text(nameLine(goal))
-                .font(.spartanBold(30))
+                .font(.spartanBlack(30))
                 .tracking(-0.045 * 30)
                 .foregroundColor(.white)
                 .multilineTextAlignment(.center)
@@ -606,9 +649,15 @@ private struct ScorerPager: View {
                 .padding(.top, 6)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(goal.score), \(goal.minute)")
-                    .font(.jakarta(13, weight: .boldItalic))
-                    .foregroundColor(.softBlush)
+                let side = ScoringSide(goal, team: team, opponent: opponent)
+                HStack(spacing: 6) {
+                    SideMark(side: side, size: 16)
+                    Text("\(goal.score), \(goal.minute)")
+                        .font(.jakarta(13, weight: .boldItalic))
+                        .foregroundColor(.softBlush)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(side.name), \(GoalList.minutes(goal.minute)), \(goal.score)")
                 Quote(text: goal.line, size: 12)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -700,66 +749,3 @@ private struct NumbersGrid: View {
         .padding(.top, 8)
     }
 }
-
-// MARK: - Screenshot harness
-
-#if DEBUG
-extension LastMatchCard {
-    /// `-gdLastMatch late|crush|bore|unlucky|comeback`: the mockup's four
-    /// games and an away comeback with a penalty and an own goal, so
-    /// After can be checked before match-watcher has written a real card.
-    static var debugSample: LastMatchCard? {
-        let args = ProcessInfo.processInfo.arguments
-        guard let i = args.firstIndex(of: "-gdLastMatch"), i + 1 < args.count else { return nil }
-        let iso = ISO8601DateFormatter()
-        let finished = iso.string(from: Date.gdNow.addingTimeInterval(-2 * 3600))
-        let kickoff = iso.string(from: Date.gdNow.addingTimeInterval(-4 * 3600))
-        let expires = iso.string(from: Date.gdNow.addingTimeInterval(7 * 86_400))
-        func card(_ gf: Int, _ ga: Int, _ state: TeamPostMatchCard.TeamPostMatchState, _ verdict: String, _ tp: String,
-                  _ goals: [Goal], _ numbers: [(String, String)], venue: String = "home") -> LastMatchCard {
-            LastMatchCard(fixtureId: 9_000_000 + gf * 10 + ga, kickoff: kickoff, finishedAt: finished, competition: nil,
-                          opponent: "Leeds", venue: venue, teamScore: gf, oppScore: ga, state: state,
-                          verdict: verdict, talkingPoint: tp, goals: goals,
-                          numbers: numbers.map { Number(value: $0.0, caption: $0.1) }, expiresAt: expires)
-        }
-        func g(_ p: String, _ n: Int, _ m: String, _ s: String, _ l: String) -> Goal {
-            Goal(player: p, apiPlayerId: nil, number: n, minute: m, score: s, line: l)
-        }
-        switch args[i + 1] {
-        case "comeback":
-            return card(3, 2, .win, "Two down at half-time, and won it in stoppage time.", "Two down and they still won it. That's the one he'll talk about all week.",
-                        [Goal(ours: false, team: "Leeds", player: "Dominic Calvert-Lewin", apiPlayerId: nil, number: 9,
-                              minute: "14'", score: "1–0 Leeds", line: "The opener."),
-                         Goal(ours: false, team: "Leeds", player: "Own goal", apiPlayerId: nil, number: nil,
-                              minute: "38'", score: "2–0 Leeds", line: "Gabriel put it in his own net."),
-                         g("Bukayo Saka", 7, "56'", "1–2 Arsenal", "Scored from the penalty spot."),
-                         g("Kai Havertz", 29, "71'", "2–2 Arsenal", "The equaliser."),
-                         g("Gabriel Martinelli", 11, "90+2'", "3–2 Arsenal", "Put them back in front.")],
-                        [("90+2'", "when the winner went in."), ("0–2", "at half-time."), ("14–7", "shots. Arsenal had all of the second half.")],
-                        venue: "away")
-        case "crush":
-            return card(4, 0, .win, "Over long before the end. Leeds never had a shot on target.", "They made that look easy.",
-                        [g("Bukayo Saka", 7, "12'", "1–0 Arsenal", "A tap-in after Leeds lost it at the back."),
-                         g("Declan Rice", 41, "33'", "2–0 Arsenal", "His 3rd goal of the season."),
-                         g("Kai Havertz", 29, "41'", "3–0 Arsenal", "Ran through on his own and slotted it in."),
-                         g("Gabriel Martinelli", 11, "77'", "4–0 Arsenal", "On as a sub, scored with his first touch.")],
-                        [("0", "Leeds shots on target. In the whole game."), ("3–0", "at half-time. The second half was a formality."), ("17–4", "shots. Arsenal were all over them.")])
-        case "bore":
-            return card(0, 0, .draw, "Ninety minutes, 2 shots on target between them.", "Not one for the highlights, was it?", [],
-                        [("68%", "possession, and nothing to show for it."), ("8–5", "shots. Not much in it."), ("1–1", "shots on target.")])
-        case "unlucky":
-            return card(0, 1, .loss, "Arsenal had the chances, Leeds had the goal.", "You can't fault the effort. It just wouldn't go in.",
-                        [Goal(ours: false, team: "Leeds", player: "Dominic Calvert-Lewin", apiPlayerId: nil, number: 9,
-                              minute: "71'", score: "1–0 Leeds", line: "His 5th goal of the season.")],
-                        [("21–5", "shots. One of those nights."), ("2.4", "expected goals for Arsenal. On a normal night, that's 2 goals."), ("71%", "possession, and nothing to show for it.")])
-        default:
-            return card(2, 1, .win, "Won it in the 88th minute after Leeds had more of the chances.", "That was closer than it should have been.",
-                        [g("Kai Havertz", 29, "23'", "1–0 Arsenal", "His 3rd goal of the season."),
-                         Goal(ours: false, team: "Leeds", player: "Dominic Calvert-Lewin", apiPlayerId: nil, number: 9,
-                              minute: "61'", score: "1–1 Leeds", line: "The equaliser."),
-                         g("Bukayo Saka", 7, "88'", "2–1 Arsenal", "Curled in from outside the box.")],
-                        [("88'", "when the winner went in."), ("6–9", "shots. Leeds had more of it, Arsenal had the goals."), ("2–1", "shots on target.")])
-        }
-    }
-}
-#endif

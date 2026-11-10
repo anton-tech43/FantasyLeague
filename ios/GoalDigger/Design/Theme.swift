@@ -129,10 +129,10 @@ extension Font {
     static let calledItHeadline = Font.custom("LeagueSpartan-Black", size: 40)
     static let immersiveContext = Font.jakarta(18, weight: .regular)
 
-    // Matchday › After (Anton's design, 2026-10-07): the score and the
-    // scorer's name in League Spartan Bold, the verdict in a serif.
-    static func spartanBold(_ size: CGFloat) -> Font { .custom("LeagueSpartan-Bold", size: size) }
-    static func garamond(_ size: CGFloat) -> Font { .custom("CormorantGaramond-Medium", size: size) }
+    // Matchday (Anton's design, 2026-10-07; faces back to the brand's two,
+    // BRAND.md §8, 2026-11-10): titles in League Spartan Black, the verdict in
+    // Plus Jakarta Sans Medium.
+    static func spartanBlack(_ size: CGFloat) -> Font { .custom("LeagueSpartan-Black", size: size) }
     static let immersiveHint = Font.jakarta(13, weight: .regular)
 }
 
@@ -175,6 +175,14 @@ struct CardStyle: ViewModifier {
 extension View {
     func cardStyle() -> some View {
         modifier(CardStyle())
+    }
+
+    /// The bundled black-and-white stickers are cut at the photo's bottom edge,
+    /// which on a short one is a hard flat line at the chest. Fades the bottom
+    /// 18% to nothing so the bust dissolves into the card.
+    func stickerFade() -> some View {
+        mask(LinearGradient(stops: [.init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+                            startPoint: .top, endPoint: .bottom))
     }
 }
 

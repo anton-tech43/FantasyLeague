@@ -162,14 +162,14 @@ struct LingoCallsView: View {
                 // Matchday card type (2026-10-08): the title at 30pt Bold and
                 // the line in the serif, like the three cards before it.
                 Text(moment(call))
-                    .font(.spartanBold(30))
+                    .font(.spartanBlack(30))
                     .tracking(-0.045 * 30)
                     .foregroundColor(.textPrimaryOnCard)
                     .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("\u{201C}\(appState.personalise(call.line))\u{201D}")
-                    .font(.garamond(20))
+                    .font(.jakarta(20, weight: .medium))
                     .foregroundColor(.hotRose)
                     .lineSpacing(2)
                     .multilineTextAlignment(.leading)

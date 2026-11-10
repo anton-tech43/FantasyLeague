@@ -56,7 +56,7 @@ struct TeamPlayerPortrait: View {
         if let asset = PlayerPortrait.asset(club: teamId, name: player.name) {
             Image(asset)
                 .resizable()
-                .scaledToFit()
+                .scaledToFit().stickerFade()
                 .frame(height: PlayerPortrait.height(asset, wanted: 280))
                 .frame(height: 280, alignment: .bottom)
                 .accessibilityHidden(true)
