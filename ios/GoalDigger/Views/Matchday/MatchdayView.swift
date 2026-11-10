@@ -677,8 +677,8 @@ private struct ScorerPager: View {
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .simultaneousGesture(DragGesture(minimumDistance: 20).onEnded { v in
-            if v.translation.width < -40, i < goals.count - 1 { withAnimation { index = i + 1 } }
-            if v.translation.width > 40, i > 0 { withAnimation { index = i - 1 } }
+            if v.translation.width < -40, i < goals.count - 1 { withAnimation { index = i + 1 }; MatchdayLog.log("scorers", "next", ["index": i + 1]) }
+            if v.translation.width > 40, i > 0 { withAnimation { index = i - 1 }; MatchdayLog.log("scorers", "previous", ["index": i - 1]) }
         })
         .accessibilityElement(children: .contain)
         .accessibilityAdjustableAction { dir in
@@ -686,7 +686,6 @@ private struct ScorerPager: View {
             if dir == .decrement, i > 0 { index = i - 1 }
         }
         .onChange(of: goals) { _, _ in index = 0 }
-        .onChange(of: index) { old, new in MatchdayLog.log("scorers", new > old ? "next" : "previous", ["index": new]) }
     }
 
     @ViewBuilder
@@ -696,7 +695,7 @@ private struct ScorerPager: View {
     }
 
     private func chevron(right: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: { withAnimation(.easeInOut(duration: 0.2)) { action() } }) {
+        Button(action: { withAnimation(.easeInOut(duration: 0.2)) { action() }; MatchdayLog.log("scorers", right ? "next" : "previous", ["index": index]) }) {
             Image(systemName: right ? "chevron.right" : "chevron.left")
                 .font(.system(size: 24, weight: .bold))
                 .foregroundColor(.hotRose)

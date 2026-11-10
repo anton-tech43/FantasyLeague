@@ -126,3 +126,10 @@ Deno.test("names are teams.short_name for both clubs, the feed name for a club o
   // No short name on file: the display name, for both.
   eq(build({ ...SPURS, team: { id: "spurs", api_football_id: 47 }, opponentShort: null }).team, "Tottenham Hotspur", "display name");
 });
+
+Deno.test("a cup tie between two league sides never claims league points", () => {
+  // Standings and positions present, but no knockout line (an unmapped round).
+  const cup = { ...SPURS, fixture: { ...SPURS.fixture, league_id: 48 } };
+  const line = renderPreSayLine(build(cup), GENERIC);
+  ok(!/puts .* (above|clear|level)/.test(line), `no table claim in a cup tie: ${line}`);
+});

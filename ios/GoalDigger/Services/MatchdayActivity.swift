@@ -35,8 +35,9 @@ struct MatchdayActivityObserver: View {
                 let id = r.questionIds[safe: r.index] ?? ""
                 MatchdayLog.log("opponent_quiz", "answer", ["index": r.index, "correct": !r.missedIds.contains(id)])
             }
-            .onChange(of: store.quizRound?.fixtureKey == nil ? nil : store.quizRound?.packId) { old, new in
-                if new != nil, old == nil { MatchdayLog.log("opponent_quiz", "start") }
+            // A new round, not a new pack: going again deals the same pack.
+            .onChange(of: store.quizRound?.fixtureKey == nil ? nil : store.quizRound?.questionIds) { _, new in
+                if new != nil { MatchdayLog.log("opponent_quiz", "start") }
             }
             .onChange(of: drillKey) { _, key in
                 guard let key, let s = store.drillSession else { return }
@@ -55,6 +56,7 @@ struct MatchdayActivityObserver: View {
         guard let s = store.drillSession, s.origin == nil, s.fixtureKey != nil, !s.finished else { return nil }
         if s.missed != nil { return "\(s.index)w" }
         if s.selected != nil { return "\(s.index)r" }
-        return s.index == 0 ? "0s" : nil
+        // The deal's salt, so a fresh deal over an unanswered first card still counts.
+        return s.index == 0 ? "\(s.salt)0s" : nil
     }
 }

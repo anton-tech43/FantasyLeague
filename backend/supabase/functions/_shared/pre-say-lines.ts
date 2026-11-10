@@ -187,7 +187,7 @@ export const SITUATIONS: readonly Situation[] = [
     say: (c) => {
       const t = placed(c);
       const d = t ? t.mine.points - t.theirs.points : 0;
-      if (!t || d > -1 || d < -3) return null;
+      if (!t || (!c.league && !c.euro) || d > -1 || d < -3) return null;
       const where = c.euro ? " in the league phase" : "";
       return [
         `${cap(winEffect(c, t))}: ${c.team} are ${ordinal(t.mine.rank)}, ${c.opp} ${ordinal(t.theirs.rank)}${where}. Three points that matter.`,
@@ -318,7 +318,9 @@ export const SITUATIONS: readonly Situation[] = [
     id: "table_gap",
     say: (c) => {
       const t = placed(c);
-      if (!t) return null;
+      // A cup tie between two league sides is not about the table (bug: an
+      // unmapped round left cup_through silent and this claimed league points).
+      if (!t || (!c.league && !c.euro)) return null;
       const where = c.euro ? " in the league phase" : "";
       const edge = t.theirs.rank - t.mine.rank;
       const paper = edge >= 5 ? `On paper, ${c.team} should win this.` : edge <= -5 ? `${c.opp} are the favourites on paper.` : "Could go either way.";
