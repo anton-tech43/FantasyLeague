@@ -24,7 +24,7 @@ The every-minute Edge Function behind every live push, Live Activity and full-ti
 
 ## Never change without
 - **Serve at import.** `secrets.test.ts` runs `index.ts` as a subprocess, POSTs to :8000 and expects "teams query failed": `index.ts` stays the entrypoint, calls `serve()` at import, and nothing checks the routine secrets before the teams query.
-- **Upsert, then flush.** Alert pushes, Live Activity starts and tournament rows are queued in `FixtureCtx` and sent only after the `match_status_state` upsert and marker merge succeed. A failed upsert skips them; that ordering is what makes them at-most-once.
+- **Upsert, then flush.** Alert pushes and tournament rows are queued in `FixtureCtx` (Live Activity starts in `pendingLaStarts`, still a `tick.ts` local) and sent only after the `match_status_state` upsert and marker merge succeed. A failed upsert skips them; that ordering is what makes them at-most-once.
 - **Tiers live in code.** Who gets which live push is `backend/supabase/functions/_shared/push-tiers.ts` (`minTierForLiveEvent`), checked against `PUSH_RULES.md` by `./scripts/verify-push-rules.sh`. Read `PUSH_RULES.md` before adding or widening a push.
 - **Deploy** only with `./scripts/deploy-fn.sh match-watcher`, outside matches: a mid-match restart loses the full-time push.
 - **Feed quota.** No API-Football call beyond the plan in `backend/supabase/functions/_shared/poll-plan.ts` plus the per-event calls already here (events on a goal, statistics at full time and take moments, lineups in the window). `DATA_SOURCES.md` says what the feed gets wrong.

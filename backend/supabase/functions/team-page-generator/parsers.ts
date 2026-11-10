@@ -311,8 +311,5 @@ export function plSeasonLabel(now = new Date()): string {
   return `${y}-${String(y + 1).slice(2)}`;
 }
 
-export function getOrdinal(n: number): string {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
-}
+// One ordinal for the whole backend (identical output 0..100000, checked 2026-11-10).
+export { ordinal as getOrdinal } from "../_shared/last-match.ts";
