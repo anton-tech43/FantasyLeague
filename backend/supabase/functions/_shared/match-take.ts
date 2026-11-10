@@ -13,6 +13,7 @@
 // sentence, at most 60 characters with the club's name in it.
 
 import type { SideGoal, SideStats } from "./last-match.ts";
+import { numberWord } from "./stakes-templates.ts";
 
 export type TakeMoment = "30" | "ht" | "70" | "ft";
 export type TakeKind =
@@ -384,11 +385,7 @@ const RULES: Rule[] = [
   },
 ];
 
-const WORDS = [
-  "no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
-  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
-];
-const say = (n: number | undefined): string => n === undefined ? "" : (WORDS[n] ?? String(n));
+const say = (n: number | undefined): string => n === undefined ? "" : numberWord(n);
 
 function render(tpl: string, team: string, opp: string, m: SideStats, t: SideStats): string {
   const out = tpl

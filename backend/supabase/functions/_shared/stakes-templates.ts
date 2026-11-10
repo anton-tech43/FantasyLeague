@@ -20,6 +20,7 @@
 
 import type { FixtureStakes, GroupSituation } from "./stakes-engine.ts";
 import type { BestThirdResult } from "./best-third.ts";
+import { ordinal } from "./last-match.ts";
 
 // ============================================================
 // next_fixture.preview — one factual sentence, tone by reason
@@ -673,11 +674,3 @@ export function numberWord(n: number): string {
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-/// "3rd", "12th". Local copy: the team-page generator's own getOrdinal is not
-/// exported and this module has no other reason to import it.
-function ordinal(n: number): string {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
-}

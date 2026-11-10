@@ -15,7 +15,7 @@
 
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { getSupabaseClient } from "../_shared/supabase-client.ts";
-import { formatMinute, type StoredGoalEvent } from "../_shared/goal-push.ts";
+import { formatMinute, formatScorers, type StoredGoalEvent } from "../_shared/goal-push.ts";
 import { WC_LEAGUE_ID } from "../_shared/detect-consequences.ts";
 import { displayStatus } from "../_shared/league-helpers.ts";
 
@@ -353,24 +353,7 @@ function buildScorersPassthrough(
 /// show so the card omits the section entirely. Already chronological (stored
 /// sorted by match-watcher); never throws.
 function buildScorers(state: MatchState, nameOf: NameLookup): ScorerLine[] | null {
-  const events = state.goal_events;
-  if (!Array.isArray(events) || events.length === 0) return null;
-  const lines: ScorerLine[] = [];
-  for (const ev of events) {
-    if (ev.side !== "home" && ev.side !== "away") continue;
-    const teamId = ev.side === "home" ? state.home_team_id : state.away_team_id;
-    const player = ev.isOwnGoal ? "Own goal" : ((ev.player ?? "").trim() || "Goal");
-    lines.push({
-      side: ev.side,
-      team: nameOf(teamId),
-      player,
-      minute: formatMinute(ev.minute, ev.extra),
-      penalty: ev.isPenalty && !ev.isOwnGoal,
-      // Own-goal photos are the WRONG side's face (API credits the conceding
-      // player) — null alongside the name, same rule as formatScorers.
-      photo: ev.isOwnGoal ? null : (ev.photo ?? null),
-    });
-  }
+  const lines = formatScorers(state.goal_events, nameOf(state.home_team_id), nameOf(state.away_team_id));
   return lines.length > 0 ? lines : null;
 }
 

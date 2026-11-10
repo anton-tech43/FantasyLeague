@@ -12,6 +12,8 @@
 // therefore read London time until they update. DST-correct via Intl. No
 // em-dashes (campaign rule).
 
+import { pick } from "./goal-push.ts";
+
 export const DEFAULT_TZ = "Europe/London";
 
 /// Return `tz` if Intl accepts it as an IANA zone, else the market default. A
@@ -60,10 +62,6 @@ const BODY_VARIANTS: Array<(team: string, opp: string, whenAt: string) => string
   (team, opp, whenAt) => `${team} take on ${opp} ${whenAt}. Send a text, this one will be on the mind all day.`,
   (team, opp, whenAt) => `It's ${team} vs ${opp} ${whenAt}. Expect one eye on the phone all day.`,
 ];
-
-function pick<T>(arr: readonly T[], rng: () => number): T {
-  return arr[Math.floor(rng() * arr.length)];
-}
 
 export interface MatchdayReminderCopy {
   title: string;
