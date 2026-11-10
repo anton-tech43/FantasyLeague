@@ -76,6 +76,14 @@ The best code is the code never written. Lazy means efficient, not careless. Bef
 
 Defaults: no unrequested abstractions, deletion over addition, boring over clever, fewest files. Answer/code first, then at most a few lines on what was skipped and when to add it — if the explanation is longer than the code, cut it (explanation the user asked for is exempt).
 
+**Surgical changes.** Every changed line traces back to the request. Don't "improve" adjacent code, don't refactor what isn't broken, and don't change a size, layout or line of copy nobody asked for (build 18 shrank the feed card's dark zone on its own; it had to be reverted). Spot dead code or a bug next door: mention it, don't fix it. A bigger job's plan lists the files allowed to change.
+
+**One source per logic.** Before writing logic, grep for it; call what exists. How a finished match went comes from `classifyFinish` in `_shared/last-match.ts`, never a second classifier (on 2026-11-08 seven of them described one match three ways).
+
+**Done means green.** Run `./scripts/check.sh` (add `--routines` when you touched that repo, `--live` for the read-only production checks) and paste its last line. No new code file over 400 lines and no listed file may grow (`scripts/verify-file-size.sh`, run by the pre-commit hook: `ln -sf ../../scripts/pre-commit.sh .git/hooks/pre-commit`). Each code folder with a `MAP.md` says what lives there; read it first, and update it when you add a file.
+
+**Agents by job** (`.claude/agents/`): `gd-explore` (haiku) to search, `gd-builder` (sonnet) to build from a clear brief, `gd-security` (fable) for security and planning, the main session for hard bugs. After any non-trivial change run `gd-reviewer` (fable, a different model from the writer) with the task, the allowed files and the base commit; after any change under `ios/GoalDigger/Views` or `Design` run `gd-ui-check` for before/after screenshots.
+
 **Never lazy about** (these are not on the chopping block): trust-boundary/input validation, error handling that prevents data loss, security, accessibility, and anything the user said to keep. Non-trivial logic leaves ONE runnable check behind (a small test or assert-based self-check); trivial one-liners don't need one. Mark intentional shortcuts with a `// ponytail:` comment naming the ceiling + upgrade path.
 
 (Adapted from the ponytail ruleset — reviewed safe, folded in here instead of installing the plugin so there's nothing always-on to trust.)
