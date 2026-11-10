@@ -392,6 +392,7 @@ const TEAM_PAGE_RULES: Record<string, Rule> = {
   manager_photo_url: { t: "str", max: 1000 },
   manager_summary: { t: "str", max: 2000 },
   manager_talking_point: { t: "str", max: 1000 },
+  manager_question: { t: "str", max: 300 },
   form_summary: { t: "str", max: 2000 },
   season_summary: { t: "str", max: 3000 },
   next_fixture_preview: { t: "str", max: 1500 },
@@ -694,8 +695,9 @@ export function mergeTeamPage(
     const m: O = { ...obj(c.manager, "manager"), updated_at: now, name: p.manager_name };
     if (has(p.manager_photo_url)) m.photo_url = p.manager_photo_url;
     if (has(p.manager_summary)) m.summary = p.manager_summary;
-    if (has(p.manager_talking_point)) m.talking_point = p.manager_talking_point;
-    delete m.summary_stale;
+    // A question for him, not a talking point (2026-11-10: it only repeated the tenure).
+    if (has(p.manager_question)) m.question = p.manager_question;
+    delete m.summary_stale; delete m.talking_point;
     c.manager = m;
   }
   if (p.form_summary != null) c.form = { ...obj(c.form, "form"), form_summary: p.form_summary, updated_at: now };

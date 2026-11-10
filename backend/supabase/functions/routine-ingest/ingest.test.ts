@@ -317,3 +317,11 @@ Deno.test("the shapes the prompts write that PostgREST coerced on the old path s
   assertEquals((off.writes()[0].body as Record<string, unknown>).push_eligible, false);
   assertEquals((await call("insert_live_brief", { team_id: "arsenal", match_id: "1; drop", body: "b" })).status, 400);
 });
+
+Deno.test("mergeTeamPage: the manager gets a question, never a talking point (2026-11-10)", () => {
+  const m = mergeTeamPage({ cards: { manager: { name: "Michael Carrick", talking_point: "tenure again" } } },
+    { manager_name: "Michael Carrick", manager_talking_point: "still tenure", manager_question: "What has changed since Carrick took over?" }, "T");
+  const mgr = (m.cards as Record<string, Record<string, unknown>>).manager;
+  assertEquals(mgr.question, "What has changed since Carrick took over?");
+  assertEquals(mgr.talking_point, undefined);
+});

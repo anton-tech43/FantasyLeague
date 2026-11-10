@@ -1349,7 +1349,7 @@ struct LingoView: View {
 struct OpponentLesson {
     enum Page {
         case game(title: String, ours: Team?, opp: Team, ourRank: Int?, oppRank: Int?, meeting: String?)
-        case player(name: String, label: String, line: String?)
+        case player(name: String, label: String, line: String?, out: String?)
         case form(opp: Team, results: [RecentResult], competition: String?)
         case names(nickname: String?, fans: String?)
         case ground(name: String, image: String?, caption: String)
@@ -1390,7 +1390,9 @@ struct OpponentLesson {
         let shown = LiveClubPack.lessonPlayers(watch: watch, scorer: scorerQ.map(answer), club: opponent.rawValue)
         for p in shown {
             let line = p.isScorer ? scorerQ.map { scorerLine($0.explanation, name: p.name) } : p.line
-            pages.append(.player(name: p.name, label: p.isScorer ? "Their scorer:" : "One to watch:", line: line))
+            // Injured: said on his page, so she is up to date (Anton, 2026-11-10).
+            pages.append(.player(name: p.name, label: p.isScorer ? "Their scorer:" : "One to watch:", line: line,
+                                 out: TeamInjury.reason(for: p.name, in: theirPage?.cards.injuries ?? [])))
         }
         if scorerQ != nil { taught.insert("opp-top-scorer") }
         pack.questions.filter { $0.id.hasPrefix("opp-watch") }.forEach { taught.insert($0.id) }
@@ -1608,13 +1610,14 @@ struct OpponentLessonView: View {
                 big(meeting, 30).frame(maxWidth: .infinity)
             }
             Spacer(minLength: 0)
-        case let .player(name, lbl, line):
+        case let .player(name, lbl, line, out):
             label(lbl)
             sticker(PlayerPortrait.source(club: lesson.opponent.rawValue, name: name))
             Spacer(minLength: 0)
             let short = LiveClubPack.shortName(name)
             big(PlayerPortrait.surname(name).flatMap { numbers[$0] }.map { "\($0). \(short)" } ?? short, 30)
                 .frame(maxWidth: .infinity)
+            if let out { OutChip(reason: out).frame(maxWidth: .infinity) }
             if let line { quote(line) }
         case let .form(opp, results, competition):
             label("How they've been:")

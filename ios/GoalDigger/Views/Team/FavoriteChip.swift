@@ -16,3 +16,19 @@ struct FavoriteChip: View {
             .background(Capsule().fill(Color.hotRose.opacity(0.12)))
     }
 }
+
+/// "Out: hamstring": a player on the injury list, on the club page's ones to
+/// know and on the "Get to know" lesson.
+struct OutChip: View {
+    let reason: String
+
+    var body: some View {
+        Text("Out: \(reason)")
+            .font(.jakarta(12, weight: .bold))
+            .foregroundColor(.warmWhite)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Color.hotRose))
+            .padding(.top, 2)
+    }
+}

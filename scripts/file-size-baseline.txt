@@ -14,7 +14,7 @@
 803 backend/supabase/functions/data-fetcher/index.ts
 467 backend/supabase/functions/matchday-reminder/index.ts
 613 backend/supabase/functions/notification-sender/index.ts
-721 backend/supabase/functions/routine-ingest/ingest.ts
+723 backend/supabase/functions/routine-ingest/ingest.ts  # +2 on 2026-11-10: manager_question in, talking_point dropped
 405 backend/supabase/functions/team-season-state-generator/index.ts
 532 ios/GoalDigger/App/GoalDiggerApp.swift
 401 ios/GoalDigger/Design/Components/ImmersiveCard.swift
@@ -33,7 +33,7 @@
 762 ios/GoalDigger/Views/Matchday/MatchdayView.swift  # +1 on 2026-11-10: matchday_action observer; +10: the favourite chip on Before
 565 ios/GoalDigger/Views/MyTurn/LingoCallsView.swift
 403 ios/GoalDigger/Views/MyTurn/LingoOverheardView.swift
-1669 ios/GoalDigger/Views/MyTurn/LingoView.swift  # +1 on 2026-11-10: matchday_action hook (lesson pages)
+1672 ios/GoalDigger/Views/MyTurn/LingoView.swift  # +1 on 2026-11-10: matchday_action hook (lesson pages); +3: Out chip on lesson players
 530 ios/GoalDigger/Views/MyTurn/QuizView.swift  # +1 on 2026-11-10: matchday_action hook (review)
 944 ios/GoalDigger/Views/Settings/SettingsView.swift
 660 scripts/db-health.sh
