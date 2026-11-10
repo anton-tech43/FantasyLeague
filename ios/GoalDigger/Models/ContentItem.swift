@@ -532,7 +532,7 @@ struct ManagerCard: Codable {
     let updatedAt: String?
     let name: String
     let summary: String
-    let talkingPoint: String?
+    let question: String?  // to ask him about the manager (2026-11-10; was a talking point)
     /// Optional API-Football coach headshot URL. Populated by the
     /// team-page-generator routine from the `/coachs` endpoint data. Nil
     /// during the rollout window for teams not yet regenerated; MeetManagerView
@@ -543,7 +543,7 @@ struct ManagerCard: Codable {
         case updatedAt = "updated_at"
         case name
         case summary
-        case talkingPoint = "talking_point"
+        case question
         case photoURL = "photo_url"
     }
 }

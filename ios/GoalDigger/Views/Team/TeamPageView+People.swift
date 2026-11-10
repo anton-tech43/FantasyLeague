@@ -52,12 +52,12 @@ extension TeamPageView {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.deepMauve)
 
-            if let point = manager.talkingPoint {
+            if let question = manager.question {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Drop this:")
+                    Text("Ask \(appState.pObject):")
                         .font(.jakarta(13, weight: .bold))
-                    Text(appState.personalise(point))
-                        .font(.jakarta(14, weight: .mediumItalic))
+                    Text(appState.personalise(question))
+                        .font(.jakarta(14, weight: .medium))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundColor(.warmWhite)
@@ -116,13 +116,7 @@ extension TeamPageView {
                             .foregroundColor(.warmWhite.opacity(0.55))
                     }
                     if let reason = TeamInjury.reason(for: player.name, in: content?.cards.injuries ?? []) {
-                        Text("Out: \(reason)")
-                            .font(.jakarta(12, weight: .bold))
-                            .foregroundColor(.warmWhite)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(Color.hotRose))
-                            .padding(.top, 2)
+                        OutChip(reason: reason)
                     }
                     if let oneLiner = player.oneLiner {
                         Text(appState.personalise(oneLiner))

@@ -75,8 +75,8 @@ extension TeamPageView {
             TeamPageCard(
                 title: "The manager",
                 primaryText: manager.name,
-                zone2Label: "Drop this:",
-                talkingPoint: manager.talkingPoint.map { appState.personalise($0) },
+                zone2Label: "Ask \(appState.pObject):",
+                talkingPoint: manager.question.map { appState.personalise($0) },
                 isStatic: true,
                 isExpanded: expandedCard == .manager,
                 onTap: { toggleCard(.manager) },
