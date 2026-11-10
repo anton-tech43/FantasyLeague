@@ -266,7 +266,7 @@ private struct AfterView: View {
                 OutlinedBox(label: "Goal scorers:") {
                     if card.goals.isEmpty {
                         Text("No goals. Nothing for either side to celebrate.")
-                            .font(.jakarta(13.5, weight: .italic))
+                            .font(.jakarta(13.5, weight: .medium))
                             .foregroundColor(.softBlush)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
@@ -539,7 +539,7 @@ struct OutlinedBox<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.jakarta(15, weight: .boldItalic))
+                .font(.jakarta(15, weight: .bold))
                 .foregroundColor(.softBlush)
                 .padding(.bottom, 2)
                 .accessibilityAddTraits(.isHeader)
@@ -558,7 +558,7 @@ struct Quote: View {
     let size: CGFloat
     var body: some View {
         Text("\u{201C}\(text.hasSuffix(".") ? String(text.dropLast()) : text)\u{201D}")
-            .font(.jakarta(size, weight: .italic))
+            .font(.jakarta(size, weight: .medium))
             .foregroundColor(.softBlush)
             .lineSpacing(size * 0.35)
             .fixedSize(horizontal: false, vertical: true)
@@ -654,7 +654,7 @@ private struct ScorerPager: View {
                 HStack(spacing: 6) {
                     SideMark(side: side, size: 16)
                     Text("\(goal.score), \(goal.minute)")
-                        .font(.jakarta(13, weight: .boldItalic))
+                        .font(.jakarta(13, weight: .bold))
                         .foregroundColor(.softBlush)
                 }
                 .accessibilityElement(children: .ignore)

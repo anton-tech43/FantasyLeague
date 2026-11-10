@@ -1529,7 +1529,7 @@ struct OpponentLessonView: View {
 
     private func label(_ text: String) -> some View {
         Text(text)
-            .font(.jakarta(15, weight: .boldItalic))
+            .font(.jakarta(15, weight: .bold))
             .foregroundColor(.softBlush)
             .accessibilityAddTraits(.isHeader)
     }
@@ -1551,7 +1551,7 @@ struct OpponentLessonView: View {
         assert(!hasNamePlaceholder(text), "lesson quote shows a name placeholder unfilled: \(text)")
         #endif
         return Text("\u{201C}\(text.hasSuffix(".") ? String(text.dropLast()) : text)\u{201D}")
-            .font(.jakarta(14, weight: .italic))
+            .font(.jakarta(14, weight: .medium))
             .foregroundColor(.softBlush)
             .lineSpacing(4)
             .fixedSize(horizontal: false, vertical: true)
