@@ -130,6 +130,8 @@ Original design: `docs/archive/V2.2_DESIGN_MULTI_TEAM.md` (historical).
 
 ## 5. Push & live-match pipeline (deterministic Edge + pg_cron)
 
+File by file: `backend/supabase/functions/match-watcher/MAP.md`, `backend/supabase/functions/_shared/MAP.md` (and `team-page-generator/MAP.md` for §4).
+
 > **What may buzz her phone, who gets it and why: `PUSH_RULES.md`.** That page is
 > the contract and is checked against the code by `scripts/verify-push-rules.sh`.
 > This section is the mechanism; that page is the reasoning.
@@ -195,6 +197,8 @@ There is **no** content → review → send chain in production for pushes. The 
   to PostgREST's exposed schemas.
 
 ## 6. iOS app structure
+
+File by file: `ios/GoalDigger/Views/MAP.md`, `ios/GoalDigger/Services/MAP.md`, `ios/GoalDigger/Models/MAP.md`. This section says how it behaves; the maps say where it lives.
 
 - **Tabs** (`App/GoalDiggerApp.swift`, `AppTab`): Feed · Matchday · {active club's name,
   or "His Team"} · My Turn (2.4; until 2.3 the fourth tab was Settings and Pre-game lived
@@ -380,5 +384,6 @@ prose comes from the `gd-team-page` routine instead.
 | `IOS_GOTCHAS.md` | iOS and infrastructure traps |
 | `RUNBOOK.md`, `DB_BASICS.md`, `MAINTENANCE.md` | recovery, database basics, routine upkeep |
 | `AUDIT_FINDINGS.md`, `CHANGELOG_SECURITY.md` | known issues, security history |
+| `MAP.md` in each code folder | one line per file, what must not change, which tests cover it (`scripts/verify-maps.sh`) |
 
 Full doc map: `README.md`.
