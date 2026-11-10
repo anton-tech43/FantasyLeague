@@ -44,7 +44,7 @@ struct OptionalPLTeamView: View {
                 .padding(.top, 8)
                 .accessibilityHidden(true)
 
-            GlossaryText(raw: "Which Premier League team does \(appState.hisName.isEmpty ? appState.pSubject : appState.hisName) follow?")
+            Text("Which Premier League team does \(appState.hisName.isEmpty ? appState.pSubject : appState.hisName) follow?")
                 .font(.onboardingTitle)
                 .foregroundColor(.textOnDark)
                 .multilineTextAlignment(.center)

@@ -57,7 +57,7 @@ struct CountrySelectionView: View {
                 .foregroundColor(.hotRose.opacity(0.6))
                 .padding(.top, 8)
 
-            GlossaryText(raw: "Which national team does \(appState.hisName.isEmpty ? appState.pSubject : appState.hisName) support?")
+            Text("Which national team does \(appState.hisName.isEmpty ? appState.pSubject : appState.hisName) support?")
                 .font(.onboardingTitle)
                 .foregroundColor(.textOnDark)
                 .multilineTextAlignment(.center)

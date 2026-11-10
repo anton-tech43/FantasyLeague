@@ -814,7 +814,7 @@ struct TierPickerSheet: View {
         (1, "Just enough to get by", "Just the essentials. No overload."),
         (2, "Came to impress", "Enough to hold your own in any conversation."),
         (3, "The one \(appState.pSubject) \(appState.usesHeVoice ? "brags" : "brag") about",
-         "She knows things \(appState.pSubject) \(appState.usesHeVoice ? "hasn't" : "haven't") even googled yet.")
+         "You'll know things \(appState.pSubject) \(appState.usesHeVoice ? "hasn't" : "haven't") even googled yet.")
         ]
     }
 

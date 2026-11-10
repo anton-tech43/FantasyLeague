@@ -10,7 +10,7 @@ struct TierSelectionView: View {
             (1, "cup.and.saucer", "Just enough to get by", "Just the essentials. No overload."),
             (2, "bolt.fill", "Came to impress", "Enough to hold your own in any conversation."),
             (3, "crown.fill", "The one \(appState.pSubject) \(appState.usesHeVoice ? "brags" : "brag") about",
-             "She knows things \(appState.pSubject) \(appState.usesHeVoice ? "hasn't" : "haven't") even googled yet.")
+             "You'll know things \(appState.pSubject) \(appState.usesHeVoice ? "hasn't" : "haven't") even googled yet.")
         ]
     }
 

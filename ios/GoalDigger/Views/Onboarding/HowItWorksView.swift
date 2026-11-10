@@ -1,9 +1,11 @@
 import SwiftUI
 
-/// Onboarding explainer — three plain-English cards on HOW THE APP WORKS:
-/// we watch his teams, we always hand her something to say, and anything she
-/// doesn't understand is tappable. Replaced the old "how this fits into your
-/// week" weekly-rhythm framing (which assumed he plays Sunday League).
+/// Onboarding explainer: three plain-English cards on what the app does best,
+/// in the order it matters to her: live (pushes and the lock-screen score),
+/// Matchday (Before and After), his club's page and the Feed.
+///
+/// The push copy must stay true for every tier (PUSH_RULES.md §1): goals and
+/// full time reach everyone, kickoff and half-time only Match-fit and Deep.
 /// Personalised with `hisName` via AppState.personalise.
 ///
 /// No fetch. Pure static copy.
@@ -23,23 +25,23 @@ struct HowItWorksView: View {
     /// AppState.personalise (see AppState.swift:100). Same source of truth
     /// as the rest of the app's name-replacement.
     private var scenarios: [Scenario] {
-        // "team" for one club (the usual case), "teams" for two follows.
-        let teams = appState.selectedTeams.count + appState.selectedCountries.count == 1 ? "team" : "teams"
+        // "club" for one (the usual case), "clubs" for two follows.
+        let clubs = appState.selectedTeams.count > 1 ? "clubs" : "club"
         return [
             .init(
-                icon: "dot.radiowaves.left.and.right",
-                title: "We watch \(appState.pPossessive) \(teams) for you",
-                body: appState.personalise("Every match and every story about [his name's] \(teams), turned into plain English. No jargon, no homework.")
+                icon: "bolt.fill",
+                title: "Live, on your lock screen",
+                body: "The score sits on your lock screen all match, and every goal and the final whistle buzz your phone. Pick more next and kickoff and half-time join in, with a line for the break."
             ),
             .init(
-                icon: "bubble.left.and.bubble.right.fill",
-                title: "You always have something to say",
-                body: "A heads-up before kickoff, the score while it's live, and the line that starts the chat once it's done."
+                icon: "sportscourt.fill",
+                title: "Matchday: before and after",
+                body: "Before: get to know the opponent, the seven words you'll hear, sayings to pick and a line for kickoff.\nAfter: the result, who scored and the line to say now."
             ),
             .init(
-                icon: "hand.tap.fill",
-                title: "Tap anything you don't get",
-                body: "See a word underlined, like Premier League or clean sheet? Tap it for a quick, human explanation."
+                icon: "shield.lefthalf.filled",
+                title: "All about \(appState.pPossessive) \(clubs)",
+                body: "The club page has the manager, the players to know, fixtures and the table. The Feed has the stories."
             )
         ]
     }
