@@ -92,8 +92,7 @@ function winEffect(c: PreSayContext, t: { mine: PreSayRow; theirs: PreSayRow }):
   if (d < 0 && d >= -2) return `a win puts ${c.team} above ${c.opp}`;
   if (d === -3) return `a win draws ${c.team} level with ${c.opp} on points`;
   if (d < -3) return `a win cuts the gap to ${points(-d - 3)}`;
-  if (d === 0) return `a win puts ${c.team} ${numberWord(3)} points clear of ${c.opp}`;
-  return `a win puts ${c.team} ${points(d + 3)} clear of ${c.opp}`;
+  return `a win puts ${c.team} ${numberWord(d + 3)} clear of ${c.opp}`;
 }
 
 const apart = (t: { mine: PreSayRow; theirs: PreSayRow }) => {
@@ -131,14 +130,17 @@ interface Situation {
 export const SITUATIONS: readonly Situation[] = [
   {
     id: "cup_trophy",
-    say: (c) => c.trophy ? [`Win this one and ${c.team} lift the trophy. Nothing else matters.`] : null,
+    say: (c) => c.trophy
+      ? [`Win this one and ${c.team} lift the trophy. No pressure, then.`, `It's a final: win it and ${c.team} have a trophy. Nothing else matters.`]
+      : null,
   },
   {
     id: "cup_through",
     say: (c) => c.target
       ? [
-        `One game, and the winner is in ${c.target}. ${c.team} just have to win it.`,
-        `Win and ${c.team} are through to ${c.target}. It really is that simple.`,
+        `One game, and the winner is in ${c.target}. ${c.team} can't afford a slow start.`,
+        `Win and ${c.team} are through to ${c.target}. Cup ties don't care about form.`,
+        `${c.team} are one win from ${c.target}. Anything can happen in a cup tie.`,
       ]
       : null,
   },
@@ -149,10 +151,11 @@ export const SITUATIONS: readonly Situation[] = [
       const t = placed(c);
       return t && c.league
         ? [
-          `It's ${c.opp}, so forget the table: ${c.team} are ${ordinal(t.mine.rank)}, ${c.opp} ${ordinal(t.theirs.rank)}. Derbies don't care.`,
-          `${c.team} v ${c.opp} is a derby, so ${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)} goes out of the window.`,
+          `It's ${c.opp}, so forget the table: ${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)}. Derbies ignore it.`,
+          `${c.team} v ${c.opp} is a derby. ${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)} means nothing.`,
+          `${ordinal(t.mine.rank)} v ${ordinal(t.theirs.rank)} on paper, but it's ${c.opp}. Expect a proper battle.`,
         ]
-        : [`It's ${c.opp}, so it's a derby. Form goes out of the window.`];
+        : [`It's ${c.opp}, so it's a derby. Form goes out of the window.`, `${c.team} v ${c.opp} is a derby. Throw the form book away.`];
     },
   },
   {
@@ -161,8 +164,9 @@ export const SITUATIONS: readonly Situation[] = [
       const t = placed(c);
       if (!t || !c.league || c.euro || t.size < 18 || t.mine.rank < t.size - 2 || t.theirs.rank < t.size - 2) return null;
       return [
-        `${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)}, ${apart(t)}. Whoever loses this is in real trouble.`,
-        `Two bottom-three sides, ${apart(t)}. ${cap(winEffect(c, t))}, and the loser is in real trouble.`,
+        `${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)}, ${apart(t)}. Lose this and it's properly worrying.`,
+        `Two bottom-three sides, ${apart(t)}. ${cap(winEffect(c, t))}, and the loser's in trouble.`,
+        `Bottom-three clash, ${apart(t)}. Nobody can afford to lose this one.`,
       ];
     },
   },
@@ -172,8 +176,8 @@ export const SITUATIONS: readonly Situation[] = [
       const t = placed(c);
       if (!t || !c.league || c.euro || t.mine.rank > 4 || t.theirs.rank > 4) return null;
       return [
-        `Top-four clash: ${c.team} ${ordinal(t.mine.rank)}, ${c.opp} ${ordinal(t.theirs.rank)}. ${cap(winEffect(c, t))}.`,
-        `${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)}, ${apart(t)}. ${cap(winEffect(c, t))}.`,
+        `Top-four clash: ${c.team} ${ordinal(t.mine.rank)}, ${c.opp} ${ordinal(t.theirs.rank)}. ${cap(winEffect(c, t))}. Big one.`,
+        `${ordinal(t.mine.rank)} v ${ordinal(t.theirs.rank)}, ${apart(t)}. ${cap(winEffect(c, t))}. Proper game.`,
       ];
     },
   },
@@ -186,8 +190,9 @@ export const SITUATIONS: readonly Situation[] = [
       if (!t || d > -1 || d < -3) return null;
       const where = c.euro ? " in the league phase" : "";
       return [
-        `${c.opp} are ${ordinal(t.theirs.rank)}${where}, ${c.team} ${ordinal(t.mine.rank)}, ${apart(t)}. ${cap(winEffect(c, t))}.`,
-        `${cap(winEffect(c, t))}. ${c.team} are ${ordinal(t.mine.rank)} and ${c.opp} are ${ordinal(t.theirs.rank)}${where}.`,
+        `${cap(winEffect(c, t))}: ${c.team} are ${ordinal(t.mine.rank)}, ${c.opp} ${ordinal(t.theirs.rank)}${where}. Three points that matter.`,
+        `${c.opp} are ${ordinal(t.theirs.rank)}${where}, ${c.team} ${ordinal(t.mine.rank)}, ${apart(t)}. ${cap(winEffect(c, t))}, so there's plenty to play for.`,
+        `${cap(winEffect(c, t))}. Only ${points(-d)} between them, so it's worth going for.`,
       ];
     },
   },
@@ -196,9 +201,15 @@ export const SITUATIONS: readonly Situation[] = [
     say: (c) => {
       const h = c.h2h ?? [];
       const won = run(h, (m) => m.mine > m.theirs);
-      if (won >= 3) return [`${c.team} have won the last ${numberWord(won)} against ${c.opp}. ${c.opp} will want that to stop.`];
+      if (won >= 3) {
+        const n = numberWord(won);
+        return [`${c.team} have won the last ${n} against ${c.opp}. ${c.opp} must be sick of it.`, `${c.team} have won the last ${n} against ${c.opp}. Hard habit to break.`];
+      }
       const lost = run(h, (m) => m.mine < m.theirs);
-      if (lost >= 3) return [`${c.opp} have won the last ${numberWord(lost)} against ${c.team}. Time to put that right.`];
+      if (lost >= 3) {
+        const n = numberWord(lost);
+        return [`${c.opp} have won the last ${n} against ${c.team}. Someone has to stop that.`, `${c.team} have lost the last ${n} to ${c.opp}. It's time that changed.`];
+      }
       return null;
     },
   },
@@ -212,8 +223,15 @@ export const SITUATIONS: readonly Situation[] = [
       if (!(age > 0 && age <= WITHIN_DAYS) || !month) return null;
       const score = `${Math.max(m.mine, m.theirs)}-${Math.min(m.mine, m.theirs)}`;
       return m.mine > m.theirs
-        ? [`${c.team} beat ${c.opp} ${score} ${m.home ? "at home" : "away"} in ${month}. ${c.opp} will want that one back.`]
-        : [`${c.opp} beat ${c.team} ${score} in ${month}. This is the chance to put that right.`];
+        ? [
+          `${c.team} beat ${c.opp} ${score} ${m.home ? "at home" : "away"} in ${month}. ${c.opp} will want that one back.`,
+          `${c.team} won ${score} against ${c.opp} in ${month}. Confidence will be there, and so will the grudge.`,
+        ]
+        : [
+          `${c.opp} beat ${c.team} ${score} in ${month}. This is the chance to put that right.`,
+          `${c.team} lost ${score} to ${c.opp} in ${month}. They owe them one.`,
+          `${c.opp} won ${score} last time, in ${month}. ${c.team} have a score to settle.`,
+        ];
     },
   },
   {
@@ -221,9 +239,11 @@ export const SITUATIONS: readonly Situation[] = [
     say: (c) => {
       const s = c.scorer;
       if (!s || !c.league || c.euro || s.goals < 5) return null;
+      const n = numberWord(s.goals);
       return [
-        `${c.opp}'s ${s.name} has ${numberWord(s.goals)} league goals already. He's the one to watch.`,
-        `Watch ${s.name}: ${numberWord(s.goals)} league goals for ${c.opp} so far.`,
+        `${c.opp}'s ${s.name} has ${n} league goals already. Keep him quiet and ${c.team} are halfway there.`,
+        `Watch ${s.name}: ${n} league goals for ${c.opp} so far. He's the danger man.`,
+        `${cap(n)} league goals for ${c.opp}'s ${s.name}. If he's on form, ${c.team} will know about it.`,
       ];
     },
   },
@@ -233,44 +253,63 @@ export const SITUATIONS: readonly Situation[] = [
       const a = count(c.myForm, "W"), b = count(c.oppForm, "W");
       if (!c.league || c.euro || a === null || b === null || Math.abs(a - b) < 3) return null;
       const [hi, lo, win, lose] = a > b ? [a, b, c.team, c.opp] : [b, a, c.opp, c.team];
-      const fact = `${cap(few(hi))} wins in their last five league games for ${win}, ${few(lo)} for ${lose}.`;
-      return [fact, `${fact} That's a clear edge in form.`, `${cap(few(hi))} wins in five for ${win}, ${few(lo)} for ${lose}. That's a clear edge in form.`];
+      const fact = `${cap(few(hi))} wins in five league games for ${win}, ${few(lo)} for ${lose}.`;
+      return [
+        `${fact} ${win} are flying.`,
+        `${fact} ${lose} have it all to do.`,
+        `${fact} Form says ${win}, but football doesn't always listen.`,
+      ];
     },
   },
   {
     id: "opp_winless",
     say: (c) => c.league && !c.euro && count(c.oppForm, "W") === 0
-      ? [`${c.opp} haven't won any of their last five league games. ${c.team} will fancy this.`]
+      ? [
+        `${c.opp} haven't won any of their last five league games. ${c.team} should fancy this.`,
+        `No league win in five for ${c.opp}. ${c.team} will sense an opening.`,
+        `${c.opp} are winless in five league games. They'll be desperate, which makes them dangerous.`,
+      ]
       : null,
   },
   {
     id: "own_unbeaten",
     say: (c) => c.league && !c.euro && count(c.myForm, "L") === 0 && c.myForm?.length === 5
-      ? [`${c.team} are unbeaten in their last five league games. That's a hard run to break.`]
+      ? [
+        `${c.team} are unbeaten in their last five league games. Tough to knock them off their stride.`,
+        `Five league games without defeat for ${c.team}. That kind of run breeds confidence.`,
+      ]
       : null,
   },
   {
     id: "clean_sheets",
     say: (c) => {
       const n = run(c.results ?? [], (r) => r.conceded === 0);
-      return n >= 3 ? [`${c.team} haven't conceded in their last ${numberWord(n)} games. ${c.opp} will have to find a way through.`] : null;
+      if (n < 3) return null;
+      const w = numberWord(n);
+      return [`${c.team} haven't conceded in their last ${w} games. ${c.opp} will find it hard to score.`, `${cap(w)} games without conceding for ${c.team}. That's a proper defence.`];
     },
   },
   {
     id: "scoring_run",
     say: (c) => {
       const n = run(c.results ?? [], (r) => r.scored > 0);
-      return n >= 5 ? [`${c.team} have scored in each of their last ${numberWord(n)} games. ${c.opp} will know it.`] : null;
+      if (n < 5) return null;
+      const w = numberWord(n);
+      return [`${c.team} have scored in each of their last ${w} games. ${c.opp} will have to keep up.`, `${cap(w)} games in a row with a goal for ${c.team}. Hard to stop.`];
     },
   },
   {
     id: "ground_run",
     say: (c) => {
-      const g = atGround(c), where = c.venue === "home" ? "home" : "away";
+      const g = atGround(c), home = c.venue === "home", where = home ? "home" : "away";
       const unbeaten = run(g, (r) => r.result !== "L");
-      if (unbeaten >= 4) return [`${c.team} haven't lost in their last ${numberWord(unbeaten)} ${where} games. That's a good record to take in.`];
+      if (unbeaten >= 4) {
+        return [`${c.team} haven't lost in their last ${numberWord(unbeaten)} ${where} games. ${home ? `${c.opp} have a tough ask.` : "They travel well."}`];
+      }
       const winless = run(g, (r) => r.result !== "W");
-      if (winless >= 3) return [`${c.team} haven't won in their last ${numberWord(winless)} ${where} games. They need this one.`];
+      if (winless >= 3) {
+        return [`${c.team} haven't won in their last ${numberWord(winless)} ${where} games. ${home ? "The crowd will want a win." : "A win would settle things."}`];
+      }
       return null;
     },
   },
@@ -281,9 +320,12 @@ export const SITUATIONS: readonly Situation[] = [
       const t = placed(c);
       if (!t) return null;
       const where = c.euro ? " in the league phase" : "";
+      const edge = t.theirs.rank - t.mine.rank;
+      const paper = edge >= 5 ? `On paper, ${c.team} should win this.` : edge <= -5 ? `${c.opp} are the favourites on paper.` : "Could go either way.";
       return [
-        `${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)}${where}, ${apart(t)}. ${cap(winEffect(c, t))}.`,
-        `${c.team} are ${ordinal(t.mine.rank)}, ${c.opp} ${ordinal(t.theirs.rank)}${where}. ${cap(winEffect(c, t))}.`,
+        `${c.team} are ${ordinal(t.mine.rank)}, ${c.opp} ${ordinal(t.theirs.rank)}${where}. ${cap(winEffect(c, t))}. ${paper}`,
+        `${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)}${where}, ${apart(t)}. ${cap(winEffect(c, t))}, so it's worth three.`,
+        `${ordinal(t.mine.rank)} v ${ordinal(t.theirs.rank)}${where}. ${cap(winEffect(c, t))}. ${paper}`,
       ];
     },
   },

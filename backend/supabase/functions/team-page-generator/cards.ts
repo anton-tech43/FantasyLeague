@@ -20,6 +20,8 @@ export async function loadOpponentCardInfo(
     /// (club_style, for the matchup card).
     teamId: string;
     teamName: string;
+    /// How she says the club ("Spurs", "Man Utd"); teams.short_name, may be empty.
+    shortName?: string | null;
     manager?: string;
     players: Array<{ name: string; position?: string; one_liner?: string; photo_url?: string }>;
   }
@@ -27,7 +29,7 @@ export async function loadOpponentCardInfo(
 > {
   const { data: oppTeam } = await supabase
     .from("teams")
-    .select("id, display_name")
+    .select("id, display_name, short_name")
     .eq("api_football_id", opponentApiId)
     // A tournament row's api_football_id is a LEAGUE id: 45 is Everton and the
     // FA Cup, 48 West Ham and the League Cup. Two rows made maybeSingle() fail,
@@ -68,6 +70,7 @@ export async function loadOpponentCardInfo(
   return {
     teamId: oppTeam.id as string,
     teamName: oppTeam.display_name as string,
+    shortName: oppTeam.short_name as string | null,
     manager,
     players,
   };

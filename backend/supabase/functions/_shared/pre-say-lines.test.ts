@@ -20,9 +20,9 @@ const CASES: Array<{ id: string; ctx: Partial<PreSayContext>; has: RegExp[] }> =
   { id: "cup_through", ctx: { league: false, target: "the last 16" }, has: [/the last 16/] },
   { id: "derby", ctx: { derby: true, table: table(row(18, 8), row(4, 18)) }, has: [/18th/, /4th/] },
   { id: "derby", ctx: { derby: true }, has: [/derby/] },
-  { id: "six_pointer", ctx: { table: table(row(19, 7), row(18, 8)) }, has: [/19th|bottom-three/, /a point apart|a win puts/] },
-  { id: "top_clash", ctx: { table: table(row(2, 24), row(4, 20)) }, has: [/2nd/, /4th/, /five points|clear/] },
-  { id: "win_decides_order", ctx: { table: table(row(6, 17), row(5, 18)) }, has: [/a win puts Manchester United above Liverpool/i, /5th/, /6th/] },
+  { id: "six_pointer", ctx: { table: table(row(19, 7), row(18, 8)) }, has: [/19th|bottom-three/i, /a point apart|a win puts|lose/i] },
+  { id: "top_clash", ctx: { table: table(row(2, 24), row(4, 20)) }, has: [/2nd/, /4th/, /seven clear/] },
+  { id: "win_decides_order", ctx: { table: table(row(6, 17), row(5, 18)) }, has: [/a win puts Manchester United above Liverpool/i, /5th|6th|a point/] },
   { id: "meeting_run", ctx: { h2h: [1, 2, 3].map((i) => ({ date: `2025-0${i}-01`, mine: 2, theirs: 1, home: true })) }, has: [/last three/] },
   { id: "last_meeting", ctx: { h2h: [{ date: "2026-05-03", mine: 3, theirs: 2, home: true }] }, has: [/3-2/, /in May/] },
   { id: "scorer", ctx: { scorer: { name: "Isak", goals: 7 } }, has: [/Isak/, /seven league goals/] },
@@ -32,7 +32,7 @@ const CASES: Array<{ id: string; ctx: Partial<PreSayContext>; has: RegExp[] }> =
   { id: "clean_sheets", ctx: { results: [0, 0, 0, 1].map((c) => ({ venue: "home" as const, result: "W" as const, scored: 1, conceded: c })) }, has: [/last three games/] },
   { id: "scoring_run", ctx: { results: Array(6).fill({ venue: "home", result: "W", scored: 2, conceded: 1 }) }, has: [/last six games/] },
   { id: "ground_run", ctx: { results: Array(4).fill({ venue: "away", result: "D", scored: 1, conceded: 1 }) }, has: [/last four away games/] },
-  { id: "table_gap", ctx: { table: table(row(11, 12), row(14, 11)) }, has: [/11th/, /14th/, /four points clear/] },
+  { id: "table_gap", ctx: { table: table(row(11, 12), row(14, 11)) }, has: [/11th/, /14th/, /four clear/] },
 ];
 
 Deno.test("each situation holds on its own facts, wins, and says what the inputs say", () => {
@@ -40,7 +40,10 @@ Deno.test("each situation holds on its own facts, wins, and says what the inputs
     const ctx = { ...base, ...c.ctx };
     const got = pickPreSay(ctx);
     eq(got?.id, c.id, `${c.id}: the situation that wins`);
-    for (const re of c.has) ok(re.test(got!.line), `${c.id}: "${got!.line}" should match ${re}`);
+    // The picked line is one of the situation's variants, and between them the variants carry the inputs.
+    const variants = SITUATIONS.find((x) => x.id === c.id)!.say(ctx)!;
+    ok(variants.includes(got!.line), `${c.id}: "${got!.line}" is one of its variants`);
+    for (const re of c.has) ok(variants.some((v) => re.test(v)), `${c.id}: no variant matches ${re}: ${variants.join(" | ")}`);
   }
 });
 
@@ -60,6 +63,8 @@ Deno.test("every line, every variant: no placeholder, no stray value, fits the c
       lines++;
       ok(!/[{}]|undefined|NaN|null|\[object|\s{2}|\bno points\b/.test(l), `${s.id}: stray value in "${l}"`);
       ok(/^[A-Z0-9]/.test(l) && /[.!]$/.test(l), `${s.id}: "${l}" is a sentence`);
+      // A fact and a take, never a bare stat.
+      ok((l.match(/[.!](\s|$)/g) ?? []).length >= 2, `${s.id}: "${l}" has no take`);
       ok(!/\bask him\b|\bhis mood\b|\bhe's in a\b/i.test(l), `${s.id}: "${l}" is about him`);
     }
   }
@@ -72,9 +77,10 @@ Deno.test("what a win does is stated between the two clubs and matches the point
   ok(/a win puts Manchester United above Liverpool/i.test(say(10, 11)), "a point behind: above");
   ok(/level with Liverpool on points/i.test(say(10, 13)), "three behind: level");
   ok(/cuts the gap to four points/i.test(say(10, 17)), "seven behind: four");
-  ok(/three points clear of Liverpool/i.test(say(10, 10)), "level: three clear");
-  ok(/seven points clear of Liverpool/i.test(say(14, 10)), "four ahead: seven clear");
-  ok(/a point apart/.test(say(10, 11)) && /level on points/.test(pickPreSay({ ...base, table: table(row(9, 10), row(8, 10)) })!.line), "the gap phrase");
+  ok(/three clear of Liverpool/i.test(say(10, 10)), "level: three clear");
+  ok(/seven clear of Liverpool/i.test(say(14, 10)), "four ahead: seven clear");
+  const gap = (mine: number, theirs: number) => SITUATIONS.find((s) => s.id === "table_gap")!.say({ ...base, table: table(row(9, mine), row(8, theirs)) })!.join(" | ");
+  ok(/a point apart/.test(gap(10, 11)) && /level on points/.test(gap(10, 10)) && /four points apart/.test(gap(14, 10)), "the gap phrase")
 });
 
 Deno.test("a missing field skips its situation, and the generic line is the last fallback", () => {

@@ -8,13 +8,13 @@ import { getSupabaseClient } from "../_shared/supabase-client.ts";
 import type { Team } from "../_shared/types.ts";
 import { spokenName } from "../_shared/last-match.ts";
 import { type PreSayContext, type PreSayRow, renderPreSayLine } from "../_shared/pre-say-lines.ts";
-import { type ClubPreMatchContext, knockoutTarget } from "../_shared/stakes-templates.ts";
+import { type ClubPreMatchContext, knockoutTarget, renderClubPreMatch } from "../_shared/stakes-templates.ts";
 import { parseRecentResults } from "./parsers.ts";
 
 type Row = Record<string, unknown>;
 
 export interface PreSayInput {
-  team: Pick<Team, "id" | "api_football_id">;
+  team: Pick<Team, "id" | "api_football_id"> & { short_name?: string | null };
   /// extractNextFixture's result.
   fixture: { opponent: string; date: string; venue: string; fixture_id?: number; opponent_api_id?: number; league_id?: number };
   /// The page's cards as this run has them (standings, matchup, rivalry).
@@ -26,6 +26,9 @@ export interface PreSayInput {
   /// raw_fetch_logs `api_football_fixtures_last` payloads, newest first.
   lastPayloads: unknown[];
   scorer: PreSayContext["scorer"];
+  /// teams.short_name of the opponent when it is one of ours; a feed name (a
+  /// club outside our twenty) is used as it comes. One form per line.
+  opponentShort?: string | null;
 }
 
 const norm = (s: unknown) => String(s ?? "").toLowerCase().replace(/\b(afc|fc)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -66,7 +69,7 @@ export function buildPreSayContext(a: PreSayInput): PreSayContext {
 
   return {
     seed: `${f.fixture_id ?? f.date}:${a.team.id}`,
-    team: p.teamName, opp: p.opponentName, venue: f.venue === "away" ? "away" : "home",
+    team: a.team.short_name || p.teamName, opp: a.opponentShort || p.opponentName, venue: f.venue === "away" ? "away" : "home",
     kickoff: f.date, league, euro: a.useEuro,
     table: mine && theirs ? { mine, theirs, size: entries.length } : null,
     myForm: p.myForm, oppForm: p.oppForm,
@@ -106,15 +109,20 @@ async function leadingScorer(
   }
 }
 
-/// next_fixture.talking_point: the specific line, or `fallback` (the generic
-/// pre-game one). Never throws.
+/// The generic pre-game line (renderClubPreMatch's), in the same short names
+/// as the specific one, for when no situation holds.
+const genericLine = (a: PreSayInput, ctx: Pick<PreSayContext, "team" | "opp">) =>
+  renderClubPreMatch({ ...a.preMatch, teamName: ctx.team, opponentName: ctx.opp }).talking_point;
+
+/// next_fixture.talking_point: the specific line, or the generic one. Never throws.
 export async function preMatchSay(
   supabase: ReturnType<typeof getSupabaseClient>,
   a: Omit<PreSayInput, "scorer"> & { opponentTeamId?: string | null; fallback: string },
 ): Promise<string> {
   try {
     const scorer = a.fixture.league_id === 39 && a.opponentTeamId ? await leadingScorer(supabase, a.opponentTeamId) : null;
-    return renderPreSayLine(buildPreSayContext({ ...a, scorer }), a.fallback);
+    const ctx = buildPreSayContext({ ...a, scorer });
+    return renderPreSayLine(ctx, genericLine({ ...a, scorer }, ctx));
   } catch (e) {
     console.warn(`pre-say failed for ${a.team.id} (non-fatal):`, e instanceof Error ? e.message : String(e));
     return a.fallback;

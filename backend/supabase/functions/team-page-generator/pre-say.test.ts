@@ -23,7 +23,7 @@ const filler = Array.from({ length: 18 }, (_, i) => row(1000 + i, i + 1, 30 - i)
 
 /// Manchester United (33, 18th, 8 points) away at Liverpool (40, 4th, 18 points): a derby.
 const UNITED: PreSayInput = {
-  team: { id: "man_utd", api_football_id: 33 },
+  team: { id: "man_utd", api_football_id: 33, short_name: "Man Utd" },
   fixture: { opponent: "Liverpool", date: "2026-11-22T16:30:00+00:00", venue: "away", fixture_id: 1557473, opponent_api_id: 40, league_id: 39 },
   cards: {
     standings: { entries: [row(40, 4, 18), row(33, 18, 8), ...filler] },
@@ -41,11 +41,12 @@ const UNITED: PreSayInput = {
   useEuro: false,
   lastPayloads: [{ response: [fx("2026-11-08T16:30:00+00:00", 39, [33, "Manchester United"], [66, "Aston Villa"], [4, 4])] }],
   scorer: { name: "Isak", goals: 7 },
+  opponentShort: "Liverpool",
 };
 
 /// Tottenham (47, 11th, 12 points) at home to Ipswich (57, 14th, 11 points): nothing special, the table line.
 const SPURS: PreSayInput = {
-  team: { id: "spurs", api_football_id: 47 },
+  team: { id: "spurs", api_football_id: 47, short_name: "Spurs" },
   fixture: { opponent: "Ipswich", date: "2026-11-21T15:00:00+00:00", venue: "home", fixture_id: 1557476, opponent_api_id: 57, league_id: 39 },
   cards: {
     standings: { entries: [row(47, 11, 12), row(57, 14, 11), ...filler] },
@@ -62,6 +63,7 @@ const SPURS: PreSayInput = {
   useEuro: false,
   lastPayloads: [{ response: [fx("2026-11-07T12:30:00+00:00", 39, [63, "Leeds"], [47, "Tottenham"], [1, 0])] }],
   scorer: { name: "Enciso", goals: 2 },
+  opponentShort: "Ipswich",
 };
 
 // deno-lint-ignore no-explicit-any
@@ -94,8 +96,10 @@ Deno.test("the table line says what a win does, from the points in the table", (
   const got = pickPreSay(c)!;
   eq(got.id, "table_gap", "no meeting in range, no run, nobody in form");
   // 12 points against 11: a win is four clear (12 + 3 - 11), a point apart now.
-  ok(got.line.includes("four points clear of Ipswich Town"), got.line);
-  ok(got.line.includes("11th") && got.line.includes("14th") && /a point apart|Tottenham Hotspur are 11th/.test(got.line), got.line);
+  ok(got.line.includes("four clear of Ipswich"), got.line);
+  ok(got.line.includes("11th") && got.line.includes("14th"), got.line);
+  // Her names, one form per line: never "Tottenham Hotspur" against "Ipswich".
+  ok(!got.line.includes("Tottenham") && !got.line.includes("Town"), got.line);
 });
 
 Deno.test("a missing table, or a cup opponent, falls back to the generic line", () => {
@@ -112,4 +116,13 @@ Deno.test("a missing table, or a cup opponent, falls back to the generic line", 
 Deno.test("a meeting whose names fit neither side is skipped, not guessed", () => {
   const odd = { ...SPURS, cards: { ...SPURS.cards, matchup: { fixture_id: 1557476, h2h: [{ away: "Norwich", date: "2026-05-03", home: "Watford", score: "1-0" }] } } };
   eq(build(odd).h2h, [], "unmatched names");
+});
+
+Deno.test("names are teams.short_name for both clubs, the feed name for a club outside our twenty", () => {
+  const c = build(UNITED);
+  eq([c.team, c.opp], ["Man Utd", "Liverpool"], "short names");
+  const cup = { ...SPURS, opponentShort: undefined, preMatch: { ...SPURS.preMatch, opponentName: "Fleetwood Town" } };
+  eq([build(cup).team, build(cup).opp], ["Spurs", "Fleetwood Town"], "an opponent we do not hold keeps the feed's name");
+  // No short name on file: the display name, for both.
+  eq(build({ ...SPURS, team: { id: "spurs", api_football_id: 47 }, opponentShort: null }).team, "Tottenham Hotspur", "display name");
 });

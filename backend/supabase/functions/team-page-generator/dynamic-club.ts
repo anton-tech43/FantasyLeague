@@ -400,7 +400,7 @@ export async function updateDynamicFields(
         updated_at: now,
         ...nextFixture,
         preview: keepColour ? `${talk.preview}\n\n${colour}` : talk.preview,
-        talking_point: await preMatchSay(supabase, { team, fixture: nextFixture, cards, preMatch: preMatchCtx, useEuro, lastPayloads, opponentTeamId: opponentInfo?.teamId, fallback: talk.talking_point }),
+        talking_point: await preMatchSay(supabase, { team, fixture: nextFixture, cards, preMatch: preMatchCtx, useEuro, lastPayloads, opponentTeamId: opponentInfo?.teamId, opponentShort: opponentInfo?.shortName, fallback: talk.talking_point }),
         ...(favorite ? { favorite } : {}),
         ...(keepColour ? { preview_colour: colour, preview_fixture_id: colourFixtureId } : {}),
       };
