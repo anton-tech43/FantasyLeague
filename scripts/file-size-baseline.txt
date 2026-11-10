@@ -12,7 +12,6 @@
 676 backend/supabase/functions/_shared/stakes-templates.ts
 1025 backend/supabase/functions/content-generator/index.ts
 803 backend/supabase/functions/data-fetcher/index.ts
-3647 backend/supabase/functions/match-watcher/index.ts
 467 backend/supabase/functions/matchday-reminder/index.ts
 613 backend/supabase/functions/notification-sender/index.ts
 721 backend/supabase/functions/routine-ingest/ingest.ts
@@ -41,3 +40,4 @@
 660 scripts/db-health.sh
 525 backend/supabase/functions/team-page-generator/dynamic-club.ts  # split out of index.ts 2026-11-10; updateDynamicFields is one ~465-line function
 525 backend/supabase/functions/team-page-generator/full-page.ts  # split out of index.ts 2026-11-10; generateFullPage is one ~510-line function
+2347 backend/supabase/functions/match-watcher/tick.ts  # 2026-11-10: handleRequest moved out of match-watcher/index.ts (3,647) verbatim; next: alerts.ts + matchday-fire.ts
