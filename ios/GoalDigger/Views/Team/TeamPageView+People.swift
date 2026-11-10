@@ -10,10 +10,13 @@ extension TeamPageView {
     /// the card was a name and a thumbnail (Anton, 2026-10-01).
     func managerFeature(_ manager: ManagerCard, portrait: String) -> some View {
         VStack(spacing: 0) {
-            // Text and portrait in separate columns. They used to share a
-            // ZStack, so a square portrait (Arteta's is 800×800) or a name
-            // that wraps put the name across his face (Anton, 2026-10-26).
-            HStack(alignment: .bottom, spacing: 0) {
+            // Name above, portrait below, never in a ZStack: a square portrait
+            // (Arteta's is 800×800) or a name that wraps put the name across
+            // his face (Anton, 2026-10-26). They were two columns until the
+            // portraits turned out to be wide busts: a column left Carrick
+            // 190 pt of the card and he looked tiny (Anton, 2026-11-10). Rows
+            // give the portrait the whole card width and the rest of the height.
+            VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("THE MANAGER")
                         .font(.jakarta(11, weight: .semiBold)).tracking(0.5)
@@ -23,22 +26,21 @@ extension TeamPageView {
                         .foregroundColor(.warmWhite)
                         .minimumScaleFactor(0.8)
                         .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding([.top, .horizontal], 16)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
                 Image(portrait)
                     .resizable()
                     .scaledToFit().stickerFade()
-                    .frame(maxWidth: 190, maxHeight: PlayerPortrait.height(portrait, wanted: 218),
+                    .frame(maxWidth: .infinity, maxHeight: PlayerPortrait.height(portrait, wanted: 300),
                            alignment: .bottomTrailing)
-                    // Same 16 pt inset as the name on the left, so he sits
-                    // inside the card rather than hanging off its edge.
-                    .padding([.trailing, .bottom], 16)
+                    // Same 16 pt inset as the name above, so he sits inside
+                    // the card rather than hanging off its edge.
+                    .padding([.horizontal, .bottom], 16)
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .accessibilityHidden(true)
             }
-            .frame(height: 250)
+            .frame(height: 320)
             .background(Color.deepMauve)
             .clipped()
 

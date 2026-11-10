@@ -190,6 +190,16 @@ extension TeamPageView {
         .accessibilityLabel("The dots show how big each game is. More dots, bigger game.")
     }
 
+    /// "Premier League" -> "Premier\nLeague": a competition name always breaks
+    /// at its first space, so it wraps the same way on every row. A longer
+    /// label is the routine's own prose ("Survival fight at the Emirates") and
+    /// wraps where it fits.
+    static func twoRowLabel(_ label: String) -> String {
+        let words = label.split(separator: " ", maxSplits: 1)
+        guard words.count == 2, label.split(separator: " ").count <= 3 else { return label }
+        return "\(words[0])\n\(words[1])"
+    }
+
     private func calendarImportanceColumn(_ f: UpcomingFixture) -> some View {
         VStack(alignment: .trailing, spacing: 4) {
             HStack(spacing: 3) {
@@ -202,9 +212,11 @@ extension TeamPageView {
                         .frame(width: 6, height: 6)
                 }
             }
-            Text(f.isPostponed ? "Postponed" : f.importanceLabel)
+            Text(f.isPostponed ? "Postponed" : Self.twoRowLabel(f.importanceLabel))
                 .font(.feedTimestamp).foregroundColor(.hotRose)
-                .lineLimit(2)
+                // Always two rows tall, so "Premier League" and "Premier"
+                // never differ in height from row to row (Anton, 2026-11-10).
+                .lineLimit(2, reservesSpace: true)
                 // Shrink before splitting a word: the label is free text
                 // from the server and the next one may be longer than
                 // anything the floor above was measured against.

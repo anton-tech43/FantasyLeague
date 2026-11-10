@@ -64,70 +64,39 @@ struct TeamPageCard<CollapsedContent: View, ExpandedContent: View>: View {
 
     // MARK: - Zone 1
 
-    @ViewBuilder
+    /// One layout for both states, so the header (title, primary line, crest)
+    /// is the same views at the same place when the card opens and only the
+    /// body changes. Two separate layouts put the crest at two sizes and two
+    /// heights, and the expanded one left a band of empty mauve above the
+    /// title (Anton, 2026-11-10).
     private var zone1View: some View {
-        if isExpanded {
-            zone1ExpandedLayout
-        } else {
-            zone1CollapsedLayout
-        }
-    }
-
-    private var zone1CollapsedLayout: some View {
-        ZStack {
-            Color.deepMauve
-            if let tintColor { tintColor }
-
-            HStack(alignment: .center, spacing: 12) {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     titleRow
-                    Text(primaryText)
-                        .font(.jakarta(15, weight: .bold))
-                        .foregroundColor(.warmWhite)
-                        .lineLimit(collapsedLineLimit)
-
-                    zone1Collapsed()
+                    if !(isExpanded && hidePrimaryWhenExpanded) {
+                        Text(primaryText)
+                            .font(.jakarta(15, weight: .bold))
+                            .foregroundColor(.warmWhite)
+                            .lineLimit(isExpanded ? nil : collapsedLineLimit)
+                    }
+                    if !isExpanded { zone1Collapsed() }
                 }
                 if leadingImageURL != nil {
                     Spacer(minLength: 0)
                     headerImage(size: 44)
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            if isExpanded { zone1Expanded() }
         }
+        .padding(16)
         // minHeight, not height: at accessibility text sizes a hard 84 clipped
         // the title, the primary line and the chips against the card border.
-        .frame(minHeight: 84)
-    }
-
-    private var zone1ExpandedLayout: some View {
-        ZStack {
+        .frame(maxWidth: .infinity, minHeight: isExpanded ? nil : 84, alignment: .leading)
+        .background(ZStack {
             Color.deepMauve
             if let tintColor { tintColor }
-
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .top, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        titleRow
-                        if !hidePrimaryWhenExpanded {
-                            Text(primaryText)
-                                .font(.jakarta(15, weight: .bold))
-                                .foregroundColor(.warmWhite)
-                        }
-                    }
-                    if leadingImageURL != nil {
-                        Spacer(minLength: 0)
-                        headerImage(size: 56)
-                    }
-                }
-
-                zone1Expanded()
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .fixedSize(horizontal: false, vertical: true)
+        })
     }
 
     /// Circular headshot with the same fallback the player rows use.
