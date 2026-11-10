@@ -76,6 +76,13 @@ and the notification extension in the archive.
 - 2026-11-10: the say line comes from 54 situations (`_shared/say-lines.ts`; score-only fallback 67% → 9% on 60 days of matches). Shot, save, xG and red-card situations read `/fixtures/statistics`, which DATA_SOURCES.md still lists as unverified.
 - In 2.4 (19), uploaded to TestFlight 2026-11-10 from b3b90f2: the goal list on the first Matchday screen, the table caption, "Monday brief", and the feed card back to the full-screen 65/35 split (build 18's smaller dark zone was not asked for).
 
+## 2026-11-10: code made for agents
+
+- Live (match-watcher v127 and five more, 13:49 UTC): `classifyFinish` (`_shared/finish.ts`) is the one reading of a finished match for the FT push, the After card, the say line and Called it. The comeback leads before the late winner, stoppage time reads "in stoppage time", nothing claims a comeback after extra time or penalties (0 disagreements on 224 sides, from 14). Three After cards recomputed.
+- match-watcher (3,666 → 41-line `index.ts` plus modules) and team-page-generator split as pure moves; TeamPageView (1,747 → 344) ships in the next build.
+- `./scripts/check.sh` runs every check; no new code file over 400 lines and listed big files may only shrink (`verify-file-size.sh`, pre-commit); a `MAP.md` in six code folders (`verify-maps.sh`); agents by job in `.claude/agents/` (rules in CLAUDE.md).
+- First real match after the deploy: compare the FT push text with the After card.
+
 ## Paused, and why
 
 - **Lineup line in the kickoff push** (LOCK-02-14): the push moved from T−30 to T−25 on 2026-11-03 (the lineup landed at T−29 in the first three matches that logged one). Behind the `LINEUP_PUSH_ENABLED` secret; Anton approved switching it on after the T−25 deploy. A derby follower always gets the plain body.
