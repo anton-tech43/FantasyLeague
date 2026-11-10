@@ -56,6 +56,12 @@ Every seat is a fresh agent that knows only its brief. You (the orchestrator)
 build the census and staging, launch the seats in parallel, verify, and
 publish.
 
+**Which agent runs what** (definitions in `.claude/agents/`): census and row
+exports `gd-explore` (haiku); the seven personas general-purpose with
+`model: sonnet` and no write tools; the expert seats the session's model, except
+Security, which is `gd-security` (fable); the editors `gd-reviewer` (fable), so
+the model that weighs a verdict is not the one that wrote the seat.
+
 ### Rules for every seat
 
 - **Read-only.** SELECT-only SQL via `./scripts/sql.sh -c` / `-f`. No commits,

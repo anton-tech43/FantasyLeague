@@ -53,6 +53,17 @@ The orchestrator (you) stages, builds the entry-point map, launches agents, keep
 the ledger, verifies and writes the report. Every agent is fresh and knows only
 its brief. Working files live in `$H = <scratchpad>/bug-hunt-<YYYY-MM-DD>/`.
 
+**Which agent runs what** (definitions in `.claude/agents/`; pick the model by
+the job, not one model for all):
+
+| Job | Agent type | Model |
+|---|---|---|
+| Recon, entry-point listing, row exports | `gd-explore` | haiku |
+| Hunters P, I, D, O and the U testers | general-purpose | the session's model |
+| Hunters A, E, R, S, both security runs, and the coverage critic | `gd-security` | fable |
+| Verifier (step 4) | whichever model did **not** find the candidate: `gd-security` for a candidate from P/I/D/O/U, a general-purpose agent with `model: opus` for one from A/E/R/S | — |
+| Fixers (step 6) | `gd-builder`, then `gd-reviewer` on its commit | sonnet, then fable |
+
 ## Rules for every agent
 
 - **Read-only on production.** SQL only through `./scripts/sql.sh -c "BEGIN READ ONLY; <query>; ROLLBACK;"`. `sql.sh` itself will run anything, so the wrapper is the rule, not a habit. No deploys, no migrations, no `supabase secrets`, no cron changes, no RemoteTrigger runs, no commits or pushes in this repo or the routines repo.
