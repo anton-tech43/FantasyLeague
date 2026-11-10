@@ -89,6 +89,19 @@ and the notification extension in the archive.
 - In the next build: crests per goal on After; Spartan Black + Jakarta only (Cormorant removed, no italics in the boxes); stickers fade at the bottom and 132 got the top of their outline back (`tools/portraits/cap_top_outline.py`), four wrong stickers removed; quiz answer box restyled, Previous/Next review; the seven words open on two about the game; sayings name the opponent (`lineTemplate`); "Ask him:" on the manager card, bigger portrait; Likely loss on Before; Out chip in "Get to know"; calendar label on two rows; Coming up header stays put; onboarding How it works rewritten.
 - Before the next build: publish the My Turn content (`lingo.json` 2026-11-10.1 carries the templates) and run bug-hunt.
 
+## In flight, paused 2026-11-10 late: pick up here
+
+Bug hunt for 2.4 (20) done (report local: `docs/bug-hunt/BUG_HUNT_2026-11-10.md`, 7 MEDIUM, no HIGH). Anton accepted fixing all of it. State:
+
+- **Done and live:** server fixes f4faa6c (one favourite per page via `verdictSide`, manager change nulls `question`, scorer tie-break), team-page-generator deployed. `.gitignore` (5259de4). Wrong stickers removed: Chelsea Martínez (bbba8b3); Lindelöf restored (7f5bbcb, Anton: it is him).
+- **Built by agents, NOT integrated yet** (review each commit with `git show`, cherry-pick onto `claude/feature-planning-1q4m3p`, then remove the worktree, which holds a copied Configuration.xcconfig):
+  1. App fixes, branch `worktree-agent-a7202de65d0bbddd1`: quiz Next double-tap guard, popup scrolls at AXL, `{oppStar}` keeps "Le Fée", clean-sheet tag window, build number 20.
+  2. VAR "goal ruled out" correction push, branch `worktree-agent-ad5556f0d5a562906` (Anton approved): confirm on two polls, same audience/tier as the goal push, `VAR_PUSH:<score>` once, PUSH_RULES §1 row + verify-push-rules. Needs review, then `./scripts/deploy-fn.sh match-watcher`.
+  3. Routine fixes, routines repo branch `fix/hunt-2026-11-10`: manager_question tenure shapes, position/form checks on team page prose, empty/premise guards, post_news rejection log + emotional_context enum, "white." headline rule. Review, `bash test_guards.sh`, then `git push origin fix/hunt-2026-11-10:main`.
+- **Then:** `./scripts/check.sh`, gd-reviewer on the whole diff since 2a17f92, gd-ui-check on the quiz popup, build and upload 2.4 (20).
+- **Open for Anton:** remove worktree `distracted-hypatia-a88d73` (one untracked plan file; branch `claude/nifty-ride-5adaf5` with 20 unmerged commits stays). Stickers to re-render: Alysson Edward (Villa, midfielder #47), Emiliano Martínez (Chelsea GK #1), D. Phillips (Hull GK #12), M. Ellborg (Sunderland GK #31).
+- **Watch:** the first match after the match-watcher split is 2026-11-21 (no match has run it yet): read that day's first `watch` row and `fixtureErrors`; FT push text vs After card; `call_outcomes` on the new last_match cards.
+
 ## Paused, and why
 
 - **Lineup line in the kickoff push** (LOCK-02-14): the push moved from T−30 to T−25 on 2026-11-03 (the lineup landed at T−29 in the first three matches that logged one). Behind the `LINEUP_PUSH_ENABLED` secret; Anton approved switching it on after the T−25 deploy. A derby follower always gets the plain body.
