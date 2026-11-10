@@ -1,0 +1,44 @@
+# Code files over 400 lines on 2026-11-10, when scripts/verify-file-size.sh
+# came in. A file here may shrink, never grow: put new code in its own file.
+# Run ./scripts/verify-file-size.sh --update after a split to lower a count.
+# Adding a line or raising a count is a hand edit with a reason after "#".
+561 backend/supabase/functions/_shared/apns-client.ts
+618 backend/supabase/functions/_shared/detect-consequences.ts
+678 backend/supabase/functions/_shared/goal-push.ts
+463 backend/supabase/functions/_shared/last-match.ts
+483 backend/supabase/functions/_shared/match-take.ts
+972 backend/supabase/functions/_shared/say-lines.ts
+419 backend/supabase/functions/_shared/stakes-engine.ts
+683 backend/supabase/functions/_shared/stakes-templates.ts
+1025 backend/supabase/functions/content-generator/index.ts
+803 backend/supabase/functions/data-fetcher/index.ts
+411 backend/supabase/functions/live-brief-current/index.ts
+3666 backend/supabase/functions/match-watcher/index.ts
+467 backend/supabase/functions/matchday-reminder/index.ts
+614 backend/supabase/functions/notification-sender/index.ts
+721 backend/supabase/functions/routine-ingest/ingest.ts
+2400 backend/supabase/functions/team-page-generator/index.ts
+405 backend/supabase/functions/team-season-state-generator/index.ts
+532 ios/GoalDigger/App/GoalDiggerApp.swift
+401 ios/GoalDigger/Design/Components/ImmersiveCard.swift
+437 ios/GoalDigger/Models/AppState.swift
+1202 ios/GoalDigger/Models/ContentItem.swift
+494 ios/GoalDigger/Models/MyTurnContent.swift
+645 ios/GoalDigger/Services/APIClient.swift
+840 ios/GoalDigger/Services/LingoCalls.swift
+1518 ios/GoalDigger/Services/LingoDeck.swift
+1159 ios/GoalDigger/Services/LiveClubPack.swift
+700 ios/GoalDigger/Services/LiveSquadPack.swift
+1014 ios/GoalDigger/Services/MyTurnStore.swift
+531 ios/GoalDigger/Services/PlayerSlots.swift
+806 ios/GoalDigger/Views/Detail/ContentDetailView.swift
+825 ios/GoalDigger/Views/Feed/FeedView.swift
+765 ios/GoalDigger/Views/Matchday/MatchdayView.swift
+565 ios/GoalDigger/Views/MyTurn/LingoCallsView.swift
+403 ios/GoalDigger/Views/MyTurn/LingoOverheardView.swift
+1687 ios/GoalDigger/Views/MyTurn/LingoView.swift
+446 ios/GoalDigger/Views/MyTurn/MyTurnView.swift
+575 ios/GoalDigger/Views/MyTurn/QuizView.swift
+944 ios/GoalDigger/Views/Settings/SettingsView.swift
+1747 ios/GoalDigger/Views/Team/TeamPageView.swift
+660 scripts/db-health.sh
