@@ -864,7 +864,7 @@ export const SITUATIONS: readonly Situation[] = [
 ];
 
 /// FNV-1a: a stable small hash, so the variant is the same on every run.
-function hash(s: string): number {
+export function hash(s: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);

@@ -620,7 +620,7 @@ function stakeSentence(
 }
 
 /// The round a win reaches ("the last 16"), for the talking point.
-function knockoutTarget(knockoutLine: string | null | undefined): string | null {
+export function knockoutTarget(knockoutLine: string | null | undefined): string | null {
   const m = (knockoutLine ?? "").trim().match(/^Through to (.+)\.$/);
   return m ? m[1] : null;
 }

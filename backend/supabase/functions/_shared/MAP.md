@@ -16,6 +16,7 @@ Match end and After card (match-watcher unless noted)
 - `finish.ts`: `classifyFinish`, `trustedGoals`, `swings`, `decidingGoal`; imported by `last-match.ts` (which re-exports it).
 - `last-match.ts`: the "After {opponent}" card, stat parsing, `ordinal`; imported by match-watcher and six _shared files.
 - `say-lines.ts`: the "Say this now" line under the After card.
+- `pre-say-lines.ts`: the "Say this before" line over Matchday > Before (`next_fixture.talking_point`); ranked, deterministic; team-page-generator.
 - `match-calls.ts`: "Called it", her pre-kickoff picks matched to the result.
 - `call-outcomes.ts`: the finished match as `Outcome`s (every goal, half-time, full time) for the `last_match` card's `call_outcomes`; match-watcher.
 - `match-take.ts`: live take per moment (30', HT, 70', FT); dry run only.

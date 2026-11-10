@@ -1,0 +1,290 @@
+// The "Say this before:" line over Matchday > Before (team_pages.content.cards.
+// next_fixture.talking_point), written by team-page-generator's dynamic_only
+// refresh on every data-fetcher run. Deterministic, no model call, no I/O.
+//
+// The sibling of say-lines.ts (the "Say this now:" line after the whistle) and
+// built the same way: a ranked catalogue of strict detectors over facts the
+// page already holds, each with two or three ways to say it, the first that
+// holds winning, so the order is the priority. The variant is picked from the
+// fixture and the club, so a re-run reads the same and two clubs do not share
+// a sentence. Until 2026-11-10 this was renderClubPreMatch's generic line
+// ("Liverpool go in as favourites. A result there would be a bonus."), which
+// is now only the fallback.
+//
+// The voice is the post-match one (Anton): something SHE says out loud that
+// shows she knows the game. One true fact and a short take; nothing about him
+// or his mood, no present-tense superlatives, every number and name from the
+// inputs. A situation whose fact is missing is skipped, never guessed.
+//
+// What a win does is only ever said BETWEEN THE TWO CLUBS ("a win puts X above
+// Y"), because they play each other: nobody else's result can change that. A
+// claim about the final table would be hostage to the rest of the weekend.
+
+import { ordinal } from "./last-match.ts";
+import { hash, MAX_SAY } from "./say-lines.ts";
+import { numberWord } from "./stakes-templates.ts";
+
+export interface PreSayRow { rank: number; points: number; played: number }
+
+export interface PreSayContext {
+  /// "<fixture_id>:<team id>". Picks the variant; without it, the first.
+  seed?: string;
+  team: string;
+  opp: string;
+  venue: "home" | "away";
+  /// Kickoff (ISO): a meeting is "the last one" only when it is recent.
+  kickoff?: string;
+  /// A Premier League game (the table below is the league's) or a European
+  /// league-phase night (`euro`, the competition's own table).
+  league: boolean;
+  euro?: boolean;
+  /// Both clubs' rows in that one table; null unless both have played in it.
+  table?: { mine: PreSayRow; theirs: PreSayRow; size: number } | null;
+  /// Last-five league form, oldest first ("WWDLW").
+  myForm?: string | null;
+  oppForm?: string | null;
+  /// Meetings, newest first, from our side: the score and where it was played.
+  h2h?: Array<{ date: string; mine: number; theirs: number; home: boolean }>;
+  /// Our results, newest first, leagues and covered cups, no friendlies.
+  results?: Array<{ venue: "home" | "away"; result: "W" | "D" | "L"; scored: number; conceded: number }>;
+  derby?: boolean;
+  /// The opponent's leading league scorer, as she would say his name.
+  scorer?: { name: string; goals: number } | null;
+  /// A covered cup tie the night settles: the round a win reaches ("the last
+  /// 16"), or `trophy` for the final.
+  target?: string | null;
+  trophy?: boolean;
+}
+
+/// The line she can say, or `fallback` (renderClubPreMatch's generic one) when
+/// no situation holds.
+export function renderPreSayLine(c: PreSayContext, fallback: string): string {
+  return pickPreSay(c)?.line ?? fallback;
+}
+
+/// The situation that won and its line; null = the generic fallback.
+export function pickPreSay(c: PreSayContext): { id: string; line: string } | null {
+  for (const s of SITUATIONS) {
+    // A line too long for the card is not said; the next situation is.
+    const lines = (s.say(c) ?? []).filter((l) => l.length <= MAX_SAY);
+    if (lines.length > 0) return { id: s.id, line: lines[c.seed ? hash(`${c.seed}:${s.id}`) % lines.length : 0] };
+  }
+  return null;
+}
+
+// ─── Wording helpers ─────────────────────────────────────────────────────────
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const points = (n: number) => n === 1 ? "a point" : `${numberWord(n)} points`;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MIN_PLAYED = 5; // a position after four games is not worth repeating
+const WITHIN_DAYS = 400; // "the last meeting" is not one from three seasons ago
+
+/// Both clubs' rows, once each has played enough for a position to mean something.
+function placed(c: PreSayContext): { mine: PreSayRow; theirs: PreSayRow; size: number } | null {
+  const t = c.table;
+  return t && t.mine.played >= MIN_PLAYED && t.theirs.played >= MIN_PLAYED ? t : null;
+}
+
+/// What a win does between the two, never about anyone else.
+function winEffect(c: PreSayContext, t: { mine: PreSayRow; theirs: PreSayRow }): string {
+  const d = t.mine.points - t.theirs.points;
+  if (d < 0 && d >= -2) return `a win puts ${c.team} above ${c.opp}`;
+  if (d === -3) return `a win draws ${c.team} level with ${c.opp} on points`;
+  if (d < -3) return `a win cuts the gap to ${points(-d - 3)}`;
+  if (d === 0) return `a win puts ${c.team} ${numberWord(3)} points clear of ${c.opp}`;
+  return `a win puts ${c.team} ${points(d + 3)} clear of ${c.opp}`;
+}
+
+const apart = (t: { mine: PreSayRow; theirs: PreSayRow }) => {
+  const g = Math.abs(t.mine.points - t.theirs.points);
+  return g === 0 ? "level on points" : `${points(g)} apart`;
+};
+
+/// "none", because numberWord(0) is "no".
+const few = (n: number) => n === 0 ? "none" : numberWord(n);
+
+const count = (form: string | null | undefined, ch: string): number | null =>
+  form && form.length === 5 ? form.split("").filter((x) => x === ch).length : null;
+
+/// How many results in a row, from the newest, satisfy `ok`.
+const run = <T>(xs: readonly T[], ok: (x: T) => boolean): number => {
+  let n = 0;
+  while (n < xs.length && ok(xs[n])) n++;
+  return n;
+};
+
+/// Our results at the ground this game is at. A run read from them ("haven't
+/// lost in their last four") stays true however long the run really is.
+function atGround(c: PreSayContext) {
+  return (c.results ?? []).filter((r) => r.venue === c.venue);
+}
+
+// ─── The catalogue ───────────────────────────────────────────────────────────
+
+interface Situation {
+  id: string;
+  /// The ways to say it, or null when the situation does not hold.
+  say: (c: PreSayContext) => string[] | null;
+}
+
+export const SITUATIONS: readonly Situation[] = [
+  {
+    id: "cup_trophy",
+    say: (c) => c.trophy ? [`Win this one and ${c.team} lift the trophy. Nothing else matters.`] : null,
+  },
+  {
+    id: "cup_through",
+    say: (c) => c.target
+      ? [
+        `One game, and the winner is in ${c.target}. ${c.team} just have to win it.`,
+        `Win and ${c.team} are through to ${c.target}. It really is that simple.`,
+      ]
+      : null,
+  },
+  {
+    id: "derby",
+    say: (c) => {
+      if (!c.derby) return null;
+      const t = placed(c);
+      return t && c.league
+        ? [
+          `It's ${c.opp}, so forget the table: ${c.team} are ${ordinal(t.mine.rank)}, ${c.opp} ${ordinal(t.theirs.rank)}. Derbies don't care.`,
+          `${c.team} v ${c.opp} is a derby, so ${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)} goes out of the window.`,
+        ]
+        : [`It's ${c.opp}, so it's a derby. Form goes out of the window.`];
+    },
+  },
+  {
+    id: "six_pointer",
+    say: (c) => {
+      const t = placed(c);
+      if (!t || !c.league || c.euro || t.size < 18 || t.mine.rank < t.size - 2 || t.theirs.rank < t.size - 2) return null;
+      return [
+        `${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)}, ${apart(t)}. Whoever loses this is in real trouble.`,
+        `Two bottom-three sides, ${apart(t)}. ${cap(winEffect(c, t))}, and the loser is in real trouble.`,
+      ];
+    },
+  },
+  {
+    id: "top_clash",
+    say: (c) => {
+      const t = placed(c);
+      if (!t || !c.league || c.euro || t.mine.rank > 4 || t.theirs.rank > 4) return null;
+      return [
+        `Top-four clash: ${c.team} ${ordinal(t.mine.rank)}, ${c.opp} ${ordinal(t.theirs.rank)}. ${cap(winEffect(c, t))}.`,
+        `${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)}, ${apart(t)}. ${cap(winEffect(c, t))}.`,
+      ];
+    },
+  },
+  {
+    // Close enough that the win itself changes who is above whom.
+    id: "win_decides_order",
+    say: (c) => {
+      const t = placed(c);
+      const d = t ? t.mine.points - t.theirs.points : 0;
+      if (!t || d > -1 || d < -3) return null;
+      const where = c.euro ? " in the league phase" : "";
+      return [
+        `${c.opp} are ${ordinal(t.theirs.rank)}${where}, ${c.team} ${ordinal(t.mine.rank)}, ${apart(t)}. ${cap(winEffect(c, t))}.`,
+        `${cap(winEffect(c, t))}. ${c.team} are ${ordinal(t.mine.rank)} and ${c.opp} are ${ordinal(t.theirs.rank)}${where}.`,
+      ];
+    },
+  },
+  {
+    id: "meeting_run",
+    say: (c) => {
+      const h = c.h2h ?? [];
+      const won = run(h, (m) => m.mine > m.theirs);
+      if (won >= 3) return [`${c.team} have won the last ${numberWord(won)} against ${c.opp}. ${c.opp} will want that to stop.`];
+      const lost = run(h, (m) => m.mine < m.theirs);
+      if (lost >= 3) return [`${c.opp} have won the last ${numberWord(lost)} against ${c.team}. Time to put that right.`];
+      return null;
+    },
+  },
+  {
+    id: "last_meeting",
+    say: (c) => {
+      const m = c.h2h?.[0];
+      if (!m || !c.kickoff || m.mine === m.theirs) return null;
+      const age = (Date.parse(c.kickoff) - Date.parse(m.date)) / 86_400_000;
+      const month = MONTHS[Number(m.date.slice(5, 7)) - 1];
+      if (!(age > 0 && age <= WITHIN_DAYS) || !month) return null;
+      const score = `${Math.max(m.mine, m.theirs)}-${Math.min(m.mine, m.theirs)}`;
+      return m.mine > m.theirs
+        ? [`${c.team} beat ${c.opp} ${score} ${m.home ? "at home" : "away"} in ${month}. ${c.opp} will want that one back.`]
+        : [`${c.opp} beat ${c.team} ${score} in ${month}. This is the chance to put that right.`];
+    },
+  },
+  {
+    id: "scorer",
+    say: (c) => {
+      const s = c.scorer;
+      if (!s || !c.league || c.euro || s.goals < 5) return null;
+      return [
+        `${c.opp}'s ${s.name} has ${numberWord(s.goals)} league goals already. He's the one to watch.`,
+        `Watch ${s.name}: ${numberWord(s.goals)} league goals for ${c.opp} so far.`,
+      ];
+    },
+  },
+  {
+    id: "form_gap",
+    say: (c) => {
+      const a = count(c.myForm, "W"), b = count(c.oppForm, "W");
+      if (!c.league || c.euro || a === null || b === null || Math.abs(a - b) < 3) return null;
+      const [hi, lo, win, lose] = a > b ? [a, b, c.team, c.opp] : [b, a, c.opp, c.team];
+      const fact = `${cap(few(hi))} wins in their last five league games for ${win}, ${few(lo)} for ${lose}.`;
+      return [fact, `${fact} That's a clear edge in form.`, `${cap(few(hi))} wins in five for ${win}, ${few(lo)} for ${lose}. That's a clear edge in form.`];
+    },
+  },
+  {
+    id: "opp_winless",
+    say: (c) => c.league && !c.euro && count(c.oppForm, "W") === 0
+      ? [`${c.opp} haven't won any of their last five league games. ${c.team} will fancy this.`]
+      : null,
+  },
+  {
+    id: "own_unbeaten",
+    say: (c) => c.league && !c.euro && count(c.myForm, "L") === 0 && c.myForm?.length === 5
+      ? [`${c.team} are unbeaten in their last five league games. That's a hard run to break.`]
+      : null,
+  },
+  {
+    id: "clean_sheets",
+    say: (c) => {
+      const n = run(c.results ?? [], (r) => r.conceded === 0);
+      return n >= 3 ? [`${c.team} haven't conceded in their last ${numberWord(n)} games. ${c.opp} will have to find a way through.`] : null;
+    },
+  },
+  {
+    id: "scoring_run",
+    say: (c) => {
+      const n = run(c.results ?? [], (r) => r.scored > 0);
+      return n >= 5 ? [`${c.team} have scored in each of their last ${numberWord(n)} games. ${c.opp} will know it.`] : null;
+    },
+  },
+  {
+    id: "ground_run",
+    say: (c) => {
+      const g = atGround(c), where = c.venue === "home" ? "home" : "away";
+      const unbeaten = run(g, (r) => r.result !== "L");
+      if (unbeaten >= 4) return [`${c.team} haven't lost in their last ${numberWord(unbeaten)} ${where} games. That's a good record to take in.`];
+      const winless = run(g, (r) => r.result !== "W");
+      if (winless >= 3) return [`${c.team} haven't won in their last ${numberWord(winless)} ${where} games. They need this one.`];
+      return null;
+    },
+  },
+  {
+    // What a win does, whatever the gap.
+    id: "table_gap",
+    say: (c) => {
+      const t = placed(c);
+      if (!t) return null;
+      const where = c.euro ? " in the league phase" : "";
+      return [
+        `${ordinal(t.mine.rank)} against ${ordinal(t.theirs.rank)}${where}, ${apart(t)}. ${cap(winEffect(c, t))}.`,
+        `${c.team} are ${ordinal(t.mine.rank)}, ${c.opp} ${ordinal(t.theirs.rank)}${where}. ${cap(winEffect(c, t))}.`,
+      ];
+    },
+  },
+];

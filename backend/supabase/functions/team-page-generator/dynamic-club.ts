@@ -10,6 +10,7 @@ import { knockoutOutcome } from "../_shared/goal-push.ts";
 import { clubPreMatchVerdict } from "../_shared/matchup-verdict.ts";
 import { injuryList } from "../_shared/featured-players.ts";
 import { loadOpponentCardInfo, loadMatchupCard } from "./cards.ts";
+import { preMatchSay } from "./pre-say.ts";
 import { updateWcDynamicFields } from "./dynamic-wc.ts";
 import {
   resultRow,
@@ -341,6 +342,20 @@ export async function updateDynamicFields(
         ? await loadOpponentCardInfo(supabase, nextFixture.opponent_api_id)
         : null;
 
+      // The matchup card, from the same fixture the ones_to_know opponent came
+      // from, so the whole card describes one game and cannot disagree with
+      // itself. Nothing is rebuilt from a different opponent's data.
+      if (nextFixture.fixture_id != null) {
+        const matchup = await loadMatchupCard(
+          supabase,
+          team,
+          nextFixture.fixture_id,
+          opponentInfo?.teamName ?? nextFixture.opponent,
+          opponentInfo?.teamId ?? null,
+          now,
+        );
+        if (matchup) cards.matchup = matchup;
+      }
       const standingsData = standingsLog?.data as Record<string, unknown> | undefined;
       const preMatchCtx: ClubPreMatchContext = {
         teamName: team.display_name,
@@ -385,7 +400,7 @@ export async function updateDynamicFields(
         updated_at: now,
         ...nextFixture,
         preview: keepColour ? `${talk.preview}\n\n${colour}` : talk.preview,
-        talking_point: talk.talking_point,
+        talking_point: await preMatchSay(supabase, { team, fixture: nextFixture, cards, preMatch: preMatchCtx, useEuro, lastPayloads, opponentTeamId: opponentInfo?.teamId, fallback: talk.talking_point }),
         ...(favorite ? { favorite } : {}),
         ...(keepColour ? { preview_colour: colour, preview_fixture_id: colourFixtureId } : {}),
       };
@@ -406,21 +421,6 @@ export async function updateDynamicFields(
         } else {
           delete otk.opponent;
         }
-      }
-
-      // The matchup card, from the same fixture the ones_to_know opponent came
-      // from, so the whole card describes one game and cannot disagree with
-      // itself. Nothing is rebuilt from a different opponent's data.
-      if (nextFixture.fixture_id != null) {
-        const matchup = await loadMatchupCard(
-          supabase,
-          team,
-          nextFixture.fixture_id,
-          opponentInfo?.teamName ?? nextFixture.opponent,
-          opponentInfo?.teamId ?? null,
-          now,
-        );
-        if (matchup) cards.matchup = matchup;
       }
     }
 

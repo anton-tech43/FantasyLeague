@@ -13,6 +13,7 @@ The Edge Function that builds and refreshes the `team_pages.content` JSON behind
 - `dynamic-wc.ts`: `updateWcDynamicFields`, the same refresh for a World Cup country (group table, stakes). Called by `dynamic-club.ts`.
 - `parsers.ts`: parsers over API-Football payloads (`parseUpcomingFixtures`, `parseRecentResults`, `extractNextFixture`, `plSeasonLabel`, `WC_LEAGUE_ID`); used by the dynamic modules and `full-page.ts`.
 - `standings.ts`: `buildStandingsCard` (mechanical table, no model), `detectEuropeanCompetition`, `recentEuropeanCompetition`; used by `full-page.ts` and `dynamic-wc.ts`.
+- `pre-say.ts`: `preMatchSay` / `buildPreSayContext`, the inputs to `next_fixture.talking_point` (table rows, meetings, results, the opponent's leading scorer); the line itself is pre-say-lines.ts in _shared. Called by `dynamic-club.ts`; no model call.
 - `cards.ts`: `loadOpponentCardInfo` and `loadMatchupCard`, the opponent's manager, players and style read from our own tables. Used by both dynamic modules.
 - `coach-overrides.ts`: `COACH_OVERRIDES`, web-verified national-team coaches applied on every WC refresh; used by `dynamic-wc.ts`.
 - `wc-exact.ts`: `computeWcExactInfo`, conservative exact group maths for a WC page; used by `dynamic-wc.ts`.

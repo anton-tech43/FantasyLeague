@@ -421,7 +421,7 @@ function scoreMeaning(g: SideGoal): string {
 /// initial from the feed ("D. Malen") is dropped.
 // ponytail: a two-word known name ("João Pedro") comes out as its last word.
 // Upgrade: a verified spoken-name column if that one ever scores.
-export function spokenName(g: SideGoal, info: Map<number, ScorerInfo>): string | null {
+export function spokenName(g: Pick<SideGoal, "player" | "playerApiId">, info: Map<number, ScorerInfo>): string | null {
   const i = g.playerApiId !== null ? info.get(g.playerApiId) : undefined;
   const known = (i?.knownAs ?? "").trim();
   if (known && !/\s/.test(known)) return known;
