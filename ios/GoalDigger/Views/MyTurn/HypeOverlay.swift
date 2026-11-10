@@ -83,14 +83,14 @@ struct HypeCard: View {
         VStack(alignment: .leading, spacing: 4) {
             if let scoreLine {
                 Text(scoreLine)
-                    .font(.jakarta(20, weight: .bold))
+                    .font(.jakarta(17, weight: .bold))
                     .foregroundColor(.warmWhite)
             }
             if let hype {
                 // White on the rose, like every other rose surface in the
                 // app; charcoal there read as a different card (2026-10-01).
                 Text(hype)
-                    .font(.jakarta(20, weight: .bold))
+                    .font(.jakarta(17, weight: .medium))
                     .foregroundColor(.warmWhite)
                     .fixedSize(horizontal: false, vertical: true)
             }

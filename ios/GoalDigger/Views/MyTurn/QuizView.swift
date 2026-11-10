@@ -31,8 +31,14 @@ struct QuizView: View {
     /// and a relaunch should drop her back into the question, not the list.
     @State private var paused = false
     @State private var sheetPlayer: QuizPlayer?
-    /// An earlier question she has stepped back to, to read its answer again.
+    /// An earlier question she has stepped back to (Previous / Next).
     @State private var reviewIndex: Int?
+    /// `reviewIndex`, if it still points at an answered question before the
+    /// current one: a new round or a retry leaves the raw value stale.
+    private var reviewing: Int? {
+        guard let r = reviewIndex, let round, r < round.index, round.picks[safe: r] != nil else { return nil }
+        return r
+    }
     /// "More packs" opened. Session-only: the list opens on the three again.
     @State private var showMore = false
 
@@ -94,8 +100,11 @@ struct QuizView: View {
     }
     private var roundPack: QuizPack? { round.flatMap { r in allPacks.first { $0.id == r.packId } } }
     private var currentQuestion: MyTurnQuestion? {
-        guard let round, !round.finished, let pack = roundPack, round.index < round.questionIds.count else { return nil }
-        guard let qid = round.questionIds[safe: round.index] else { return nil }
+        guard let round, !round.finished else { return nil }
+        return question(at: round.index)
+    }
+    private func question(at i: Int) -> MyTurnQuestion? {
+        guard let round, let pack = roundPack, let qid = round.questionIds[safe: i] else { return nil }
         let q = pack.questions.first { $0.id == qid }
         #if DEBUG
         if let q {
@@ -141,6 +150,7 @@ struct QuizView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: round?.selected)
         .onChange(of: round?.packId) { _, _ in reviewIndex = nil }
+        .onChange(of: paused) { _, _ in reviewIndex = nil }
         .sheet(item: $sheetPlayer) { person in
             PlayerCardModal(
                 player: PlayerCard(teamId: clubId, playerName: person.name, position: person.position,
@@ -296,7 +306,8 @@ struct QuizView: View {
 
     @ViewBuilder
     private func questionView(_ round: MyTurnStore.QuizRound, pack: QuizPack) -> some View {
-        if let q = currentQuestion {
+        let v = reviewing ?? round.index
+        if let q = question(at: v) {
             // Back, not stop. The round stays exactly where it is — as it does
             // when she leaves the tab or the app. Only "Next pack" on the
             // result screen ends one.
@@ -314,23 +325,19 @@ struct QuizView: View {
                                 : "Back to Pre-game. Your round stays where it is.")
 
             HStack {
-                Text("Question \(round.index + 1) of \(round.questionIds.count)")
+                Text("Question \(v + 1) of \(round.questionIds.count)")
                     .font(.sectionHeader).tracking(1)
                     .foregroundColor(.mutedText)
                 Spacer()
-                // Back a question, to read its answer again.
-                if round.index > 0, round.picks.count >= round.index {
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) { reviewIndex = round.index - 1 }
-                    } label: {
-                        Text("\u{2039} Previous")
-                            .font(.jakarta(14, weight: .semiBold))
-                            .foregroundColor(.hotRose)
-                            .padding(.vertical, 4)
-                            .contentShape(Rectangle())
+                // Back through the answered questions, and forward again; from
+                // the last answered one, Next returns to the current question.
+                if v > 0, round.picks.count >= v {
+                    reviewStep("\u{2039} Previous", label: "Previous question", hint: "Shows it with your answer.") { reviewIndex = v - 1 }
+                }
+                if reviewing != nil {
+                    reviewStep("Next \u{203A}", label: "Next question", hint: v + 1 >= round.index ? "Back to where you were." : "Shows it with your answer.") {
+                        reviewIndex = v + 1 >= round.index ? nil : v + 1
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Previous question. Read its answer again.")
                 }
             }
 
@@ -371,90 +378,58 @@ struct QuizView: View {
             }
 
             ForEach(Array(q.options.enumerated()), id: \.offset) { idx, option in
-                MyTurnOptionButton(text: option, index: idx, answer: q.answer, selected: round.selected) { picked in
+                MyTurnOptionButton(text: option, index: idx, answer: q.answer,
+                                   selected: reviewing == nil ? round.selected : round.picks[safe: v]) { picked in
+                    guard reviewing == nil else { return }
                     store.answer(picked, correct: picked == q.answer, questionId: q.id)
                 }
             }
 
+            // Looking back: her pick and the right answer are on the options
+            // above, and the answer box sits under them, so the question stays
+            // in view. The popup is only for the question she is on.
+            if reviewing != nil, let pick = round.picks[safe: v] {
+                let correct = pick == q.answer
+                MyTurnAnswerBox(verdict: QuizAnswerContent.verdict(q, correct: correct), correct: correct) {
+                    QuizAnswerContent(q: q, correct: correct, sheetPlayer: $sheetPlayer)
+                }
+                .padding(.top, 6)
+            }
         }
+    }
+
+    private func reviewStep(_ title: String, label: String, hint: String, to: @escaping () -> Void) -> some View {
+        Button { withAnimation(.easeInOut(duration: 0.2)) { to() } } label: {
+            Text(title)
+                .font(.jakarta(14, weight: .semiBold))
+                .foregroundColor(.hotRose)
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityHint(hint)
     }
 
     // MARK: The answer, as a popup
 
     /// The answer comes up over the question, the way Lingo's does, rather
-    /// than being appended under the options (Anton, 2026-10-02). In review
-    /// it is the earlier question's, with the way back to where she was.
+    /// than being appended under the options (Anton, 2026-10-02). Only for the
+    /// question she is on; an earlier one shows its box under the options.
     @ViewBuilder
     private var answerPopup: some View {
-        if let round, !round.finished, !paused, let pack = roundPack {
-            let i = reviewIndex ?? round.index
-            if let qid = round.questionIds[safe: i], let q = pack.questions.first(where: { $0.id == qid }),
-               let selected = reviewIndex == nil ? round.selected : round.picks[safe: i] {
-                let correct = selected == q.answer
-                // Safe subscript: remote content is validated before it is
-                // swapped in, and a live pack is built on the phone, but a bad
-                // index must cost a blank line, never a crash on every launch.
-                let right = q.options[safe: q.answer] ?? ""
-                MyTurnPopup(
-                    // The answer stands as its own sentence, so it keeps its own
-                    // capital: "It's \(right)" read "It's The goalkeeper." (QA).
-                    verdict: correct ? "Right." : "Not that one. \(right.trimmingCharacters(in: CharacterSet(charactersIn: "."))).",
-                    verdictTint: .warmWhite,
-                    exitLabel: reviewIndex != nil ? "Back to question \(round.index + 1)"
-                        : round.index + 1 >= round.questionIds.count ? "See the score" : "Next",
-                    exit: {
-                        if reviewIndex != nil { withAnimation(.easeInOut(duration: 0.2)) { reviewIndex = nil } }
-                        else { store.nextQuestion() }
-                    }
-                ) {
-                    if let asset = PlayerPortrait.assetName(q.answerImage) {
-                        Image(asset)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: PlayerPortrait.height(asset, wanted: 150))
-                            .accessibilityHidden(true)
-                    }
-                    // Most explanations open by repeating the answer; the
-                    // heading has already said it.
-                    Text(correct ? q.explanation : Self.droppingEcho(of: right, from: q.explanation))
-                        .font(.jakarta(15, weight: .regular))
-                        .foregroundColor(.warmWhite.opacity(0.9))
-                        .lineSpacing(3)
-                        .fixedSize(horizontal: false, vertical: true)
-                    // No "why" line under the answer (Anton, 2026-10-28): it told
-                    // her what the fact was for in words that added nothing.
-                    // The data still carries it; the screen does not show it.
-                    if let use = q.use {
-                        useLine(use, type: q.useType)
-                    }
-                    if let person = q.player {
-                        Button { sheetPlayer = person } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "person.crop.circle")
-                                    .font(.system(size: 14, weight: .semibold))
-                                Text("Who he is")
-                                    .font(.jakarta(14, weight: .semiBold))
-                            }
-                            .foregroundColor(.hotRose)
-                            .padding(.vertical, 4)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Who \(person.name) is")
-                    }
-                    // One further back from a review, the way she came.
-                    if let r = reviewIndex, r > 0 {
-                        Button { withAnimation(.easeInOut(duration: 0.2)) { reviewIndex = r - 1 } } label: {
-                            Text("\u{2039} The one before")
-                                .font(.jakarta(14, weight: .semiBold))
-                                .foregroundColor(.hotRose)
-                                .padding(.vertical, 4)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .transition(.opacity)
+        if let round, !round.finished, !paused, reviewing == nil, let q = currentQuestion, let selected = round.selected {
+            let correct = selected == q.answer
+            MyTurnPopup(
+                verdict: QuizAnswerContent.verdict(q, correct: correct),
+                verdictTint: .warmWhite,
+                correct: correct,
+                exitLabel: round.index + 1 >= round.questionIds.count ? "See the score" : "Next",
+                exit: { store.nextQuestion() }
+            ) {
+                QuizAnswerContent(q: q, correct: correct, sheetPlayer: $sheetPlayer)
             }
+            .transition(.opacity)
         }
     }
 
@@ -465,27 +440,6 @@ struct QuizView: View {
         let bare = answer.trimmingCharacters(in: CharacterSet(charactersIn: "."))
         guard explanation.hasPrefix(bare + ". ") else { return explanation }
         return String(explanation.dropFirst(bare.count + 2))
-    }
-
-    /// The take-away: labelled with what it is for, set apart from the fact.
-    /// This is the line she actually leaves the question with.
-    private func useLine(_ use: String, type: QuestionUseType?) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text((type?.label ?? "Use it").uppercased())
-                .font(.jakarta(10, weight: .bold))
-                .tracking(1)
-                .foregroundColor(.hotRose)
-            Text(use)
-                .font(.jakarta(15, weight: .semiBold))
-                .foregroundColor(.warmWhite)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.hotRose.opacity(0.12))
-        .cornerRadius(10)
-        .padding(.top, 2)
     }
 
     // MARK: Result

@@ -34,8 +34,7 @@
 565 ios/GoalDigger/Views/MyTurn/LingoCallsView.swift
 403 ios/GoalDigger/Views/MyTurn/LingoOverheardView.swift
 1687 ios/GoalDigger/Views/MyTurn/LingoView.swift
-446 ios/GoalDigger/Views/MyTurn/MyTurnView.swift
-575 ios/GoalDigger/Views/MyTurn/QuizView.swift
+529 ios/GoalDigger/Views/MyTurn/QuizView.swift
 944 ios/GoalDigger/Views/Settings/SettingsView.swift
 660 scripts/db-health.sh
 525 backend/supabase/functions/team-page-generator/dynamic-club.ts  # split out of index.ts 2026-11-10; updateDynamicFields is one ~465-line function

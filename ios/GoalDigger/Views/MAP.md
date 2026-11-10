@@ -13,12 +13,14 @@ Every SwiftUI screen, grouped by subfolder. `ios/GoalDigger/App/GoalDiggerApp.sw
 - `Matchday/OnesToWatchView.swift`: the Ones to Watch block, used by `Detail/ContentDetailView.swift`.
 ## MyTurn
 - `MyTurn/MyTurnView.swift`: three-segment shell (Say This, Lingo, Quiz) and the shared rows, popups and option buttons.
+- `MyTurn/MyTurnPopup.swift`: `MyTurnPopup` (scrim, top placement, expand-in, VoiceOver modal), `MyTurnAnswerBox` (the mauve box with the rose frame) and the right/wrong badge; used by the quiz and the Overheard reveal.
 - `MyTurn/HypeOverlay.swift`: `HypeCard`, the one-line reply after a round, and `HypeContent`.
 - `MyTurn/LingoCallsView.swift`: the "called it" slip in Pre-game; reads `ios/GoalDigger/Services/LingoCalls.swift`.
 - `MyTurn/LingoOverheardView.swift`: the Overheard round and its reveal popup.
 - `MyTurn/LingoView.swift`: Lingo landing, glossary, Pre-game (`.prep` mode) and `OpponentLessonView`; opened by My Turn and by Matchday Before.
 - `MyTurn/MyTurnPractiseButton.swift`: the one primary button at the top of each module.
 - `MyTurn/QuizView.swift`: quiz packs and rounds, including the live packs from `ios/GoalDigger/Services/LiveClubPack.swift`.
+- `MyTurn/QuizAnswerContent.swift`: what sits inside the quiz's answer box (explanation, line to use, "Who he is"); shared by the popup and the review under the options.
 - `MyTurn/SayThisPractiseView.swift`: the ten-situation practice session for Say This.
 - `MyTurn/SayThisView.swift`: the situation bank, "Your lines", `SayThisLineRow`.
 ## Onboarding
