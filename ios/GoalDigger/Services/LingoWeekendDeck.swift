@@ -108,17 +108,18 @@ enum LingoWeekendDeck {
             if prep {
                 // The first two are about this game and nothing else: a word
                 // tagged `any` is about every game ("red card" led a derby
-                // because it is level 1). Tier 0 is the other side's tags,
-                // 1 the kind of occasion, 2 the rest. Fewer than two such
-                // words and a generic one leads, as before.
+                // because it is level 1). Tier 0 is what the fixture is
+                // (the other side's tags, or a derby, cup or European tie),
+                // 1 the rest (title, relegation, form): a word that can name
+                // their man gets no tier for that, "relegation" led a derby
+                // on the strength of it. Fewer than two such words and a
+                // generic one leads, as before.
                 // ponytail: "red card" cannot lead on a sending-off, because
                 // the team page carries no card events (they sit in
                 // `_shared/last-match.ts`); add a tag from them to lift it.
                 func tier(_ t: LingoTerm) -> Int {
                     let when = Set(t.when ?? []).intersection(activeSet)
-                    if !when.isDisjoint(with: MatchContext.matchupOnly)
-                        || (canNameTheirs && (t.playerVariants ?? []).contains { $0.slot.hasPrefix("theirs.") }) { return 0 }
-                    return when.isDisjoint(with: ["derby", "cup", "europe"]) ? 2 : 1
+                    return when.isDisjoint(with: MatchContext.matchupOnly.union(["derby", "cup", "europe"])) ? 1 : 0
                 }
                 let pool = unknown.filter { t in
                     let when = Set(t.when ?? [])
@@ -253,6 +254,7 @@ func lingoLeadSelfCheck() {
       "rivalry":{"text":"The north London derby.","rival":"Tottenham Hotspur"},
       "upcoming_fixtures":[{"date":"\(iso)","opponent":"Tottenham","venue":"home","importance_dots":3,
         "importance_label":"A big one","status":"NS","league_id":39,"fixture_id":7001}],
+      "form":{"league_position":17,"league_position_label":"17th","recent_form":"LLLDL","form_summary":"s"},
       "matchup":{"updated_at":"\(iso)","fixture_id":7001,"opponent":"Tottenham","their_form":"WWWWW",
         "favourite":"them","style":{"set_piece":true,"verified_at":"2026-09-23"}}
     }}
@@ -260,10 +262,18 @@ func lingoLeadSelfCheck() {
     let page = try? JSONDecoder().decode(TeamPageContent.self, from: Data(json.utf8))
     let both = MatchContext(page: page, team: .arsenal, now: now)
     assert(both.tags.first == "derby" && both.tags.contains("opp-set-piece"), "the derby+matchup tags were \(both.tags)")
+    assert(both.tags.contains("bad-run"), "the fixture has no weak tag to test against: \(both.tags)")
     let words = fillers + [redCard, term("derby-only", level: 5, when: ["derby"]),
                            term("opp-x", level: 9, when: ["opp-set-piece"])]
     let a = LingoWeekendDeck.build(terms: words, known: [], learning: [], context: both, seed: "s1")
-    assert(a.ids.prefix(2) == ["opp-x", "derby-only"], "a derby with a matchup card did not open on its own words: \(a.ids)")
+    assert(Set(a.ids.prefix(2)) == ["opp-x", "derby-only"], "a derby with a matchup card did not open on its own words: \(a.ids)")
+
+    // A word that can name their man, tagged only for a weak story (a bad run),
+    // does not outrank the derby: man_utd v Liverpool opened on "relegation".
+    let weak = term("weak-theirs", level: 2, when: ["bad-run"], theirs: true)
+    let w = LingoWeekendDeck.build(terms: words + [weak], known: [], learning: [], context: both, seed: "s1",
+                                   canNameTheirs: true)
+    assert(Set(w.ids.prefix(2)) == ["opp-x", "derby-only"], "a theirs-variant word on a weak tag led the derby: \(w.ids)")
 
     // A derby and no card: derby-only words lead, "red card" is not in the first two.
     let derby = MatchContext(page: LingoFixtures.page("derby", now: now), team: .arsenal, now: now)
