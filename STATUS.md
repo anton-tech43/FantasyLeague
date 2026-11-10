@@ -73,7 +73,8 @@ and the notification extension in the archive.
 - The narrower `gd-env` allowlist (11-06) blocked RSS and API-Football; gd-news and gd-matchday wrote nothing for 56 h while every run read SUCCEEDED. The allowlist is restored; a blocked fetch now exits 3 and the heartbeat alerts on it, on a news-only silence and on a fire with no card after 45 min.
 - Live in routines (38deca0): gaps copied from `table_position`, streak and venue checks, talking points that are lines she says, headlines never trimmed, quotes need a source.
 - Live on the server: After cards tell comebacks and blown leads, the say line comes from the goals, no "Ask him" lines in the templates (all 20 current cards recomputed); the standings card carries the API's date and clubs on fewer games; migration 170.
-- Ships with the next build: the goal list on the first Matchday screen, the table caption, "Monday brief".
+- 2026-11-10: the say line comes from 54 situations (`_shared/say-lines.ts`; score-only fallback 67% → 9% on 60 days of matches). Shot, save, xG and red-card situations read `/fixtures/statistics`, which DATA_SOURCES.md still lists as unverified.
+- Ships with the next build: the goal list on the first Matchday screen, the table caption, "Monday brief", and the feed card back to the full-screen 65/35 split (build 18's smaller dark zone was not asked for).
 
 ## Paused, and why
 
