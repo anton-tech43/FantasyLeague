@@ -9,7 +9,7 @@ Import: `python3 tools/portraits/import.py <zip> aston_villa`
 | 10 | E. Buendía | Midfielder | 594 | bw-aston_villa-buendia | — |
 | 8 | B. Kamara | Midfielder | 584 | bw-aston_villa-kamara | — |
 | 53 | George Hemmings | Attacker | 564 | bw-aston_villa-hemmings | — |
-| 3 | V. Lindelöf | Defender | 540 | bw-aston_villa-lindelof | removed 2026-11-10: a curly-haired young man, not Lindelöf (32, short hair); recut before importing |
+| 3 | V. Lindelöf | Defender | 540 | bw-aston_villa-lindelof | — |
 | 22 | I. Maatsen | Defender | 516 | bw-aston_villa-maatsen | — |
 | 1 | Z. Suzuki | Goalkeeper | 495 | bw-aston_villa-suzuki | — |
 | 6 | R. Barkley | Midfielder | 440 | bw-aston_villa-barkley | — |
