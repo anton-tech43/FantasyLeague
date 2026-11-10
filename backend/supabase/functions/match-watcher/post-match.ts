@@ -4,6 +4,7 @@ import { getSupabaseClient } from "../_shared/supabase-client.ts";
 import { type StoredGoalEvent } from "../_shared/goal-push.ts";
 import { logPipelineEvent } from "../_shared/pipeline-logger.ts";
 import {
+  classifyFinish,
   type LastMatchState,
   pickThreeNumbers,
   renderGoals,
@@ -14,7 +15,9 @@ import {
   trustedGoals,
 } from "../_shared/last-match.ts";
 import { formBefore, preKickoffTable, redKnownBy, renderSayLine, type SayContext } from "../_shared/say-lines.ts";
-import { fetchFixtureStats } from "./feed.ts";
+import { callOutcomes } from "../_shared/call-outcomes.ts";
+import { type ScorerRole } from "../_shared/match-calls.ts";
+import { fetchFixtureStats, toScorerRole } from "./feed.ts";
 
 /// Merge a deterministic post_match card into a team's team_pages.content.
 /// Best-effort: a missing page or write error never blocks the FT tick.
@@ -148,6 +151,8 @@ export interface LastMatchSide {
   /// The night settled a cup tie, so the talking point (through, out, won it)
   /// outranks anything the goals could say.
   knockout: boolean;
+  /// The shootout score (this side first) when one settled it, as the full-time push reads it.
+  pens: { mine: number; theirs: number } | null;
 }
 
 /// The Matchday tab's "After" card, merged into team_pages.content.cards like
@@ -171,10 +176,12 @@ export async function writeLastMatch(
     stats = await fetchFixtureStats(fx.fixtureId, apiKey);
     const ids = [...new Set((events ?? []).map((e) => e.playerApiId).filter((id): id is number => typeof id === "number"))];
     const info = new Map<number, ScorerInfo>();
+    const roles = new Map<number, ScorerRole | null>();
     if (ids.length > 0) {
       const { data } = await supabase
-        .from("players").select("api_player_id, name, number, goals, stats_updated_at, known_as").in("api_player_id", ids);
+        .from("players").select("api_player_id, name, number, goals, stats_updated_at, known_as, position").in("api_player_id", ids);
       for (const r of data ?? []) {
+        roles.set(r.api_player_id as number, toScorerRole(r.position));
         info.set(r.api_player_id as number, {
           name: r.name as string | null, number: r.number as number | null,
           goals: r.goals as number | null, statsUpdatedAt: r.stats_updated_at as string | null,
@@ -223,6 +230,10 @@ export async function writeLastMatch(
         // A list short of the score keeps its scorers but no running score.
         goals: renderGoals(goals, side.name, side.oppName, fx.kickoff, info, trustedGoals(v).length === goals.length),
         numbers: pickThreeNumbers(v),
+        // The same outcomes the live pushes resolve her picks against, so the app can mark any pick that came up.
+        call_outcomes: callOutcomes({
+          goals, roles, ht: v.ht, finish: classifyFinish({ ...v, pens: side.pens }),
+        }),
         expires_at: new Date(Date.now() + LAST_MATCH_TTL_DAYS * 86_400_000).toISOString(),
       };
       // Written once, at full time: merged so a concurrent refresh cannot

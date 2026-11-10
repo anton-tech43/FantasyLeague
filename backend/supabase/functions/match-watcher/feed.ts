@@ -126,7 +126,7 @@ async function fetchGoalEventsOrNull(fixtureId: number, apiKey: string): Promise
 /// The four values `players.position` holds. Anything else the feed invents is
 /// read as "unknown", which never satisfies a Called-it role trigger.
 const SCORER_ROLES = new Set<string>(["Goalkeeper", "Defender", "Midfielder", "Attacker"]);
-function toScorerRole(position: unknown): ScorerRole | null {
+export function toScorerRole(position: unknown): ScorerRole | null {
   return typeof position === "string" && SCORER_ROLES.has(position) ? position as ScorerRole : null;
 }
 

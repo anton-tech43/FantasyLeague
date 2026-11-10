@@ -17,6 +17,7 @@ Match end and After card (match-watcher unless noted)
 - `last-match.ts`: the "After {opponent}" card, stat parsing, `ordinal`; imported by match-watcher and six _shared files.
 - `say-lines.ts`: the "Say this now" line under the After card.
 - `match-calls.ts`: "Called it", her pre-kickoff picks matched to the result.
+- `call-outcomes.ts`: the finished match as `Outcome`s (every goal, half-time, full time) for the `last_match` card's `call_outcomes`; match-watcher.
 - `match-take.ts`: live take per moment (30', HT, 70', FT); dry run only.
 - `la-notes.ts`: the take as the note line on the Live Activity.
 - `lineup-notable.ts`: is a lineup worth a line to her (dry run).

@@ -151,6 +151,7 @@ export async function queueFullTimePush(
           fallback: card.text,
           talkingPoint: card.talking_point,
           knockout: side.through !== null,
+          pens: shootout,
         });
       }
       // The Matchday tab's "After" card, after post_match so it reads
