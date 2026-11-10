@@ -66,14 +66,20 @@ extension LingoCalls {
         ["Crystal Palace": "Palace", "Nott'm Forest": "Forest", "Aston Villa": "Villa"][shortName] ?? shortName
     }
 
-    /// "Haaland" out of "Erling Haaland" or "E. Haaland", and "van Dijk" out of
-    /// "Virgil van Dijk": the surname with the lower-case particles in front of
-    /// it. Nil when there is nothing to say.
+    /// Capitalised surname particles, for a full name that carries no initial.
+    private static let particles: Set<String> = ["Le", "La", "De", "Di", "Da", "Van", "Von", "Mac", "St"]
+
+    /// "Haaland" out of "Erling Haaland" or "E. Haaland", "van Dijk" out of
+    /// "Virgil van Dijk", "Le Fée" out of "E. Le Fée" and "Strand Larsen" out of
+    /// "J. Strand Larsen": after an initial everything is the surname; without
+    /// one, the last word with the particles in front of it (lower-case, or
+    /// `particles`). Nil when there is nothing to say.
     static func surname(_ name: String) -> String? {
         var parts = name.split(separator: " ").map(String.init)
         guard !parts.isEmpty else { return nil }
+        if parts.count > 1, parts[0].count == 2, parts[0].hasSuffix(".") { return parts.dropFirst().joined(separator: " ") }
         var out = [parts.removeLast()]
-        while let prev = parts.last, let first = prev.first, first.isLowercase {
+        while let prev = parts.last, let first = prev.first, first.isLowercase || particles.contains(prev) {
             out.insert(prev, at: 0)
             parts.removeLast()
         }
@@ -116,6 +122,9 @@ extension LingoCalls {
         assert(spoken("Crystal Palace") == "Palace" && spoken("Man Utd") == "Man Utd", "spoken club names moved")
         assert(surname("E. Haaland") == "Haaland" && surname("Virgil van Dijk") == "van Dijk"
                && surname("Ødegaard") == "Ødegaard" && surname("  ") == nil, "surname read wrong")
+        assert(surname("E. Le Fée") == "Le Fée" && surname("M. De Cuyper") == "De Cuyper"
+               && surname("J. Strand Larsen") == "Strand Larsen" && surname("Kevin De Bruyne") == "De Bruyne",
+               "a surname particle or a second surname was dropped")
 
         let call = LingoCall(id: "t", line: "Plain.", trigger: .init(kind: "goal", side: "us"), band: "banker",
                              lineTemplate: "Against {opp}.")
