@@ -520,11 +520,10 @@ struct MatchContext: Equatable {
     static let h2hWindow = 5
     /// Clean sheets worth a line. About one Premier League game in three ends
     /// in a clean sheet for a given side (the four team pages cached on this
-    /// machine on 2026-09-23: four in twelve results), so three of a five-game
-    /// run is roughly a one-in-twenty side rather than an ordinary one — and
-    /// three still reads as a good defence if the backend ever counts a longer
-    /// window than the form string implies. Below that it is a coin flip with
-    /// a number attached.
+    /// machine on 2026-09-23: four in twelve results). The count is the season
+    /// total (not a form-window count), so there is no upper bound: seven by
+    /// October is the best defence in the league. Below three it is a coin
+    /// flip with a number attached.
     static let cleanSheetsWorthSaying = 3
 
     /// The API-Football id of the fixture this context actually settled on,
@@ -578,12 +577,10 @@ struct MatchContext: Equatable {
             if s.closeRange == true { t.append("opp-close-range") }
         }
 
-        // A count with no window is not a fact. When the card carries their
-        // form, its length is the window, and a count longer than the window
-        // is an upstream bug rather than a very good defence.
-        let window = (card.theirForm ?? "").uppercased().filter { "WDL".contains($0) }.count
-        if let cs = card.theirCleanSheets, cs >= cleanSheetsWorthSaying,
-           window == 0 || cs <= window {
+        // `their_clean_sheets` is the season total, not a count over their form
+        // string, so it is never compared with the form's length: the best
+        // defences (seven by October) are exactly the ones worth a line.
+        if let cs = card.theirCleanSheets, cs >= cleanSheetsWorthSaying {
             t.append("opp-clean-sheets")
         }
 
@@ -1052,13 +1049,13 @@ func lingoDeckSelfCheck(bundled: LingoContent) {
                "'\(form)' is a bad run for us and not for them, or the other way round")
     }
 
-    // Clean sheets need a number worth saying, and a window to say it in: a
-    // count longer than the form it came with is an upstream bug, not a wall.
+    // Clean sheets need a number worth saying. It is the season total, so a
+    // count longer than the form string beside it is a wall, not a bug.
     assert(oppTags(gated("\"their_form\":\"WWDLW\",\"their_clean_sheets\":3")) == ["opp-clean-sheets"],
            "three clean sheets in five did not tag, or tagged something else")
     assert(oppTags(gated("\"their_clean_sheets\":2")).isEmpty, "two clean sheets is a coin flip")
-    assert(oppTags(gated("\"their_form\":\"WDL\",\"their_clean_sheets\":4")).isEmpty,
-           "four clean sheets in a three-game window is impossible and was believed anyway")
+    assert(oppTags(gated("\"their_form\":\"WDLWL\",\"their_clean_sheets\":7")) == ["opp-clean-sheets"],
+           "seven clean sheets this season (a best defence) was dropped for exceeding the form window")
 
     // Head to head: three of the last five is a pattern, one match is not.
     func meetings(_ scores: [(String, String, String)]) -> String {
