@@ -23,8 +23,6 @@ If you're the AI assistant reading this: when a user asks for a "backfill" or "r
 
 ---
 
----
-
 ## ⛔ Hard rule: a push has to earn its place — read `/PUSH_RULES.md`
 
 **Before adding, widening or un-pausing any notification, read `/PUSH_RULES.md`.**
@@ -101,10 +99,12 @@ Defaults: no unrequested abstractions, deletion over addition, boring over cleve
   cups, not "3 teams". The World Championship is retired (countries inactive,
   `CountryFollowing.isEnabled = false`).
 - **iOS sim**: `xcodebuild -project ios/GoalDigger.xcodeproj -scheme GoalDigger -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build`
-- **Edge Function deploy**: `./scripts/deploy-fn.sh <name...>`. It refuses while `poll_leagues()` has rows (a match is live or kicks off within 35 min: a mid-match restart loses the FT push, O-C4); `--during-match` overrides. Underneath it runs `supabase functions deploy <name> --project-ref cwgpsmbunrocrofziqad --no-verify-jwt` from `backend/`. The flag is load-bearing: the cron key is a random secret, not a JWT (IOS_GOTCHAS.md §14).
-- **DB access**: `set -a && source backend/.env && set +a && /opt/homebrew/opt/libpq/bin/psql "$SUPABASE_DB_URL"`
+- **Edge Function deploy**: `./scripts/deploy-fn.sh <name...>`. It refuses while `poll_leagues()` has rows (a match is live or kicks off within 35 min: a mid-match restart loses the FT push, O-C4); `--during-match` overrides. Underneath it runs `supabase functions deploy <name> --project-ref cwgpsmbunrocrofziqad --no-verify-jwt` from `backend/`. The flag is load-bearing: the cron key is a random secret, not a JWT (IOS_GOTCHAS.md §14). Shared code is bundled at deploy, so a change under `_shared/` needs every function that imports it redeployed: `deno info backend/supabase/functions/<fn>/index.ts` lists what a function pulls in (on 2026-11-10 one change reached six functions).
+- **DB access**: `./scripts/sql.sh` (it loads the credentials; never read `backend/.env` yourself, settings deny it). Reads go inside `./scripts/sql.sh -c "BEGIN READ ONLY; …; ROLLBACK;"`, since `sql.sh` itself will run anything.
 - **JSONB null trap**: `WHERE x IS NULL` does NOT match a JSONB literal `null`. Use `WHERE x IS NULL OR jsonb_typeof(x) = 'null'`.
-- **Routines repo**: `anton-tech43/goaldigger-routines` — pattern is `PROMPT.md` + `post_*.sh` + cron schedule via `RemoteTrigger`. Copy this pattern for any new LLM-backed cross-team workflow.
+- **Routines repo**: `anton-tech43/goaldigger-routines` — pattern is `PROMPT.md` + `post_*.sh` + cron schedule via `RemoteTrigger`. Copy this pattern for any new LLM-backed cross-team workflow. Routines check out `main`, so a push to `main` is live the next time they fire.
+- **Before every TestFlight or App Store build**: run the `bug-hunt` skill (its small size for a small change set).
+- **Scripts run on macOS (bash 3.2, BSD sed) and in the routines' Linux**: no associative arrays, no GNU-only flags (`grep -P`, `\b` in sed); use awk for anything non-trivial. `./scripts/check.sh` runs every script on the Mac.
 - **Status snapshot**: `STATUS.md` (one page, keep it that way). Phase log: `IMPLEMENTATION_PROGRESS.md` (frozen 2026-06-12). iOS pitfalls: `IOS_GOTCHAS.md`. Recovery: `RUNBOOK.md` (run `./scripts/db-health.sh` first; the push SOP is at the end).
 - **Before deleting anything as "unused"**: a grep over the repo is not
   evidence. On 2026-09-23 seven views proposed for deletion turned out to be
@@ -115,20 +115,10 @@ Defaults: no unrequested abstractions, deletion over addition, boring over cleve
   followed country.
 - **`.claude/worktrees/` copies `backend/.env`**: an abandoned worktree holds a
   live copy of every production secret. Remove worktrees when the work lands.
-- **A `REVOKE EXECUTE ... FROM PUBLIC` does not lock a function.** Supabase's
-  `ALTER DEFAULT PRIVILEGES` gives `anon` and `authenticated` an EXPLICIT grant
-  on every new function and table in `public`, and `FROM PUBLIC` does not touch
-  an explicit grant. Migrations 084, 095, 096 and 103 each wrote the revoke,
-  read as though they had closed the function, and left it callable with the
-  key that ships in the binary until 2026-09-23. Always write
-  `FROM PUBLIC, anon, authenticated`, and check the result rather than the
-  statement: `SELECT has_function_privilege('anon', 'public.f(args)', 'EXECUTE')`.
-  Same for tables, where `MAINTAIN` is additionally invisible in
-  `information_schema.role_table_grants` (mig 115/116). **And the default
-  cannot save you for functions**: every function is born with an implicit
-  EXECUTE to PUBLIC that no `ALTER DEFAULT PRIVILEGES` on this database
-  removes (both documented forms tested 2026-09-24), so every `CREATE
-  FUNCTION` needs its own REVOKE. `./scripts/db-health.sh` section 7 fails on
-  any anon-executable function outside the app's own RPCs (the list in that section) — that is the
-  backstop, since prevention is not available.
+- **Every `CREATE FUNCTION` needs `REVOKE EXECUTE … FROM PUBLIC, anon, authenticated`.**
+  `FROM PUBLIC` alone leaves Supabase's explicit grants to `anon` and `authenticated`
+  (four migrations shipped callable that way until 2026-09-23), and no default privilege
+  removes them. Check the result, not the statement: `SELECT has_function_privilege('anon',
+  'public.f(args)', 'EXECUTE')`; for tables use `has_table_privilege` (`information_schema`
+  hides `MAINTAIN`). `./scripts/db-health.sh` §7 is the backstop.
 - **"The app looks broken"**: run `./scripts/db-health.sh` BEFORE touching code — it separates our bug from our data from Supabase's infrastructure, which all look identical from the app. Interpretation: `db-health-check` skill. How the pieces fit together, written for a non-DBA: `DB_BASICS.md`. The Supabase dashboard's "database unhealthy" is derived from a probe of the PostgREST path, so it goes red when the HTTP layer dies even though Postgres is fine (2026-09-21).
