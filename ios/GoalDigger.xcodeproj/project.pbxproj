@@ -87,6 +87,15 @@
 		AA000090 /* TeamPageCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000090 /* TeamPageCard.swift */; };
 		AA000094 /* TeamPageCountdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000094 /* TeamPageCountdown.swift */; };
 		AA000095 /* TeamPageFormDots.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000095 /* TeamPageFormDots.swift */; };
+		AA0009A1 /* TeamStandingsTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A1 /* TeamStandingsTable.swift */; };
+		AA0009A2 /* TeamPageStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A2 /* TeamPageStates.swift */; };
+		AA0009A3 /* TeamPagePlayerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A3 /* TeamPagePlayerViews.swift */; };
+		AA0009A4 /* TeamPageView+Info.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A4 /* TeamPageView+Info.swift */; };
+		AA0009A5 /* TeamPageView+ComingUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A5 /* TeamPageView+ComingUp.swift */; };
+		AA0009A6 /* TeamPageView+Calendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A6 /* TeamPageView+Calendar.swift */; };
+		AA0009A7 /* TeamPageView+Table.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A7 /* TeamPageView+Table.swift */; };
+		AA0009A8 /* TeamPageView+People.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A8 /* TeamPageView+People.swift */; };
+		AA0009A9 /* TeamPageView+Dates.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A9 /* TeamPageView+Dates.swift */; };
 		AA000200 /* OnboardingTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000200 /* OnboardingTextField.swift */; };
 		AA000300 /* MeetTeamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000300 /* MeetTeamView.swift */; };
 		AA000301 /* HowItWorksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000301 /* HowItWorksView.swift */; };
@@ -245,6 +254,15 @@
 		AB000090 /* TeamPageCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageCard.swift; sourceTree = "<group>"; };
 		AB000094 /* TeamPageCountdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageCountdown.swift; sourceTree = "<group>"; };
 		AB000095 /* TeamPageFormDots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageFormDots.swift; sourceTree = "<group>"; };
+		AB0009A1 /* TeamStandingsTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamStandingsTable.swift; sourceTree = "<group>"; };
+		AB0009A2 /* TeamPageStates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageStates.swift; sourceTree = "<group>"; };
+		AB0009A3 /* TeamPagePlayerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPagePlayerViews.swift; sourceTree = "<group>"; };
+		AB0009A4 /* TeamPageView+Info.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+Info.swift"; sourceTree = "<group>"; };
+		AB0009A5 /* TeamPageView+ComingUp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+ComingUp.swift"; sourceTree = "<group>"; };
+		AB0009A6 /* TeamPageView+Calendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+Calendar.swift"; sourceTree = "<group>"; };
+		AB0009A7 /* TeamPageView+Table.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+Table.swift"; sourceTree = "<group>"; };
+		AB0009A8 /* TeamPageView+People.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+People.swift"; sourceTree = "<group>"; };
+		AB0009A9 /* TeamPageView+Dates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+Dates.swift"; sourceTree = "<group>"; };
 		AB000099 /* GoalDigger.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GoalDigger.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB000200 /* OnboardingTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTextField.swift; sourceTree = "<group>"; };
 		AB000300 /* MeetTeamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetTeamView.swift; sourceTree = "<group>"; };
@@ -545,6 +563,15 @@
 				AB000090 /* TeamPageCard.swift */,
 				AB000094 /* TeamPageCountdown.swift */,
 				AB000095 /* TeamPageFormDots.swift */,
+				AB0009A1 /* TeamStandingsTable.swift */,
+				AB0009A2 /* TeamPageStates.swift */,
+				AB0009A3 /* TeamPagePlayerViews.swift */,
+				AB0009A4 /* TeamPageView+Info.swift */,
+				AB0009A5 /* TeamPageView+ComingUp.swift */,
+				AB0009A6 /* TeamPageView+Calendar.swift */,
+				AB0009A7 /* TeamPageView+Table.swift */,
+				AB0009A8 /* TeamPageView+People.swift */,
+				AB0009A9 /* TeamPageView+Dates.swift */,
 			);
 			path = Team;
 			sourceTree = "<group>";
@@ -835,6 +862,15 @@
 				AA000090 /* TeamPageCard.swift in Sources */,
 				AA000094 /* TeamPageCountdown.swift in Sources */,
 				AA000095 /* TeamPageFormDots.swift in Sources */,
+				AA0009A1 /* TeamStandingsTable.swift in Sources */,
+				AA0009A2 /* TeamPageStates.swift in Sources */,
+				AA0009A3 /* TeamPagePlayerViews.swift in Sources */,
+				AA0009A4 /* TeamPageView+Info.swift in Sources */,
+				AA0009A5 /* TeamPageView+ComingUp.swift in Sources */,
+				AA0009A6 /* TeamPageView+Calendar.swift in Sources */,
+				AA0009A7 /* TeamPageView+Table.swift in Sources */,
+				AA0009A8 /* TeamPageView+People.swift in Sources */,
+				AA0009A9 /* TeamPageView+Dates.swift in Sources */,
 				AA000200 /* OnboardingTextField.swift in Sources */,
 				11668C80EB1ED7F740D84481 /* TierGating.swift in Sources */,
 				B5994EBA3DC6541DF77F9768 /* ShareableCardRenderer.swift in Sources */,
