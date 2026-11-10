@@ -25,7 +25,7 @@ Import: `python3 tools/portraits/import.py <zip> sunderland`
 | 11 | C. Rigg | Midfielder | 122 | bw-sunderland-rigg | — |
 | 7 | C. Talbi | Attacker | 117 | bw-sunderland-talbi | — |
 | 29 | Jules Ahoka | Midfielder | 90 | bw-sunderland-ahoka | — |
-| 31 | M. Ellborg | Goalkeeper | 90 | bw-sunderland-ellborg | — |
+| 31 | M. Ellborg | Goalkeeper | 90 | bw-sunderland-ellborg | removed 2026-11-10: the sticker was an outfield player, recut before importing |
 | 7 | J. Bi | Midfielder | 90 | bw-sunderland-bi | — |
 | 19 | H. Diarra | Midfielder | 28 | bw-sunderland-diarra | — |
 | 8 | A. Browne | Midfielder | 11 | bw-sunderland-browne | — |

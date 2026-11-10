@@ -19,7 +19,7 @@ Import: `python3 tools/portraits/import.py <zip> hull`
 | 21 | E. Stroud | Midfielder | 280 | bw-hull-stroud | — |
 | 25 | M. Crooks | Midfielder | 263 | bw-hull-crooks | — |
 | 7 | S. Thomas | Attacker | 210 | bw-hull-thomas | — |
-| 12 | D. Phillips | Goalkeeper | 180 | bw-hull-phillips | — |
+| 12 | D. Phillips | Goalkeeper | 180 | bw-hull-phillips | removed 2026-11-10: the sticker was an outfield player, recut before importing |
 | 50 | M. Cho | Attacker | 168 | bw-hull-cho | — |
 | 23 | M. Targett | Defender | 165 | bw-hull-targett | — |
 | 14 | J. Hjertø-Dahl | Midfielder | 157 | bw-hull-hjerto-dahl | — |
