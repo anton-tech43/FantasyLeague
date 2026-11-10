@@ -89,6 +89,7 @@
 		AA000090 /* TeamPageCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000090 /* TeamPageCard.swift */; };
 		AA000094 /* TeamPageCountdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000094 /* TeamPageCountdown.swift */; };
 		AA000095 /* TeamPageFormDots.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000095 /* TeamPageFormDots.swift */; };
+		AA0F0172 /* FavoriteChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0F0172 /* FavoriteChip.swift */; };
 		AA0009A1 /* TeamStandingsTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A1 /* TeamStandingsTable.swift */; };
 		AA0009A2 /* TeamPageStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A2 /* TeamPageStates.swift */; };
 		AA0009A3 /* TeamPagePlayerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A3 /* TeamPagePlayerViews.swift */; };
@@ -270,6 +271,7 @@
 		AB000090 /* TeamPageCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageCard.swift; sourceTree = "<group>"; };
 		AB000094 /* TeamPageCountdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageCountdown.swift; sourceTree = "<group>"; };
 		AB000095 /* TeamPageFormDots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageFormDots.swift; sourceTree = "<group>"; };
+		AB0F0172 /* FavoriteChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteChip.swift; sourceTree = "<group>"; };
 		AB0009A1 /* TeamStandingsTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamStandingsTable.swift; sourceTree = "<group>"; };
 		AB0009A2 /* TeamPageStates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageStates.swift; sourceTree = "<group>"; };
 		AB0009A3 /* TeamPagePlayerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPagePlayerViews.swift; sourceTree = "<group>"; };
@@ -595,6 +597,7 @@
 				AB000090 /* TeamPageCard.swift */,
 				AB000094 /* TeamPageCountdown.swift */,
 				AB000095 /* TeamPageFormDots.swift */,
+				AB0F0172 /* FavoriteChip.swift */,
 				AB0009A1 /* TeamStandingsTable.swift */,
 				AB0009A2 /* TeamPageStates.swift */,
 				AB0009A3 /* TeamPagePlayerViews.swift */,
@@ -896,6 +899,7 @@
 				AA000090 /* TeamPageCard.swift in Sources */,
 				AA000094 /* TeamPageCountdown.swift in Sources */,
 				AA000095 /* TeamPageFormDots.swift in Sources */,
+				AA0F0172 /* FavoriteChip.swift in Sources */,
 				AA0009A1 /* TeamStandingsTable.swift in Sources */,
 				AA0009A2 /* TeamPageStates.swift in Sources */,
 				AA0009A3 /* TeamPagePlayerViews.swift in Sources */,

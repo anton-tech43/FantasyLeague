@@ -44,10 +44,14 @@ struct MatchdayView: View {
                         .padding(.bottom, 8)
                 }
                 if section == .before, let kickoffLine {
-                    Text(kickoffLine)
-                        .font(.jakarta(13, weight: .semiBold))
-                        .foregroundColor(.softBlush)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 8) {
+                        Text(kickoffLine)
+                            .font(.jakarta(13, weight: .semiBold))
+                            .foregroundColor(.softBlush)
+                        Spacer(minLength: 0)
+                        // The club page's verdict, when it is this game (Anton, 2026-11-10).
+                        if let favorite = beforeFavorite { FavoriteChip(label: favorite.label) }
+                    }
                         .padding(.horizontal, MatchdayCard.edge + 2)
                         .padding(.top, lastMatch == nil ? 8 : 0)
                         .padding(.bottom, 8)
@@ -141,6 +145,12 @@ struct MatchdayView: View {
         let f = DateFormatter()
         f.setLocalizedDateFormatFromTemplate(kickoff.timeIntervalSince(.gdNow) < 6 * 86_400 ? "EEEEjmm" : "EEEdMMMjmm")
         return "Kick-off \(f.string(from: kickoff))"
+    }
+
+    private var beforeFavorite: FavoriteVerdict? {
+        guard case .before(let opponent, _) = nextContext.phase, let f = live.page?.cards.nextFixture,
+              MatchContext.sameClub(f.opponent, opponent) else { return nil }
+        return f.favorite
     }
 
     private var nextKickoff: Date? {

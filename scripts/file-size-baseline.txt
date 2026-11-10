@@ -30,7 +30,7 @@
 531 ios/GoalDigger/Services/PlayerSlots.swift
 806 ios/GoalDigger/Views/Detail/ContentDetailView.swift
 825 ios/GoalDigger/Views/Feed/FeedView.swift
-752 ios/GoalDigger/Views/Matchday/MatchdayView.swift  # +1 on 2026-11-10: matchday_action observer
+762 ios/GoalDigger/Views/Matchday/MatchdayView.swift  # +1 on 2026-11-10: matchday_action observer; +10: the favourite chip on Before
 565 ios/GoalDigger/Views/MyTurn/LingoCallsView.swift
 403 ios/GoalDigger/Views/MyTurn/LingoOverheardView.swift
 1669 ios/GoalDigger/Views/MyTurn/LingoView.swift  # +1 on 2026-11-10: matchday_action hook (lesson pages)

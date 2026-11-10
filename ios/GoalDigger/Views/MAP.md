@@ -55,6 +55,7 @@ Every SwiftUI screen, grouped by subfolder. `ios/GoalDigger/App/GoalDiggerApp.sw
 - `Team/TeamPageCard.swift`: `TeamPageCard`, the expandable card, and `PlayerPortrait`.
 - `Team/TeamPageCountdown.swift`: kickoff countdown.
 - `Team/TeamPageFormDots.swift`: last five results as lettered dots, newest first.
+- `Team/FavoriteChip.swift`: the "Likely loss" / "Likely win" capsule from `next_fixture.favorite`, on Matchday › Before.
 - `Team/TeamPagePlayerViews.swift`: `TeamPlayerAvatar`, `TeamPlayerPortrait`, `TeamCarouselArrow`.
 - `Team/TeamPageStates.swift`: loading, error, warm placeholder and empty-tab views.
 - `Team/TeamStandingsTable.swift`: the league table card; takes values only.
