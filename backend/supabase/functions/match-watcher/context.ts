@@ -3,6 +3,7 @@
 import type { getSupabaseClient } from "../_shared/supabase-client.ts";
 import type { StoredGoalEvent } from "../_shared/goal-push.ts";
 import type { SideStats } from "../_shared/last-match.ts";
+import type { Ruling } from "./var-correction.ts";
 import type { ApiFixture } from "./feed.ts";
 import type { sendPlayingTeamPush } from "./push.ts";
 
@@ -55,6 +56,8 @@ export interface FixtureCtx {
   /// The full-time /fixtures/statistics reading, reused by the live take.
   ftStats: Map<number, SideStats> | undefined;
   stateMarkers: string[];
+  /// A goal ruled out whose lower score held for two polls (var-correction.ts); alerts.ts queues its push.
+  varRuling: Ruling | null;
   wcResultItemIds: Record<string, string>;
   pendingAlertPushes: Array<{ args: Parameters<typeof sendPlayingTeamPush>[1]; isGoal: boolean }>;
   pendingTournamentItems: Array<Record<string, unknown>>;

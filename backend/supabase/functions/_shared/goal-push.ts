@@ -29,8 +29,8 @@ import { classifyFinish, ordinal, sideGoals } from "./last-match.ts";
 export type GoalSide = "home" | "away" | "both";
 
 /// Which side scored since the last observed state. Null when nothing
-/// pushed-worthy happened: no change, or a score DECREASE (VAR overturn — the
-/// Live Activity silently corrects; a "goal disallowed" push would be noise).
+/// pushed-worthy happened: no change, or a score DECREASE (VAR overturn; that
+/// correction push is decided apart, match-watcher/var-correction.ts).
 /// Null prior goals (pre-kickoff rows) count as 0.
 export function detectGoal(
   prevHome: number | null | undefined,

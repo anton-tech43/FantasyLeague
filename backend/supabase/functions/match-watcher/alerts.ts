@@ -26,6 +26,7 @@ import { LINEUP_WINDOW_MIN, LINEUP_PUSH_ENABLED, lineupDryRun } from "./lineup.t
 import { sideState } from "./push.ts";
 import type { FixtureCtx, TickCtx } from "./context.ts";
 import { queueFullTimePush } from "./full-time.ts";
+import { queueVarPush } from "./var-correction.ts";
 
 /// The alert banners the user asked for: followers of BOTH playing teams
 /// (WC countries and, since Sept 2026, PL clubs) get a lock-screen push 30
@@ -391,6 +392,7 @@ export async function queueAlerts(ctx: TickCtx, fc: FixtureCtx): Promise<void> {
       });
     }
 
+    queueVarPush(fc, homeTeam, awayTeam); // a goal ruled out: var-correction.ts
     // FULL-TIME own-result: full-time.ts.
     await queueFullTimePush(ctx, fc, { homeTeam, awayTeam, fixtureRound });
   }

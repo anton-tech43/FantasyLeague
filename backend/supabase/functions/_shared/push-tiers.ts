@@ -29,7 +29,7 @@
 
 import { parseRound } from "./league-helpers.ts";
 
-export type LiveEvent = "kickoff" | "goal" | "ht" | "et" | "ft";
+export type LiveEvent = "kickoff" | "goal" | "var" | "ht" | "et" | "ft";
 
 /// Above the highest real tier: nothing receives it.
 export const TIER_NOBODY = 99;
@@ -41,6 +41,9 @@ export const DEFAULT_TIER = 2;
 const BASE: Record<LiveEvent, number> = {
   kickoff: 2,
   goal: 1,
+  // A goal ruled out corrects a goal push she already got, so it reaches the
+  // phones that goal reached: the same floor, never lower or higher.
+  var: 1,
   ht: 2,
   // Level after 90, extra time starting: the result she is waiting for is
   // half an hour away. It stands in for the full-time push at the moment she
@@ -53,7 +56,7 @@ const BASE: Record<LiveEvent, number> = {
  * Minimum tier that receives `event` for this fixture.
  *
  * - A goal is never gated, by tier or by round. It is what the Live Activity
- *   on her lock screen is already showing her.
+ *   on her lock screen is already showing her. A goal ruled out follows it.
  * - League Cup before the quarter-finals, FA Cup before the last 16: no kickoff
  *   and no half-time push, whatever the tier. The match still reaches her
  *   through its goals and its result.
@@ -67,7 +70,7 @@ export function minTierForLiveEvent(
   round: string | undefined,
 ): number {
   // A goal goes to everyone, whatever the competition and whatever the round.
-  if (event === "goal") return 1;
+  if (event === "goal" || event === "var") return BASE[event];
 
   const { stage } = parseRound(round, leagueId);
 

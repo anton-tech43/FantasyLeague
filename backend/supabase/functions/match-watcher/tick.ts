@@ -67,6 +67,7 @@ import { logFire, logLaChannelOp, logLaSend, logWatchRow } from "./observability
 import { sendPlayingTeamPush } from "./push.ts";
 import { type FixtureCtx, type TickCtx } from "./context.ts";
 import { queueAlerts } from "./alerts.ts";
+import { stepVar } from "./var-correction.ts";
 import { fireMatchday } from "./matchday-fire.ts";
 
 export async function handleRequest(req: Request): Promise<Response> {
@@ -492,17 +493,11 @@ export async function handleRequest(req: Request): Promise<Response> {
         ? prior!.briefs_fired as string[]
         : [];
       const priorMarkers = briefsFired;
-      // A goal ruled out (VAR) takes the score back down. Its GOAL_PUSH marker
-      // would then block the push for the next real goal at the same score,
-      // so forget goal markers above the score as it now stands. The upsert
-      // below writes the trimmed list (bug hunt 2026-10-27).
-      if (prior !== null && homeGoals != null && awayGoals != null &&
-          (homeGoals < (prior.home_goals ?? 0) || awayGoals < (prior.away_goals ?? 0))) {
-        briefsFired = briefsFired.filter((m) => {
-          const g = /^GOAL_(?:PUSH|WAIT):(\d+)-(\d+)/.exec(m);
-          return !g || (Number(g[1]) <= homeGoals && Number(g[2]) <= awayGoals);
-        });
-      }
+      // A goal ruled out (VAR): the trim of goal markers above the score and the
+      // two-poll correction push live in var-correction.ts. The upsert below
+      // writes the resulting list.
+      const varStep = stepVar(briefsFired, prior, homeGoals, awayGoals, LIVE_STATUSES.has(status));
+      briefsFired = varStep.markers;
       const isLive = LIVE_STATUSES.has(status);
 
       // Extra time and shootout trace (2026-10-29). API-Football stamps no
@@ -607,7 +602,7 @@ export async function handleRequest(req: Request): Promise<Response> {
         fx, fixtureId, rawStatus, status, homeApiId, awayApiId, homeTeamId, awayTeamId, homeGoals, awayGoals,
         kickoffTime, fixtureLeagueId, prior, shouldFireMatchday, elapsed, isLive, briefsFired,
         homeFireOk: false, awayFireOk: false, goalEventsStored: null, ftStats: undefined,
-        stateMarkers, wcResultItemIds, pendingAlertPushes, pendingTournamentItems,
+        stateMarkers, varRuling: varStep.push, wcResultItemIds, pendingAlertPushes, pendingTournamentItems,
       };
       await fireMatchday(ctx, fc);
 

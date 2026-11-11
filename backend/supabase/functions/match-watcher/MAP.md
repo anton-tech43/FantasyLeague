@@ -11,6 +11,7 @@ The every-minute Edge Function behind every live push, Live Activity and full-ti
 - `matchday-fire.ts`: `fireMatchday`, the billed gd-matchday routine fire per side and the consequence cards. Sets `homeFireOk` / `awayFireOk`.
 - `wc-result.ts`: `writeWcResult`, the World Championship result articles and the tournament-feed row; called by `fireMatchday`.
 - `alerts.ts`: `queueAlerts`, the kickoff (with the lineup dry run), goal, half-time and extra-time pushes, queued, and the full-time scorer back-fill.
+- `var-correction.ts`: a goal ruled out. `stepVar` (the marker trim, `VAR_WAIT`, the two-poll confirmation; called from `tick.ts`), `rulingOut`, `queueVarPush` (called from `alerts.ts`). Test and real-case fixture beside it (`var-correction.test.ts`, `var-correction.fixture.json`).
 - `full-time.ts`: `queueFullTimePush`, the full-time push plus the club post_match and "After" cards on the same observed transition; called by `queueAlerts`.
 - `push.ts`: `sendPlayingTeamPush` (the APNs alert fan-out to both teams' followers), `sideState`, `cupResult`, `deepTableLines`.
 - `post-match.ts`: `writeTeamPostMatch`, `sayContexts`, `writeLastMatch` (team_pages cards).

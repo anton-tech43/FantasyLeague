@@ -31,6 +31,7 @@ Pushes and tiers
 - `push-tiers.ts`: tier floors per live event; match-watcher.
 - `goal-push.ts`: goal detection, `formatMinute`, `formatScorers`, `pick`, full-time situation; also live-brief-current, team-page-generator.
 - `goal-push-copy.ts`: copy pools for goal, kickoff-soon, HT and FT pushes; via `goal-push.ts`.
+- `var-push.ts`: copy for the goal-ruled-out correction push (`renderVarPush`, `varLine`); match-watcher.
 - `matchday-reminder-copy.ts`: morning "his team plays" copy; matchday-reminder.
 - `cached-fixtures.ts`: upcoming fixtures from our cache; matchday-reminder.
 - `concurrency.ts`: bounded-parallel push fan-out; match-watcher, matchday-reminder, notification-sender.

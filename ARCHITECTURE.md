@@ -144,7 +144,8 @@ There is **no** content → review → send chain in production for pushes. The 
   `fixture_id`, and handles each fixture in isolation so one bad fixture cannot abort the
   tick. It sends **kickoff, goal, half-time and full-time pushes** to the followers of
   both clubs (`sendPlayingTeamPush`), each gated by `_shared/push-tiers.ts`: a goal
-  reaches every tier in every competition; kickoff and half-time need tier 2; early
+  reaches every tier in every competition, and so does its correction when VAR takes it
+  back (`var-correction.ts`: the score must stay below the pushed goal for two polls); kickoff and half-time need tier 2; early
   League Cup and FA Cup rounds get no kickoff or half-time push; semi-finals and finals
   go to everyone. Half-time and full-time pushes end with a line to say. It also fills
   goal scorers (`goal_events`), drives Live Activity start/update/end, and fires

@@ -1,0 +1,90 @@
+{
+  "_about": "The six goals ruled out after a goal push reached her phone (bug hunt 2026-11-03 P-C2, plus Fulham v Newcastle 2026-11-07). Exported read-only 2026-11-11: goal_pushes are the real pipeline_health apns_send rows (target live_goal:*:<fixture>, one per push, UTC), final is the real match_status_state row, final_events its real goal_events. NOT recorded anywhere: the score of each poll and the scorer of a goal that was later ruled out (the stored list is reconciled in the same tick). So `polls` is RECONSTRUCTED: a poll at each real push time with the score that push announced, the lower score on the poll after (Fulham: the real la_send priority-10 row at 15:37:01 shows the score changed back then) and one more poll at that lower score. Ruled-out scorers are therefore unknown (player null) and their copy is the fallback line. A poll's `scorer` is the real scorer from final_events for goals that stood. `minute` is only there so the stored list orders as the feed's would.",
+  "cases": [
+    {
+      "fixture_id": 1557461, "date": "2026-11-07", "home": {"id": "fulham", "name": "Fulham"}, "away": {"id": "newcastle", "name": "Newcastle"},
+      "final": {"home": 1, "away": 1}, "final_markers": ["FT_PUSH", "GOAL_PUSH:0-1", "GOAL_PUSH:1-1", "HT", "HT_PUSH", "LA_START", "PAGE_REFRESH", "PREKICK_PUSH", "TAKE_30", "TAKE_70", "TAKE_FT", "TAKE_HT"],
+      "final_events": [{"side": "away", "player": "Jacob Murphy", "minute": 80}, {"side": "home", "player": "Rodrigo Muniz", "minute": 83}],
+      "goal_pushes": ["2026-11-07T15:36:02Z", "2026-11-07T16:40:04Z", "2026-11-07T16:42:03Z"],
+      "polls": [
+        {"t": "15:35", "home": 0, "away": 0},
+        {"t": "15:36", "home": 0, "away": 1, "minute": 36},
+        {"t": "15:37", "home": 0, "away": 0},
+        {"t": "15:38", "home": 0, "away": 0},
+        {"t": "16:40", "home": 0, "away": 1, "minute": 80, "scorer": "Jacob Murphy"},
+        {"t": "16:41", "home": 0, "away": 1},
+        {"t": "16:42", "home": 1, "away": 1, "minute": 83, "scorer": "Rodrigo Muniz"}
+      ],
+      "corrections": [{"t": "15:38", "score": "0-1", "title": {"fulham": "No goal: Fulham 0-0 Newcastle", "newcastle": "No goal: Newcastle 0-0 Fulham"}, "body": "That goal was ruled out by VAR."}]
+    },
+    {
+      "fixture_id": 1557433, "date": "2026-10-17", "home": {"id": "man_city", "name": "Man City"}, "away": {"id": "ipswich", "name": "Ipswich"},
+      "final": {"home": 3, "away": 2}, "final_markers": ["PREKICK_PUSH", "GOAL_PUSH:1-0", "GOAL_PUSH:1-1", "GOAL_PUSH:2-1", "HT", "HT_PUSH", "GOAL_PUSH:3-1", "GOAL_PUSH:4-1", "GOAL_PUSH:3-2", "FT_PUSH", "PAGE_REFRESH"],
+      "final_events": [{"side": "home", "player": "Phil Foden", "minute": 19}, {"side": "away", "player": "Daizen Maeda", "minute": 21}, {"side": "home", "player": "Erling Haaland", "minute": 34}, {"side": "home", "player": "Erling Haaland", "minute": 69}, {"side": "away", "player": "Zian Flemming", "minute": 90}],
+      "goal_pushes": ["2026-10-17T14:21:10Z", "2026-10-17T14:24:10Z", "2026-10-17T14:38:10Z", "2026-10-17T15:30:25Z", "2026-10-17T15:47:05Z", "2026-10-17T15:52:06Z"],
+      "polls": [
+        {"t": "14:00", "home": 0, "away": 0},
+        {"t": "14:21", "home": 1, "away": 0, "minute": 19, "scorer": "Phil Foden"},
+        {"t": "14:24", "home": 1, "away": 1, "minute": 21, "scorer": "Daizen Maeda"},
+        {"t": "14:38", "home": 2, "away": 1, "minute": 34, "scorer": "Erling Haaland"},
+        {"t": "15:30", "home": 3, "away": 1, "minute": 69, "scorer": "Erling Haaland"},
+        {"t": "15:47", "home": 4, "away": 1, "minute": 84},
+        {"t": "15:48", "home": 3, "away": 1},
+        {"t": "15:49", "home": 3, "away": 1},
+        {"t": "15:52", "home": 3, "away": 2, "minute": 90, "scorer": "Zian Flemming"}
+      ],
+      "corrections": [{"t": "15:49", "score": "4-1", "title": {"man_city": "No goal: Man City 3-1 Ipswich", "ipswich": "No goal: Ipswich 1-3 Man City"}, "body": "That goal was ruled out by VAR."}]
+    },
+    {
+      "fixture_id": 1557448, "date": "2026-10-31", "home": {"id": "bournemouth", "name": "Bournemouth"}, "away": {"id": "leeds", "name": "Leeds"},
+      "final": {"home": 2, "away": 0}, "final_markers": ["FT_PUSH", "GOAL_PUSH:1-0", "GOAL_PUSH:2-0", "GOAL_WAIT:1-0:home", "HT", "HT_PUSH", "PAGE_REFRESH", "PREKICK_PUSH"],
+      "final_events": [{"side": "home", "player": "Francisco Evanilson", "minute": 31}, {"side": "home", "player": "Amine Adli", "minute": 90}],
+      "goal_pushes": ["2026-10-31T15:12:03Z", "2026-10-31T15:33:02Z", "2026-10-31T16:56:04Z"],
+      "polls": [
+        {"t": "15:00", "home": 0, "away": 0},
+        {"t": "15:12", "home": 1, "away": 0, "minute": 12},
+        {"t": "15:14", "home": 0, "away": 0},
+        {"t": "15:15", "home": 0, "away": 0},
+        {"t": "15:33", "home": 1, "away": 0, "minute": 31, "scorer": "Francisco Evanilson"},
+        {"t": "16:56", "home": 2, "away": 0, "minute": 90, "scorer": "Amine Adli"}
+      ],
+      "corrections": [{"t": "15:15", "score": "1-0", "title": {"bournemouth": "No goal: Bournemouth 0-0 Leeds", "leeds": "No goal: Leeds 0-0 Bournemouth"}, "body": "That goal was ruled out by VAR."}]
+    },
+    {
+      "fixture_id": 1557450, "date": "2026-10-31", "home": {"id": "chelsea", "name": "Chelsea"}, "away": {"id": "man_utd", "name": "Man Utd"},
+      "final": {"home": 2, "away": 0}, "final_markers": ["FT_PUSH", "GOAL_PUSH:1-0", "GOAL_PUSH:2-0", "HT", "HT_PUSH", "PAGE_REFRESH", "PREKICK_PUSH"],
+      "final_events": [{"side": "home", "player": "Morgan Rogers", "minute": 50}, {"side": "home", "player": "Cole Palmer", "minute": 64}],
+      "goal_pushes": ["2026-10-31T13:06:01Z", "2026-10-31T13:40:03Z", "2026-10-31T13:54:04Z", "2026-10-31T14:01:07Z"],
+      "polls": [
+        {"t": "12:30", "home": 0, "away": 0},
+        {"t": "13:06", "home": 1, "away": 0, "minute": 36},
+        {"t": "13:08", "home": 0, "away": 0},
+        {"t": "13:09", "home": 0, "away": 0},
+        {"t": "13:40", "home": 1, "away": 0, "minute": 50, "scorer": "Morgan Rogers"},
+        {"t": "13:54", "home": 2, "away": 0, "minute": 64, "scorer": "Cole Palmer"},
+        {"t": "14:01", "home": 3, "away": 0, "minute": 68},
+        {"t": "14:03", "home": 2, "away": 0},
+        {"t": "14:04", "home": 2, "away": 0}
+      ],
+      "corrections": [
+        {"t": "13:09", "score": "1-0", "title": {"chelsea": "No goal: Chelsea 0-0 Man Utd", "man_utd": "No goal: Man Utd 0-0 Chelsea"}, "body": "That goal was ruled out by VAR."},
+        {"t": "14:04", "score": "3-0", "title": {"chelsea": "No goal: Chelsea 2-0 Man Utd", "man_utd": "No goal: Man Utd 0-2 Chelsea"}, "body": "That goal was ruled out by VAR."}
+      ]
+    },
+    {
+      "fixture_id": 1557456, "date": "2026-10-31", "home": {"id": "spurs", "name": "Spurs"}, "away": {"id": "crystal_palace", "name": "Crystal Palace"},
+      "final": {"home": 2, "away": 0}, "final_markers": ["FT_PUSH", "GOAL_PUSH:1-0", "GOAL_PUSH:2-0", "HT", "HT_PUSH", "PAGE_REFRESH", "PREKICK_PUSH"],
+      "final_events": [{"side": "home", "player": "Archie Gray", "minute": 25}, {"side": "home", "player": "Jan Paul van Hecke", "minute": 73}],
+      "goal_pushes": ["2026-10-31T17:56:03Z", "2026-10-31T19:03:03Z", "2026-10-31T19:14:02Z"],
+      "polls": [
+        {"t": "17:30", "home": 0, "away": 0},
+        {"t": "17:56", "home": 1, "away": 0, "minute": 25, "scorer": "Archie Gray"},
+        {"t": "19:03", "home": 2, "away": 0, "minute": 70},
+        {"t": "19:05", "home": 1, "away": 0},
+        {"t": "19:06", "home": 1, "away": 0},
+        {"t": "19:14", "home": 2, "away": 0, "minute": 73, "scorer": "Jan Paul van Hecke"}
+      ],
+      "corrections": [{"t": "19:06", "score": "2-0", "title": {"spurs": "No goal: Spurs 1-0 Crystal Palace", "crystal_palace": "No goal: Crystal Palace 0-1 Spurs"}, "body": "That goal was ruled out by VAR."}]
+    }
+  ]
+}
