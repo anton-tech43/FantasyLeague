@@ -92,6 +92,7 @@ and the notification extension in the archive.
 ## 2026-11-11: 2.4 (20) in TestFlight, bug-hunt fixes
 
 - **Uploaded** 2.4 (20) from e98f71f after the bug hunt (`docs/bug-hunt/BUG_HUNT_2026-11-10.md`, local) and its fixes: quiz Next double-tap gate, answer box scrolls at large text, "Le Fée", clean-sheet tag, plus everything in the 2026-11-10 evening section. gd-reviewer: SHIP.
+- **Uploaded** 2.4 (21) from b6dc396: build 20 plus the four re-rendered stickers (Edward, E. Martínez, D. Phillips, M. Ellborg; Codex PR #40). This is the one to submit.
 - **Live:** server fixes (one favourite per page, manager change nulls the question, scorer tie-break).
 - **Waiting on Anton:** `git push origin fix/hunt-2026-11-10:main` in goaldigger-routines (tenure shapes, position/form checks on team page prose, question guards, post_news enum + 900-char log, "white." rule; 327/327 guard tests). Deploy the VAR correction push: `./scripts/deploy-fn.sh match-watcher live-brief-current matchday-reminder team-page-generator` (all bundle `_shared/push-tiers.ts`/`goal-push.ts`). Title format open: keep "No goal:" first?
 - **Open for Anton:** remove worktree `distracted-hypatia-a88d73` (one untracked plan file). Stickers to re-render: Alysson Edward (Villa #47), Emiliano Martínez (Chelsea GK #1), D. Phillips (Hull GK #12), M. Ellborg (Sunderland GK #31).

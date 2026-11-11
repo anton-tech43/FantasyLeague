@@ -205,11 +205,14 @@ final class LiveActivityManager {
             status: minute > 45 ? "2H" : "1H", elapsed: minute,
             clockStart: Date().timeIntervalSince1970 - Double(minute * 60),
             groupLabel: nil)
+        // `-gdDemoNote "<line>"` puts a live take under the score.
+        var state = snap.contentState
+        if let j = args.firstIndex(of: "-gdDemoNote"), j + 1 < args.count { state.note = args[j + 1] }
         let attributes = MatchActivityAttributes(fixtureId: snap.fixtureId, homeName: "Arsenal",
                                                  awayName: "Leeds", homeFlag: "", awayFlag: "", groupLabel: nil)
         do {
             _ = try Activity.request(attributes: attributes,
-                                     content: ActivityContent(state: snap.contentState, staleDate: nil))
+                                     content: ActivityContent(state: state, staleDate: nil))
         } catch {
             print("gdDemoLiveActivity: \(error)")
         }
