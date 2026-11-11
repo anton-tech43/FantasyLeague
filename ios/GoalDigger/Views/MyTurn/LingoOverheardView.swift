@@ -171,7 +171,7 @@ struct LingoOverheardView: View {
             ForEach(Array(options.options.enumerated()), id: \.offset) { idx, option in
                 MyTurnOptionButton(text: option, index: idx, answer: options.answer,
                                    selected: session.selected, fillsHeight: true,
-                                   missed: session.missed) { picked in
+                                   missed: session.missed) { picked in guard store.tapGate.allow() else { return }
                     // A wrong pick lights red and leaves the card up: she goes
                     // on by finding the right one, which then does not count.
                     // The reveal is a popup drawn by `LingoView`, over this whole
@@ -339,7 +339,7 @@ struct LingoRevealPopup: View {
         MyTurnPopup(verdict: correct ? "Right." : "Got there.",
                     verdictTint: .warmWhite, correct: correct ? true : nil, // no cross over "Got there."
                     exitLabel: last ? "See how you did" : "Next",
-                    exit: { withAnimation(.easeInOut(duration: 0.2)) { store.nextDrillCard() } }) {
+                    exit: { if store.tapGate.allow() { withAnimation(.easeInOut(duration: 0.2)) { store.nextDrillCard() } } }) {
             Text(term.term)
                 .font(.jakarta(20, weight: .bold))
                 .foregroundColor(.warmWhite)

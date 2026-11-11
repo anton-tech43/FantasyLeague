@@ -550,7 +550,7 @@ final class MyTurnStore {
     }
 
     func nextQuestion() {
-        guard var round = state.quizRound else { return }
+        guard var round = state.quizRound, round.selected != nil else { return }
         if round.index + 1 >= round.questionIds.count {
             round.finished = true
             var p = progress(for: round.packId)
@@ -752,6 +752,8 @@ final class MyTurnStore {
     /// is nothing to lose by not playing tomorrow. Four in a row gets her one
     /// line from a friend and then it is gone.
     var streakTick: Int = 0
+    /// A round's Next and options share it: a double tap neither skips nor answers unseen (bug hunt 2026-11-10).
+    @ObservationIgnored var tapGate = TransitionTapGate()
 
     /// One line she has not seen from this category, marked as seen. Returns
     /// nil only when the category is empty (a bad publish, or an old bundle).

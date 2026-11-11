@@ -46,18 +46,27 @@ struct MyTurnPopup<Content: View>: View {
                 .accessibilityHidden(true)
                 .opacity(shown ? 1 : 0)
 
-            MyTurnAnswerBox(verdict: verdict, verdictTint: verdictTint, correct: correct,
-                            exitLabel: exitLabel, exit: exit, popIn: true, content: content)
-                // Grows out of its top edge, where the question was. Reduce
-                // Motion keeps the fade and drops the scale.
-                .scaleEffect(shown || reduceMotion ? 1 : 0.85, anchor: .top)
-                .opacity(shown ? 1 : 0)
-                .padding(.horizontal, Layout.screenPadding)
-                .shadow(color: .black.opacity(0.4), radius: 24, y: 8)
-                // Clears the "My Turn" title and the module tabs so the card lands
-                // roughly where the round's line and question sit, on any device
-                // (the offset is below the chrome, not a fixed screen position).
-                .padding(.top, 96)
+            // Scrolls only when it does not fit: at the accessibility sizes a
+            // long answer pushed Next under the tab bar and she was stuck (bug
+            // hunt 2026-11-10). At the default size nothing moves.
+            ScrollView {
+                MyTurnAnswerBox(verdict: verdict, verdictTint: verdictTint, correct: correct,
+                                exitLabel: exitLabel, exit: exit, popIn: true, content: content)
+                    // Grows out of its top edge, where the question was. Reduce
+                    // Motion keeps the fade and drops the scale.
+                    .scaleEffect(shown || reduceMotion ? 1 : 0.85, anchor: .top)
+                    .opacity(shown ? 1 : 0)
+                    .padding(.horizontal, Layout.screenPadding)
+                    .shadow(color: .black.opacity(0.4), radius: 24, y: 8)
+                    // Clears the "My Turn" title and the module tabs so the card lands
+                    // roughly where the round's line and question sit, on any device
+                    // (the offset is below the chrome, not a fixed screen position).
+                    .padding(.top, 96)
+                    // Room to scroll Next clear of the floating tab bar.
+                    .padding(.bottom, 110)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
         }
         // Everything behind it is untouchable to VoiceOver as well as to her
         // thumb, and the escape gesture is the button rather than a way round

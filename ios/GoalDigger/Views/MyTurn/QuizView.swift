@@ -381,7 +381,7 @@ struct QuizView: View {
             ForEach(Array(q.options.enumerated()), id: \.offset) { idx, option in
                 MyTurnOptionButton(text: option, index: idx, answer: q.answer,
                                    selected: reviewing == nil ? round.selected : round.picks[safe: v]) { picked in
-                    guard reviewing == nil else { return }
+                    guard reviewing == nil, store.tapGate.allow() else { return }
                     store.answer(picked, correct: picked == q.answer, questionId: q.id)
                 }
             }
@@ -426,7 +426,7 @@ struct QuizView: View {
                 verdictTint: .warmWhite,
                 correct: correct,
                 exitLabel: round.index + 1 >= round.questionIds.count ? "See the score" : "Next",
-                exit: { store.nextQuestion() }
+                exit: { if store.tapGate.allow() { store.nextQuestion() } }
             ) {
                 QuizAnswerContent(q: q, correct: correct, sheetPlayer: $sheetPlayer)
             }
