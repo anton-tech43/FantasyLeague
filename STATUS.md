@@ -89,18 +89,14 @@ and the notification extension in the archive.
 - In the next build: crests per goal on After; Spartan Black + Jakarta only (Cormorant removed, no italics in the boxes); stickers fade at the bottom and 132 got the top of their outline back (`tools/portraits/cap_top_outline.py`), four wrong stickers removed; quiz answer box restyled, Previous/Next review; the seven words open on two about the game; sayings name the opponent (`lineTemplate`); "Ask him:" on the manager card, bigger portrait; Likely loss on Before; Out chip in "Get to know"; calendar label on two rows; Coming up header stays put; onboarding How it works rewritten.
 - Before the next build: publish the My Turn content (`lingo.json` 2026-11-10.1 carries the templates) and run bug-hunt.
 
-## In flight, paused 2026-11-10 late: pick up here
+## 2026-11-11: 2.4 (20) in TestFlight, bug-hunt fixes
 
-Bug hunt for 2.4 (20) done (report local: `docs/bug-hunt/BUG_HUNT_2026-11-10.md`, 7 MEDIUM, no HIGH). Anton accepted fixing all of it. State:
-
-- **Done and live:** server fixes f4faa6c (one favourite per page via `verdictSide`, manager change nulls `question`, scorer tie-break), team-page-generator deployed. `.gitignore` (5259de4). Wrong stickers removed: Chelsea Martínez (bbba8b3); Lindelöf restored (7f5bbcb, Anton: it is him).
-- **Built by agents, NOT integrated yet** (review each commit with `git show`, cherry-pick onto `claude/feature-planning-1q4m3p`, then remove the worktree, which holds a copied Configuration.xcconfig):
-  1. App fixes, branch `worktree-agent-a7202de65d0bbddd1`: committed 93c665f (build 20), da6d9f1 (`{oppStar}` keeps "Le Fée"), 447ee03 (clean-sheet tag window). The agent died on a network error before committing the quiz Next double-tap guard and the popup scrolling at AXL: check the worktree for uncommitted work (`git -C <worktree> status`), else rebuild those two (findings app/quiz/double-tap-next, app/myturn-popup/next-off-screen-at-axl).
-  2. VAR "goal ruled out" correction push (Anton approved): DONE as c51c78a on `worktree-agent-ad5556f0d5a562906`, check.sh green, verify-push-rules 23 OK, 13 tests over the six real cases (one correction each). Title "No goal: Fulham 0-0 Newcastle", body "<Name>'s goal was ruled out by VAR." or "That goal…" (Anton: keep the "No goal:" prefix?). Needs review (gd-reviewer), then deploy match-watcher plus every importer of `_shared/push-tiers.ts`/`goal-push.ts` (`deno info`).
-  3. Routine fixes, routines repo branch `fix/hunt-2026-11-10`: manager_question tenure shapes, position/form checks on team page prose, empty/premise guards, post_news rejection log + emotional_context enum, "white." headline rule. Review, `bash test_guards.sh`, then `git push origin fix/hunt-2026-11-10:main`.
-- **Then:** `./scripts/check.sh`, gd-reviewer on the whole diff since 2a17f92, gd-ui-check on the quiz popup, build and upload 2.4 (20).
-- **Open for Anton:** remove worktree `distracted-hypatia-a88d73` (one untracked plan file; branch `claude/nifty-ride-5adaf5` with 20 unmerged commits stays). Stickers to re-render: Alysson Edward (Villa, midfielder #47), Emiliano Martínez (Chelsea GK #1), D. Phillips (Hull GK #12), M. Ellborg (Sunderland GK #31).
-- **Watch:** the first match after the match-watcher split is 2026-11-21 (no match has run it yet): read that day's first `watch` row and `fixtureErrors`; FT push text vs After card; `call_outcomes` on the new last_match cards.
+- **Uploaded** 2.4 (20) from e98f71f after the bug hunt (`docs/bug-hunt/BUG_HUNT_2026-11-10.md`, local) and its fixes: quiz Next double-tap gate, answer box scrolls at large text, "Le Fée", clean-sheet tag, plus everything in the 2026-11-10 evening section. gd-reviewer: SHIP.
+- **Live:** server fixes (one favourite per page, manager change nulls the question, scorer tie-break).
+- **Waiting on Anton:** `git push origin fix/hunt-2026-11-10:main` in goaldigger-routines (tenure shapes, position/form checks on team page prose, question guards, post_news enum + 900-char log, "white." rule; 327/327 guard tests). Deploy the VAR correction push: `./scripts/deploy-fn.sh match-watcher live-brief-current matchday-reminder team-page-generator` (all bundle `_shared/push-tiers.ts`/`goal-push.ts`). Title format open: keep "No goal:" first?
+- **Open for Anton:** remove worktree `distracted-hypatia-a88d73` (one untracked plan file). Stickers to re-render: Alysson Edward (Villa #47), Emiliano Martínez (Chelsea GK #1), D. Phillips (Hull GK #12), M. Ellborg (Sunderland GK #31).
+- **Low notes left:** a correction can follow a goal push whose send failed after its marker was claimed (rare, still true); iOS surname particles lack El/Dos/Del/Mc.
+- **Watch** 2026-11-21, the first match on the split match-watcher: the first `watch` row, `fixtureErrors`, FT push vs After card, `call_outcomes`, any VAR correction.
 
 ## Paused, and why
 
