@@ -23,7 +23,7 @@ Import: `python3 tools/portraits/import.py <zip> aston_villa`
 | 13 | M. Ruggeri | Defender | 203 | bw-aston_villa-ruggeri | — |
 | 18 | T. Abraham | Attacker | 177 | bw-aston_villa-abraham | — |
 | 26 | L. Bogarde | Defender | 152 | bw-aston_villa-bogarde | — |
-| 47 | Alysson Edward | Attacker | 143 | bw-aston_villa-edward | removed 2026-11-10: the sticker was a goalkeeper, recut before importing |
+| 47 | Alysson Edward | Attacker | 143 | bw-aston_villa-edward | yes |
 | 44 | J. Manzambi | Midfielder | 125 | bw-aston_villa-manzambi | — |
 | 19 | I. Mbaye | Attacker | 97 | bw-aston_villa-mbaye | — |
 | 4 | T. Harwood-Bellis | Defender | 90 | bw-aston_villa-harwood-bellis | — |
