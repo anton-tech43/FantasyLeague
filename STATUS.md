@@ -2,7 +2,7 @@
 
 What is true on **2026-11-04**. How it works: [ARCHITECTURE.md](./ARCHITECTURE.md). Known issues: [AUDIT_FINDINGS.md](./AUDIT_FINDINGS.md). Rules for anyone working here, agents included: [CLAUDE.md](./CLAUDE.md). Keep this file to one page; history goes to git.
 
-## Live on the App Store: 2.2 (12)
+## Before that: 2.2 (12)
 
 - Released 2026-09-19 (Apple's lookup feed). Free, no in-app purchase. iPhone, iOS 17+.
 - Scope: the 20 Premier League clubs, up to two followed per device. Matches covered in the Premier League, Champions League, Europa League, Conference League, League Cup and FA Cup. The World Championship is retired (countries inactive, `CountryFollowing.isEnabled = false`).
@@ -15,9 +15,13 @@ What is true on **2026-11-04**. How it works: [ARCHITECTURE.md](./ARCHITECTURE.m
   - the 2026-10-04 backend QA fixes (migration 129: payload caps, registration rate limits, retention sweeps), and the server functions' caller check narrowed to the cron key and the service key (2026-10-07).
 - Known in 2.2, fixed in 2.3: changing "Your Mode" in Settings never reaches the server, so push volume does not change.
 
-## In App Store review: 2.3 (16)
+## In App Store review: 2.4 (21)
 
-Submitted 2026-10-07 (builds 13 to 16 went to TestFlight from 2026-09-30).
+Submitted 2026-11-14, manual release. Privacy label updated (Product Interaction and Device ID: tracking yes, not linked), carrd policy updated, new screenshots and search asset (`goaldigger-marketing/.../concepts/appstore/`). On approval: release, then switch the ad set's goal to `activated`.
+
+## Live on the App Store: 2.3 (16)
+
+App Store Connect shows it Ready for Distribution (checked 2026-11-14). Submitted 2026-10-07 (builds 13 to 16 went to TestFlight from 2026-09-30).
 
 - **Pre-game** in My Turn, opened once per new fixture: "Get to know {opponent}" (a two-option quiz), "7 words for the game" (an Overheard round) and "Prepare some sayings for the game" (a slip of up to seven lines, marked "came up" after full time).
 - Lingo: Overheard rounds with two options, plus a 158-word dictionary.
