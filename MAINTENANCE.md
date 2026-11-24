@@ -91,7 +91,7 @@ Goal: is the backend actually serving the app, and will it keep serving until Fr
 | A1 | Backend serving | `./scripts/db-health.sh` (or the `db-health-check` skill) | all layers OK | `RUNBOOK.md`, `DB_BASICS.md`; **push** |
 | A2 | pg_cron healthy | `cron.job_run_details` failures last 72h; no "job startup timeout" | no failed/looping jobs | see `project_db_maintenance` note; **auto-fix A3 first** |
 | A3 | pg_net bloat | row count of `net._http_response` | not growing unbounded | **AUTO-FIX**: truncate it (unlogged log table; this is the known cause of "job startup timeout" that starves pg_cron). Log rows removed. |
-| A4 | Routines producing | latest `content_items` per source (gd-news, gd-insider, gd-season-state, gd-saturday-quiz, gd-matchday) | each within its cadence window | a stale routine → **push** (its own repo is `anton-tech43/goaldigger-routines`; do not fix here) |
+| A4 | Routines producing | per-source table/column (below) | each within its cadence window | a stale routine → **push** (its own repo is `anton-tech43/goaldigger-routines`; do not fix here) |
 | A5 | Push contract | `./scripts/verify-push-eligible.sh` **and** `./scripts/verify-push-rules.sh` | both exit 0 | a push-eligible violation → **push**; a push-rules drift means someone changed a notification without updating `PUSH_RULES.md` — fix the page, it is a one-line edit |
 | A6 | API balance sanity | is `team-page-generator` failing with IDLE_TIMEOUT? | function healthy or idle | IDLE_TIMEOUT pattern = **balance depleted, not broken** (`BACKFILL_RULES.md`). Do NOT refire. **Push.** |
 | A7 | Secret hygiene | `./scripts/pre-commit-secret-scan.sh`; `ls .claude/worktrees/` | clean; no stray worktrees holding `.env` | remove abandoned worktrees; **push** if a secret leaked |
@@ -116,6 +116,33 @@ its findings go to `pipeline_health`, which nothing reads.
 
 Anything in A1/A2/A3 that is a deterministic, reversible cleanup → auto-fix and log.
 Anything that needs a human decision or is outside this repo → push.
+
+**A4 per-source lookup** (found 2026-11-24 — `content_items` has no `source` column,
+only `type`, which trips up anyone reaching for `WHERE source = 'gd-news'`):
+
+| Source | Table.column | Notes |
+|---|---|---|
+| gd-news | `content_items.type = 'news'`, order by `created_at` | |
+| gd-matchday | `content_items.type = 'matchday'`, `match_id` ties to `match_status_state.fixture_id` | cross-check against `match_status_state` where `status='FT'` and `fired_finished_at` is recent — one row per team per fixture is expected |
+| sunday_brief | `content_items.type = 'sunday_brief'` | weekly, not daily |
+| gd-insider | `team_insider_items.created_at` | |
+| gd-season-state | `team_season_state.generated_at`, one row per `team_id` | filter to `teams.is_active = true` before judging staleness — the table still carries ~50 stale rows for inactive/retired (relegated clubs + WC countries) entities that are *supposed* to stop refreshing |
+| gd-saturday-quiz | `saturday_quiz_items.published_at` | weekly (Saturday), one row per team per week |
+
+**Known bug (found 2026-11-24, unfixed): `unique_matchday_content` collision.**
+`content_items`' unique constraint is `(team_id, match_id)` with no `type` in the key
+(migration 001). But both a same-day `news` preview and the post-match `matchday` recap
+write into that same key for a given fixture — whichever posts second for a (team,
+match) pair gets a silent `HTTP 409` (`duplicate key value violates unique constraint
+"unique_matchday_content"`) that nothing currently surfaces. Low frequency (~5 times
+since 2026-11-04 as of this writing, roughly weekly) but user-visible: a followed team's
+recap or news post just never appears, with no red anywhere else. Detect with:
+`pipeline_health` where `http_status = 409` and `response_excerpt ilike
+'%unique_matchday_content%'`, `created_at` since the last run. This is a schema/routine
+design gap spanning this repo (the constraint) and `goaldigger-routines` (the posting
+logic) — **push, don't fix autonomously**; the likely correct fix (add `type` to the
+unique constraint, or have the losing writer retry under a disambiguated key) is a human
+call, not a mechanical backfill.
 
 ---
 
