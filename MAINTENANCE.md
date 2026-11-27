@@ -63,12 +63,13 @@ raw SQL session. They do **not** cover anything in `cron.*`, `pg_stat_activity`,
 fallback and stay blocked until a human adds the pooler host to this environment's allowed
 network egress (environment settings → Network access).
 
-**Same allowlist blocks `media.api-sports.io` (confirmed 2026-10-09).** The player/manager
-photo CDN used for the placeholder-checksum check (`DATA_SOURCES.md`'s hash table, skill
-§3/3a) gets `CONNECT tunnel failed, response 403` from the agent proxy — not a bad URL, the
-same network policy as the pooler block above. That check is currently un-runnable from
-`gd-env` until a human adds the host to the allowlist; Pass B should report it as skipped,
-not silently pass it.
+**`media.api-sports.io` access has flipped state twice.** Blocked from `gd-env` on
+2026-10-06/09 (`CONNECT tunnel failed, response 403`, same network policy as the pooler
+block above), it answered HTTP 200 on every request during the 2026-11-27 run (12
+manager photos + 60 sampled player photos, all fetched cleanly) — the allowlist appears
+to have been widened since. **Don't assume either state**: test it each run (a handful of
+plain HTTPS GETs) before deciding whether to run or skip the photo-placeholder check
+(`DATA_SOURCES.md`'s hash table, skill §3/3a), and report whichever state you found.
 
 **PostgREST's 1000-row page cap can silently truncate a per-run pull (first seen
 2026-10-09).** A `select` with no per-team filter on a table with >1000 rows (e.g.
