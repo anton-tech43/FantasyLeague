@@ -114,12 +114,15 @@ export function notableLineup(input: NotableInput): Notable | null {
       const onBench = bench ? new Set(bench) : null;
       const benched = out.filter((r) => !onBench || onBench.has(r.api_player_id)).map((r) => shownName(r, r.name));
       const missingRows = out.filter((r) => onBench && !onBench.has(r.api_player_id));
-      const missing = missingRows.map((r) => {
-        const why = reasons?.get(r.api_player_id);
-        return why ? `${shownName(r, r.name)} (${why})` : shownName(r, r.name);
-      });
-      // "even" is the surprise of no reason; with one, it is just the news.
-      const even = missingRows.slice(0, 2).some((r) => reasons?.has(r.api_player_id)) ? "" : "even ";
+      // Reasons only when every man the line names has one: "Saliba and Rice
+      // (knee injury)" reads as both injured. "even" is the surprise of no
+      // reason; with one, it is just the news.
+      const shown = missingRows.slice(0, benched.length === 0 ? 2 : 1);
+      const withWhy = shown.length > 0 && shown.every((r) => reasons?.has(r.api_player_id));
+      const missing = missingRows.map((r) =>
+        withWhy && reasons?.get(r.api_player_id) ? `${shownName(r, r.name)} (${reasons.get(r.api_player_id)})` : shownName(r, r.name)
+      );
+      const even = withWhy ? "" : "even ";
       const isAre = (n: string[], one: string, many: string) => n.length === 1 ? one : many;
       let line: string;
       if (missing.length === 0) {
@@ -181,13 +184,14 @@ export function plainReason(reason: string | null | undefined): string | null {
   const r = (reason ?? "").trim();
   if (/card|suspen/i.test(r)) return "suspended";
   if (/^illness$/i.test(r)) return "ill";
-  if (/^coach's decision$/i.test(r)) return "dropped";
   if (/^rest$/i.test(r)) return "rested";
   if (/^knock$/i.test(r)) return "a knock";
-  if (/^injury$/i.test(r)) return "injured";
-  if (/injury|strain|problem|bruise|knee|ankle|contusion|concussion|wound|surgery|operation|broken|sprain/i.test(r)) {
-    return r.toLowerCase();
-  }
+  if (/^concussion$/i.test(r)) return "concussion";
+  // "Shoulder Injury", "Abdominal Strain", "Thigh Problems": the body part is
+  // the news. Anything else medical ("Jumpers Knee", "Operation", "Wound")
+  // reads oddly in brackets, so it is just injured.
+  if (/^\w+( \w+)? (injury|strain|problems?)$/i.test(r)) return r.toLowerCase();
+  if (/injur|knee|ankle|contusion|wound|surgery|operation|broken|sprain|bruise/i.test(r)) return "injured";
   return null;
 }
 
@@ -196,10 +200,12 @@ export function plainReason(reason: string | null | undefined): string | null {
 /// Arsenal v City (2026-11-29) and started. The payload holds every fixture of
 /// the season, so filter to this one (DATA_SOURCES.md, injuries).
 export function injuryReasons(payload: unknown, fixtureId: number): Map<number, string> {
-  const rows = (Array.isArray(payload) ? payload : (payload as { response?: unknown })?.response) as
-    Array<{ player?: { id?: number; type?: string; reason?: string }; fixture?: { id?: number } }> | undefined;
+  const raw = Array.isArray(payload) ? payload : (payload as { response?: unknown })?.response;
+  // A shape we do not expect costs the reason, never the lineup step.
+  const rows = (Array.isArray(raw) ? raw : []) as
+    Array<{ player?: { id?: number; type?: string; reason?: string }; fixture?: { id?: number } }>;
   const out = new Map<number, string>();
-  for (const row of rows ?? []) {
+  for (const row of rows) {
     if (row.fixture?.id !== fixtureId || row.player?.type !== "Missing Fixture" || typeof row.player.id !== "number") continue;
     const why = plainReason(row.player.reason);
     if (why) out.set(row.player.id, why);

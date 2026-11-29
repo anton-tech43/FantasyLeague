@@ -128,6 +128,15 @@ Deno.test("Arsenal v Dortmund (2026-11-24): a man missing with a feed reason get
 });
 
 Deno.test("plainReason: cards are suspensions, unclear reasons say nothing", () => {
-  assertEquals(["Red Card", "Yellow Cards", "Illness", "Coach's decision", "Knock", "Hamstring Injury", "Inactive", "Loan agreement", "Lacking Match Fitness", null]
-    .map(plainReason), ["suspended", "suspended", "ill", "dropped", "a knock", "hamstring injury", null, null, null, null]);
+  assertEquals(["Red Card", "Yellow Cards", "Illness", "Knock", "Hamstring Injury", "Achilles Tendon Injury", "Jumpers Knee", "Operation", "Injury",
+    "Coach's decision", "Inactive", "Loan agreement", "Lacking Match Fitness", null].map(plainReason),
+    ["suspended", "suspended", "ill", "a knock", "hamstring injury", "achilles tendon injury", "injured", "injured", "injured", null, null, null, null, null]);
+  assertEquals(injuryReasons({ response: { not: "an array" } }, 1).size, 0);
+});
+
+Deno.test("two missing, one reason: no reasons at all, so neither looks injured", () => {
+  const xi = xiOf([1, 2, 12, 4, 5, 6, 7, 8, 13, 10, 11]); // 3 and 9 out, neither on the bench
+  const reasons = new Map([[9, "knee injury"]]);
+  const n = notableLineup({ xi, squad, leaguePlayed: 9, previousXI: base, lastRole: roles, opponent: "Spurs", bench: [], reasons });
+  assertEquals(n?.line, "3 and 9 aren't even in the squad against Spurs.");
 });
