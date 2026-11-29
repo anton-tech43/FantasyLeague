@@ -1,6 +1,7 @@
 // match-watcher/lineup.ts — the pre-kickoff lineup dry run.
 
 import {
+  injuryReasons,
   type LineupPlayer,
   type Notable,
   notableLineup,
@@ -81,11 +82,15 @@ export async function lineupDryRun(
     let note: Notable | null = null;
     if (ourClubApiIds.has(teamApiId)) {
       const teamId = teamIdMap.get(teamApiId);
-      const [{ data: squad }, { data: prev }] = await Promise.all([
+      // Why a man is missing: the injuries feed data-fetcher stores every 2h.
+      // No API call here; an unreadable row only costs the reason.
+      const [{ data: squad }, { data: prev }, { data: inj }] = await Promise.all([
         supabase.from("players").select("api_player_id, name, known_as, league_starts, captain, position, in_official_squad")
           .eq("team_id", teamId ?? ""),
         supabase.from("fixture_lineups").select("xi, league_id").eq("team_api_id", teamApiId)
           .order("fetched_at", { ascending: false }).limit(5),
+        supabase.from("raw_fetch_logs").select("data").eq("source", "api_football_injuries")
+          .eq("team_id", teamId ?? "").order("fetched_at", { ascending: false }).limit(1),
       ]);
       const rows = ((squad ?? []) as Array<SquadRow & { in_official_squad?: boolean | null }>)
         .filter((r) => r.in_official_squad !== false);
@@ -102,6 +107,7 @@ export async function lineupDryRun(
         xi, squad: rows, leaguePlayed, lastRole, opponent,
         previousXI: prevLeague ? (prevLeague.xi as LineupPlayer[]).map((p) => p.id) : null,
         bench: toPlayers(side.substitutes).map((p) => p.id),
+        reasons: injuryReasons(inj?.[0]?.data, fixtureId),
       });
       await supabase.from("pipeline_health").insert({
         team_id: teamId ?? null,

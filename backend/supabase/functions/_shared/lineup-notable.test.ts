@@ -1,5 +1,5 @@
 import { assertEquals } from "https://deno.land/std@0.177.0/testing/asserts.ts";
-import { bodyForDevice, type LineupPlayer, notableLineup, type Role, rolesFromGrid, type SquadRow, withLineupNotes } from "./lineup-notable.ts";
+import { bodyForDevice, injuryReasons, type LineupPlayer, notableLineup, plainReason, type Role, rolesFromGrid, type SquadRow, withLineupNotes } from "./lineup-notable.ts";
 
 // A 4-3-3: GK, RB LCB RCB LB, three mids, three forwards. Ids 1..11.
 const grid = ["1:1", "2:4", "2:3", "2:2", "2:1", "3:3", "3:2", "3:1", "4:3", "4:2", "4:1"];
@@ -107,4 +107,27 @@ Deno.test("kickoff push: a lineup line replaces only its own side's body, never 
   assertEquals(bodyForDevice(["chelsea"], "arsenal", "spurs", b, derby), null);
   // Every other push passes no derby map and is unchanged: home's body for both.
   assertEquals(bodyForDevice(["spurs", "arsenal"], "arsenal", "spurs", bodies), { side: "arsenal", body: bodies.arsenal });
+});
+
+Deno.test("Arsenal v Dortmund (2026-11-24): a man missing with a feed reason gets it, without 'even'", () => {
+  const xi = xiOf([1, 2, 12, 4, 5, 6, 7, 8, 9, 10, 11]);
+  // The stored /injuries payload: other fixtures and "Questionable" never count.
+  const payload = { response: [
+    { player: { id: 3, type: "Missing Fixture", reason: "Shoulder Injury" }, fixture: { id: 1635611 } },
+    { player: { id: 3, type: "Questionable", reason: "Shoulder Injury" }, fixture: { id: 1557477 } },
+    { player: { id: 9, type: "Missing Fixture", reason: "Transfer negotiations" }, fixture: { id: 1635611 } },
+  ] };
+  const reasons = injuryReasons(payload, 1635611);
+  assertEquals([...reasons], [[3, "shoulder injury"]]);
+  assertEquals(injuryReasons(payload, 1557477).size, 0);
+  const n = notableLineup({ xi, squad, leaguePlayed: 9, previousXI: base, lastRole: roles, opponent: "Borussia Dortmund", bench: [13], reasons });
+  assertEquals(n?.line, "3 (shoulder injury) isn't in the squad against Borussia Dortmund.");
+  // No reason in the feed: the line is today's, word for word.
+  const none = notableLineup({ xi, squad, leaguePlayed: 9, previousXI: base, lastRole: roles, opponent: "Manchester City", bench: [13], reasons: new Map() });
+  assertEquals(none?.line, "3 isn't even in the squad against Manchester City.");
+});
+
+Deno.test("plainReason: cards are suspensions, unclear reasons say nothing", () => {
+  assertEquals(["Red Card", "Yellow Cards", "Illness", "Coach's decision", "Knock", "Hamstring Injury", "Inactive", "Loan agreement", "Lacking Match Fitness", null]
+    .map(plainReason), ["suspended", "suspended", "ill", "dropped", "a knock", "hamstring injury", null, null, null, null]);
 });

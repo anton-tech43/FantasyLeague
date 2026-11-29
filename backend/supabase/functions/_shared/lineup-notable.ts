@@ -47,6 +47,10 @@ export interface NotableInput {
   bench?: number[] | null;
   /// Each player's role in the last lineup we stored, for men not in this one.
   lastRole: Map<number, Role>;
+  /// Why a man is out of this match, in her words, from the injuries feed
+  /// (injuryReasons). Only a man missing from the squad gets one; no entry
+  /// means no reason, never a guess.
+  reasons?: Map<number, string>;
   opponent: string;
 }
 
@@ -91,7 +95,7 @@ function list(names: string[]): string {
 }
 
 export function notableLineup(input: NotableInput): Notable | null {
-  const { xi, squad, leaguePlayed, previousXI, lastRole, opponent, bench } = input;
+  const { xi, squad, leaguePlayed, previousXI, lastRole, opponent, bench, reasons } = input;
   if (xi.length !== 11) return null;
   const inXI = new Set(xi.map((p) => p.id));
   const roles = rolesFromGrid(xi);
@@ -109,7 +113,13 @@ export function notableLineup(input: NotableInput): Notable | null {
     if (out.length > 0) {
       const onBench = bench ? new Set(bench) : null;
       const benched = out.filter((r) => !onBench || onBench.has(r.api_player_id)).map((r) => shownName(r, r.name));
-      const missing = out.filter((r) => onBench && !onBench.has(r.api_player_id)).map((r) => shownName(r, r.name));
+      const missingRows = out.filter((r) => onBench && !onBench.has(r.api_player_id));
+      const missing = missingRows.map((r) => {
+        const why = reasons?.get(r.api_player_id);
+        return why ? `${shownName(r, r.name)} (${why})` : shownName(r, r.name);
+      });
+      // "even" is the surprise of no reason; with one, it is just the news.
+      const even = missingRows.slice(0, 2).some((r) => reasons?.has(r.api_player_id)) ? "" : "even ";
       const isAre = (n: string[], one: string, many: string) => n.length === 1 ? one : many;
       let line: string;
       if (missing.length === 0) {
@@ -119,7 +129,7 @@ export function notableLineup(input: NotableInput): Notable | null {
           : `${list(b)} ${isAre(b, "isn't", "aren't")} starting against ${opponent}. Ask him why.`;
       } else if (benched.length === 0) {
         const m = missing.slice(0, 2);
-        line = `${list(m)} ${isAre(m, "isn't", "aren't")} even in the squad against ${opponent}.`;
+        line = `${list(m)} ${isAre(m, "isn't", "aren't")} ${even}in the squad against ${opponent}.`;
       } else {
         line = `${benched[0]} is on the bench and ${missing[0]} isn't in the squad against ${opponent}.`;
       }
@@ -162,6 +172,39 @@ export function notableLineup(input: NotableInput): Notable | null {
     }
   }
   return null;
+}
+
+/// Plain words for API-Football's injury reasons. Anything not listed
+/// (Inactive, Loan agreement, Transfer negotiations, Off the roster, Lacking
+/// Match Fitness, ...) gives null: the line then says nothing about why.
+export function plainReason(reason: string | null | undefined): string | null {
+  const r = (reason ?? "").trim();
+  if (/card|suspen/i.test(r)) return "suspended";
+  if (/^illness$/i.test(r)) return "ill";
+  if (/^coach's decision$/i.test(r)) return "dropped";
+  if (/^rest$/i.test(r)) return "rested";
+  if (/^knock$/i.test(r)) return "a knock";
+  if (/^injury$/i.test(r)) return "injured";
+  if (/injury|strain|problem|bruise|knee|ankle|contusion|concussion|wound|surgery|operation|broken|sprain/i.test(r)) {
+    return r.toLowerCase();
+  }
+  return null;
+}
+
+/// Player id → plain reason for one fixture, from the newest stored
+/// /injuries payload. "Missing Fixture" only: Raya was "Questionable" for
+/// Arsenal v City (2026-11-29) and started. The payload holds every fixture of
+/// the season, so filter to this one (DATA_SOURCES.md, injuries).
+export function injuryReasons(payload: unknown, fixtureId: number): Map<number, string> {
+  const rows = (Array.isArray(payload) ? payload : (payload as { response?: unknown })?.response) as
+    Array<{ player?: { id?: number; type?: string; reason?: string }; fixture?: { id?: number } }> | undefined;
+  const out = new Map<number, string>();
+  for (const row of rows ?? []) {
+    if (row.fixture?.id !== fixtureId || row.player?.type !== "Missing Fixture" || typeof row.player.id !== "number") continue;
+    const why = plainReason(row.player.reason);
+    if (why) out.set(row.player.id, why);
+  }
+  return out;
 }
 
 /// LOCK-02-14: the T−25 kickoff-soon bodies with each side's lineup line
