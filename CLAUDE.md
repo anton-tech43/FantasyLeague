@@ -28,7 +28,7 @@ If you're the AI assistant reading this: when a user asks for a "backfill" or "r
 **Before adding, widening or un-pausing any notification, read `/PUSH_RULES.md`.**
 It is the only page that holds the whole picture: every path that can reach a lock
 screen, who gets it and why; the six things we publish and deliberately never
-announce; and the seven reasons a finished card is downgraded to feed-only.
+announce; and the eight reasons a finished card is downgraded to feed-only.
 
 The default is silence. A push is the only thing in this product that takes her
 attention without being asked, so it has to earn its place against a specific
