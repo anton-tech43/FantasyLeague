@@ -70,6 +70,17 @@ same network policy as the pooler block above. That check is currently un-runnab
 `gd-env` until a human adds the host to the allowlist; Pass B should report it as skipped,
 not silently pass it.
 
+**Two diagnostic RPCs extend the REST fallback into a reduced-scope A2 (found 2026-12-01).**
+`rpc/get_cron_startup_health()` (migration 132) returns `startup_timeouts_1h`,
+`other_failures_1h`, `runs_1h`, and the slowest job — a 1-hour window only, no param for a
+longer one, but it is exactly the "job startup timeout" symptom A2/A3 care about.
+`rpc/get_pipeline_diagnostics()` (migrations 029/036) lists the active app-facing cron jobs
+and a sample of recent `net._http_response` rows. Neither covers the full 72h history
+`cron.job_run_details` would give, and neither lists the maintenance-only cron jobs from
+migration 104 below (`pgnet_response_vacuum*`, the retention sweeps) — their absence from
+`get_pipeline_diagnostics()`'s job list is not evidence they were unscheduled, just that this
+RPC's scope is the app's own jobs.
+
 **PostgREST's 1000-row page cap can silently truncate a per-run pull (first seen
 2026-10-09).** A `select` with no per-team filter on a table with >1000 rows (e.g.
 `players`, 1822 rows across all entities) returns only the first page with no error —
@@ -90,8 +101,16 @@ Goal: is the backend actually serving the app, and will it keep serving until Fr
 |---|-------|------------------|------------------|--------|
 | A1 | Backend serving | `./scripts/db-health.sh` (or the `db-health-check` skill) | all layers OK | `RUNBOOK.md`, `DB_BASICS.md`; **push** |
 | A2 | pg_cron healthy | `cron.job_run_details` failures last 72h; no "job startup timeout" | no failed/looping jobs | see `project_db_maintenance` note; **auto-fix A3 first** |
-| A3 | pg_net bloat | row count of `net._http_response` | not growing unbounded | **AUTO-FIX**: truncate it (unlogged log table; this is the known cause of "job startup timeout" that starves pg_cron). Log rows removed. |
-| A4 | Routines producing | latest `content_items` per source (gd-news, gd-insider, gd-season-state, gd-saturday-quiz, gd-matchday) | each within its cadence window | a stale routine → **push** (its own repo is `anton-tech43/goaldigger-routines`; do not fix here) |
+| A3 | pg_net bloat | row count of `net._http_response` | not growing unbounded | **Superseded 2026-09 (migration 104)**: a scheduled `VACUUM (ANALYZE)` 4x/day (`pgnet_response_vacuum`) plus a weekly `VACUUM (FULL, ANALYZE)` (`pgnet_response_vacuum_full`) now prevent the bloat automatically — there is no longer a manual TRUNCATE step to run here. In `gd-env` this is also unmeasurable directly (`net` schema, no REST exposure, raw SQL blocked); use `get_cron_startup_health()`'s `startup_timeouts_1h` as a 1h symptom proxy instead. |
+| A4 | Routines producing | latest row per routine's own table (see below), each within its cadence window | each within its cadence window | a stale routine → **push** (its own repo is `anton-tech43/goaldigger-routines`; do not fix here) |
+
+**A4 detail (no `content_items.source` column exists — found 2026-12-01):** check each
+routine against its own table, not a shared column: gd-news → `content_items` where
+`type='news'`; gd-insider → `team_insider_items.created_at`; gd-season-state →
+`team_season_state.generated_at`; gd-saturday-quiz → `saturday_quiz_items.published_at`
+(weekly, Saturday); gd-matchday → `content_items` where `type='matchday'`, cross-checked
+against `match_status_state` (event-driven via match-watcher, so "stale" only means no
+finished fixture has gone uncovered, not a fixed cadence).
 | A5 | Push contract | `./scripts/verify-push-eligible.sh` **and** `./scripts/verify-push-rules.sh` | both exit 0 | a push-eligible violation → **push**; a push-rules drift means someone changed a notification without updating `PUSH_RULES.md` — fix the page, it is a one-line edit |
 | A6 | API balance sanity | is `team-page-generator` failing with IDLE_TIMEOUT? | function healthy or idle | IDLE_TIMEOUT pattern = **balance depleted, not broken** (`BACKFILL_RULES.md`). Do NOT refire. **Push.** |
 | A7 | Secret hygiene | `./scripts/pre-commit-secret-scan.sh`; `ls .claude/worktrees/` | clean; no stray worktrees holding `.env` | remove abandoned worktrees; **push** if a secret leaked |
