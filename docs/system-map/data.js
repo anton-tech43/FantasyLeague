@@ -637,7 +637,7 @@ const M1_NODES = [
       f:["backend/supabase/migrations/142_app_events.sql","backend/supabase/migrations/148_usage_delete_and_server_clock.sql"],
       g:"log_events is callable with the key in the binary, so this alarm is the backstop for a flood (and migration 159 caps one event at 1 KB)." } },
 
-{ id:"cron.tokenvol", c:0, r:49, k:"code", s:"live", l:"token_volume_alarm", sub:"27 * * * *  ·  pg_cron",
+{ id:"cron.tokenvol", c:2, r:45, k:"code", s:"live", l:"token_volume_alarm", sub:"27 * * * *  ·  pg_cron",
   p:{ w:"check_token_volume(): pushes the developer phone when new push tokens in the last hour pass the warn line, or the active pool passes half its ceiling (20,000 device, 50,000 Live Activity). At most once per 6 hours.",
       t:"Hourly at :27.", rd:"device_tokens, live_activity_tokens.", wr:"An alert through client-error-alert.",
       f:["backend/supabase/migrations/168_token_pool_bounds.sql"],

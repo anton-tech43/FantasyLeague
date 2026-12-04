@@ -17,11 +17,11 @@ What is true on **2026-12-04**. How it works: [ARCHITECTURE.md](./ARCHITECTURE.m
 
 ## Live on the App Store: 2.4 (21)
 
-Released 2026-11-14 (submitted the same day). Privacy label updated (Product Interaction and Device ID: tracking yes, not linked), carrd policy updated, new screenshots and search asset (`goaldigger-marketing/.../concepts/appstore/`).
+Released 2026-11-14, 18:20 UTC (Apple's lookup feed), the day it was submitted. Privacy label updated (Product Interaction and Device ID: tracking yes, not linked), carrd policy updated, new screenshots and search asset (`goaldigger-marketing/.../concepts/appstore/`).
 
 ## Before that: 2.3 (16)
 
-App Store Connect shows it Ready for Distribution (checked 2026-11-14). Submitted 2026-10-07 (builds 13 to 16 went to TestFlight from 2026-09-30).
+Replaced by 2.4 on 2026-11-14. Submitted 2026-10-07 (builds 13 to 16 went to TestFlight from 2026-09-30).
 
 - **Pre-game** in My Turn, opened once per new fixture: "Get to know {opponent}" (a two-option quiz), "7 words for the game" (an Overheard round) and "Prepare some sayings for the game" (a slip of up to seven lines, marked "came up" after full time).
 - Lingo: Overheard rounds with two options, plus a 158-word dictionary.
@@ -39,7 +39,7 @@ Branch `claude/matchday-tab`. Nothing deployed until the PR is kept.
 
 ## 2026-11-01 to 11-04: council decisions, live features, first bug hunt
 
-Server and routine changes are live; app changes ship with 2.4 (18) built from this branch.
+Server and routine changes are live; app changes shipped in 2.4 (live 2026-11-14).
 
 - **App council round 2** (113 decisions): Matchday follows the switcher's club and shows the live score; club page trimmed (After card moved to Matchday, injured key players marked "Out", form letters, season inside "How they're doing"); My Turn order Say This · Lingo · Quiz with "More packs"; offside explained one way everywhere; skeletons with shimmer while pages load; "Before the match" stamp on pre-match cards; shootouts count as W/L.
 - **Pushes**: goal and full-time copy per side with no lines about him; Light gets only big news; tournaments (not the League Cup) to Match-fit and Deep; nothing before 07:00 London; one push per club per 3 h; the matchday reminder for every cup round; the Monday brief at 08:00 London; "kickoff soon" at T−25 with the lineup line on.
@@ -47,7 +47,7 @@ Server and routine changes are live; app changes ship with 2.4 (18) built from t
 - **Portraits**: 111 manager and player portraits re-rendered at 900 px.
 - **Bug hunt** (`.claude/skills/bug-hunt/`, first run 2026-11-03): findings were reproduced and fixed the same week; the report is kept outside this public repo. Lessons for others: [OUTAGE_LESSONS.md](./OUTAGE_LESSONS.md) part 2.
 
-## In TestFlight: 2.4 (18)
+## 2.4 (18), TestFlight 2026-11-04 (now live as 2.4 (21))
 
 Uploaded 2026-11-04 from 37f402b (this week's work included). App Group verified on the app
 and the notification extension in the archive.
