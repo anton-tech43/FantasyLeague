@@ -1,6 +1,6 @@
 # GoalDigger: status
 
-What is true on **2026-11-04**. How it works: [ARCHITECTURE.md](./ARCHITECTURE.md). Known issues: [AUDIT_FINDINGS.md](./AUDIT_FINDINGS.md). Rules for anyone working here, agents included: [CLAUDE.md](./CLAUDE.md). Keep this file to one page; history goes to git.
+What is true on **2026-12-04**. How it works: [ARCHITECTURE.md](./ARCHITECTURE.md). Known issues: [AUDIT_FINDINGS.md](./AUDIT_FINDINGS.md). Rules for anyone working here, agents included: [CLAUDE.md](./CLAUDE.md). Keep this file to one page; history goes to git.
 
 ## Before that: 2.2 (12)
 
@@ -15,11 +15,11 @@ What is true on **2026-11-04**. How it works: [ARCHITECTURE.md](./ARCHITECTURE.m
   - the 2026-10-04 backend QA fixes (migration 129: payload caps, registration rate limits, retention sweeps), and the server functions' caller check narrowed to the cron key and the service key (2026-10-07).
 - Known in 2.2, fixed in 2.3: changing "Your Mode" in Settings never reaches the server, so push volume does not change.
 
-## In App Store review: 2.4 (21)
+## Live on the App Store: 2.4 (21)
 
-Submitted 2026-11-14, manual release. Privacy label updated (Product Interaction and Device ID: tracking yes, not linked), carrd policy updated, new screenshots and search asset (`goaldigger-marketing/.../concepts/appstore/`). On approval: release, then switch the ad set's goal to `activated`.
+Released 2026-11-14 (submitted the same day). Privacy label updated (Product Interaction and Device ID: tracking yes, not linked), carrd policy updated, new screenshots and search asset (`goaldigger-marketing/.../concepts/appstore/`).
 
-## Live on the App Store: 2.3 (16)
+## Before that: 2.3 (16)
 
 App Store Connect shows it Ready for Distribution (checked 2026-11-14). Submitted 2026-10-07 (builds 13 to 16 went to TestFlight from 2026-09-30).
 
@@ -108,6 +108,7 @@ and the notification extension in the archive.
 - **Lineup line in the kickoff push** (LOCK-02-14): the push moved from T−30 to T−25 on 2026-11-03 (the lineup landed at T−29 in the first three matches that logged one). Behind the `LINEUP_PUSH_ENABLED` secret; Anton approved switching it on after the T−25 deploy. A derby follower always gets the plain body.
 - `content-generator` and `content-reviewer` Edge Functions: dormant by design. All live content comes from routines.
 - `gd-news-wc` is off and `gd-champions-league` is retired (Europe is `gd-europe`).
+- **Meta ads**: every ad paused since 2026-12-04, no budget. When budget returns: run on installs 1-2 weeks, then switch the goal to `activated` (about 50 a week needed).
 
 ## Open
 
@@ -116,15 +117,13 @@ and the notification extension in the archive.
 - The `gd-maintenance` cloud environment (`m-gd-env`) reaches PostgREST and the photo CDN but not raw Postgres (HTTPS-only proxy), so its `cron.*` and catalog checks stay blocked.
 - My Turn copy says he/him for every relationship type (deferred, NEW-9).
 - Privacy policy: new text in [docs/PRIVACY_POLICY_DRAFT.md](./docs/PRIVACY_POLICY_DRAFT.md), not published; Settings opens the site's home page.
-- Usage analytics are built but reach nobody until 2.4 (18) is out; the digest is empty until then.
 
 ## Next
 
-1. Rotate the service key and the DB password (goaldigger-routines REBUILD.md, "Switching to routine-ingest", step 4). Steps 1–3 done 2026-11-06: content routines hold only `ROUTINE_INGEST_KEY`; gd-maintenance has its own environment `m-gd-env`.
+1. Rotate the DB password (goaldigger-routines REBUILD.md, "Switching to routine-ingest", step 4); the service key is done. Then update `SUPABASE_DB_URL` in the gd-maintenance environment `m-gd-env`, which holds it.
 2. Publish the My Turn content (2026-11-04) with `tools/myturn/publish_content.sh`.
 3. Publish the privacy policy at its own URL and match the App Store privacy label to the privacy manifest.
-4. After 2.4 is released, switch the ad set's goal to `activated`.
-5. Decide `gd-season-state`: retire it or move it to 2026-27.
+4. Decide `gd-season-state`: retire it or move it to 2026-27.
 
 ## History
 

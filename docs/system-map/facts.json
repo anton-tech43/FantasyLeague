@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-03T07:16:32Z",
+  "generatedAt": "2026-12-04T15:29:55Z",
   "db": true,
   "counts": {
-    "edgeFunctions": 20,
-    "cronJobs": 22,
-    "migrations": 161,
-    "swiftFiles": 90,
-    "sharedModules": 40,
+    "edgeFunctions": 21,
+    "cronJobs": 23,
+    "migrations": 165,
+    "swiftFiles": 112,
+    "sharedModules": 46,
     "routinePrompts": 17,
     "rootDocs": 30
   },
@@ -18,7 +18,7 @@
       ],
       "billsPaidApi": false,
       "canPush": true,
-      "lines": 165
+      "lines": 170
     },
     {
       "name": "content-audit",
@@ -86,7 +86,7 @@
       ],
       "billsPaidApi": false,
       "canPush": false,
-      "lines": 411
+      "lines": 394
     },
     {
       "name": "live-match-current",
@@ -101,8 +101,8 @@
       "name": "match-watcher",
       "callers": [],
       "billsPaidApi": false,
-      "canPush": true,
-      "lines": 3553
+      "canPush": false,
+      "lines": 41
     },
     {
       "name": "matchday-reminder",
@@ -111,7 +111,7 @@
       ],
       "billsPaidApi": false,
       "canPush": true,
-      "lines": 463
+      "lines": 467
     },
     {
       "name": "matchday-scheduler",
@@ -129,7 +129,7 @@
       ],
       "billsPaidApi": false,
       "canPush": true,
-      "lines": 612
+      "lines": 613
     },
     {
       "name": "official-squads",
@@ -155,13 +155,22 @@
       "lines": 77
     },
     {
+      "name": "routine-ingest",
+      "callers": [
+        "routine"
+      ],
+      "billsPaidApi": false,
+      "canPush": false,
+      "lines": 14
+    },
+    {
       "name": "team-page-generator",
       "callers": [
         "edge"
       ],
-      "billsPaidApi": true,
+      "billsPaidApi": false,
       "canPush": false,
-      "lines": 2396
+      "lines": 115
     },
     {
       "name": "team-season-state-generator",
@@ -310,6 +319,12 @@
       "schedule": "45 3 * * *",
       "active": true,
       "calls": "(sql)"
+    },
+    {
+      "job": "token_volume_alarm",
+      "schedule": "27 * * * *",
+      "active": true,
+      "calls": "public.check_token_volume"
     }
   ],
   "routines": [
@@ -317,9 +332,10 @@
       "routine": "post_insider",
       "observedVia": "pipeline_health",
       "hoursUtc": [
-        "02"
+        "02",
+        "03"
       ],
-      "lastProduced": "2026-11-03"
+      "lastProduced": "2026-12-04"
     },
     {
       "routine": "post_live_brief",
@@ -329,65 +345,56 @@
         "13",
         "14",
         "15",
-        "16",
         "17",
         "18",
-        "19",
-        "20"
+        "20",
+        "21"
       ],
-      "lastProduced": "2026-11-02"
+      "lastProduced": "2026-12-03"
     },
     {
       "routine": "post_news",
       "observedVia": "pipeline_health",
       "hoursUtc": [
         "00",
-        "05",
         "06",
         "07",
         "08",
-        "09",
-        "10",
         "13",
         "14",
-        "15",
         "16",
         "17",
         "18",
         "19",
-        "20",
         "21",
         "22",
         "23"
       ],
-      "lastProduced": "2026-11-03"
+      "lastProduced": "2026-12-04"
     },
     {
       "routine": "post_player_dossier",
       "observedVia": "pipeline_health",
       "hoursUtc": [
-        "17",
         "18"
       ],
-      "lastProduced": "2026-11-02"
+      "lastProduced": "2026-12-03"
     },
     {
       "routine": "post_quiz",
       "observedVia": "pipeline_health",
       "hoursUtc": [
-        "11",
         "12"
       ],
-      "lastProduced": "2026-10-31"
+      "lastProduced": "2026-11-28"
     },
     {
       "routine": "post_season_state",
       "observedVia": "pipeline_health",
       "hoursUtc": [
-        "01",
         "02"
       ],
-      "lastProduced": "2026-11-03"
+      "lastProduced": "2026-12-04"
     },
     {
       "routine": "content_items:matchday",
@@ -395,55 +402,45 @@
       "hoursUtc": [
         "13",
         "14",
-        "15",
         "16",
         "17",
         "18",
         "19",
-        "20",
         "21",
         "22"
       ],
-      "lastProduced": "2026-11-02"
+      "lastProduced": "2026-12-03"
     },
     {
       "routine": "content_items:news",
       "observedVia": "content_items",
       "hoursUtc": [
         "00",
-        "05",
         "06",
         "07",
         "08",
-        "22",
         "23"
       ],
-      "lastProduced": "2026-11-03"
+      "lastProduced": "2026-12-04"
     },
     {
       "routine": "content_items:sunday_brief",
       "observedVia": "content_items",
       "hoursUtc": [
-        "08",
-        "09",
-        "10",
-        "13"
+        "08"
       ],
-      "lastProduced": "2026-11-02"
+      "lastProduced": "2026-11-30"
     },
     {
       "routine": "gd-team-page",
       "observedVia": "team_page_prose_history",
       "hoursUtc": [
+        "00",
+        "02",
         "03",
-        "07",
-        "10",
-        "11",
-        "12",
-        "21",
-        "22"
+        "07"
       ],
-      "lastProduced": "2026-11-03"
+      "lastProduced": "2026-11-30"
     },
     {
       "routine": "gd-content-review",
@@ -451,79 +448,79 @@
       "hoursUtc": [
         "03"
       ],
-      "lastProduced": "2026-11-03"
+      "lastProduced": "2026-12-01"
     }
   ],
   "tables": [
     {
       "table": "content_items",
-      "rows": 4302,
-      "newest": "2026-11-03"
+      "rows": 4894,
+      "newest": "2026-12-04"
     },
     {
       "table": "content_reviews",
-      "rows": 10,
-      "newest": "2026-11-02"
+      "rows": 14,
+      "newest": "2026-11-30"
     },
     {
       "table": "device_tokens",
-      "rows": 101,
-      "newest": "2026-11-02"
+      "rows": 119,
+      "newest": "2026-12-03"
     },
     {
       "table": "live_match_briefs",
-      "rows": 418,
-      "newest": "2026-11-02"
+      "rows": 514,
+      "newest": "2026-12-03"
     },
     {
       "table": "match_status_state",
-      "rows": 231,
-      "newest": "2026-11-02"
+      "rows": 267,
+      "newest": "2026-12-03"
     },
     {
       "table": "my_turn_content",
       "rows": 4,
-      "newest": "2026-11-01"
+      "newest": "2026-11-10"
     },
     {
       "table": "pipeline_health",
-      "rows": 11724,
-      "newest": "2026-11-03"
+      "rows": 19140,
+      "newest": "2026-12-04"
     },
     {
       "table": "player_cards",
-      "rows": 382,
-      "newest": "2026-11-02"
+      "rows": 391,
+      "newest": "2026-12-03"
     },
     {
       "table": "players",
-      "rows": 1824,
-      "newest": "2026-11-03"
+      "rows": 1823,
+      "newest": "2026-12-04"
     },
     {
       "table": "raw_fetch_logs",
-      "rows": 4051,
-      "newest": "2026-11-03"
+      "rows": 4381,
+      "newest": "2026-12-04"
     },
     {
       "table": "saturday_quiz_items",
-      "rows": 444,
-      "newest": "2026-10-31"
+      "rows": 524,
+      "newest": "2026-11-28"
     },
     {
       "table": "team_insider_items",
-      "rows": 7345,
-      "newest": "2026-11-03"
+      "rows": 7776,
+      "newest": "2026-12-04"
     },
     {
       "table": "team_pages",
       "rows": 73,
-      "newest": "2026-11-03"
+      "newest": "2026-12-04"
     },
     {
       "table": "team_season_state",
       "rows": 72,
-      "newest": "2026-11-03"
+      "newest": "2026-12-04"
     },
     {
       "table": "teams",

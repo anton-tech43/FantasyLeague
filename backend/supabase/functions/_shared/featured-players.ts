@@ -36,6 +36,8 @@
  *      reported 46 of 60 CORRECT names as substitutions on the first real run.
  */
 
+import { plainReason } from "./lineup-notable.ts";
+
 /** One squad member's season to date, as `players` holds it. */
 export interface PlayerStatRow {
   name: string;
@@ -216,8 +218,10 @@ export function formatSquadStats(squad: PlayerStatRow[]): string {
  * duplicates (DATA_SOURCES.md): latest fixture only, "Missing Fixture" only,
  * one row per player. `name` is the players-table name ("B. Saka", the same
  * as ones to know), matched on id and then on surname; the feed's own name
- * when neither finds him. `reason` is short and lower case; any card ban is
- * "suspended". Ones to know keeps an injured man now: the app labels him.
+ * when neither finds him. `reason` is `plainReason`'s word, the one the
+ * lineup push uses ("suspended", "ill", "thigh injury", "injured"); a reason
+ * it has no word for stays the feed's, lower case. Ones to know keeps an
+ * injured man now: the app labels him.
  */
 export function injuryList(
   rows: Array<Record<string, any>>,
@@ -236,7 +240,7 @@ export function injuryList(
     if (!name || seen.has(name)) continue;
     seen.add(name);
     const raw = String(r.player?.reason ?? "").trim().toLowerCase();
-    out.push({ name, reason: /card|suspen/.test(raw) ? "suspended" : raw || "out" });
+    out.push({ name, reason: plainReason(raw) ?? (raw || "out") });
   }
   return out;
 }

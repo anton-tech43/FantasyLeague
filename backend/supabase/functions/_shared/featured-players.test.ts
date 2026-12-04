@@ -226,7 +226,12 @@ Deno.test("injuryList: latest fixture, Missing Fixture only, deduped, named as i
   assertEquals(injuryList(rows, squad), [
     { name: "B. Saka", reason: "thigh injury" },
     { name: "João Pedro", reason: "suspended" },
-    { name: "Nobody Known", reason: "illness" },
+    { name: "Nobody Known", reason: "ill" },
   ]);
+  // The lineup push's words (plainReason), so the Out label and the push agree.
+  const one = (reason: string) => injuryList([row("2026-10-31T15:00:00+00:00", 1460, "B. Saka", "Missing Fixture", reason)], squad)[0].reason;
+  assertEquals(one("Jumpers Knee"), "injured");
+  assertEquals(one("Knee Injury - ACL"), "injured");
+  assertEquals(one("Inactive"), "inactive"); // no word for it: the feed's, as before
   assertEquals(injuryList([], squad), []);
 });
