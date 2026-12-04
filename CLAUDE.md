@@ -82,6 +82,12 @@ Defaults: no unrequested abstractions, deletion over addition, boring over cleve
 
 ---
 
+## Never use the BookBeat design system
+
+Not in this repo or `goaldigger-marketing` (Anton, 2026-12-04): it belongs to another company. GoalDigger has its own look.
+
+---
+
 ## Other operational notes
 
 - **⭐ How the app ACTUALLY works**: read `ARCHITECTURE.md` FIRST. It describes the code on
