@@ -89,8 +89,8 @@ Goal: is the backend actually serving the app, and will it keep serving until Fr
 |---|-------|------------------|------------------|--------|
 | A1 | Backend serving | `./scripts/db-health.sh` (or the `db-health-check` skill) | all layers OK | `RUNBOOK.md`, `DB_BASICS.md`; **push** |
 | A2 | pg_cron healthy | `cron.job_run_details` failures last 72h; no "job startup timeout" | no failed/looping jobs | see `project_db_maintenance` note; **auto-fix A3 first** |
-| A3 | pg_net bloat | row count of `net._http_response` | not growing unbounded | **AUTO-FIX**: truncate it (unlogged log table; this is the known cause of "job startup timeout" that starves pg_cron). Log rows removed. |
-| A4 | Routines producing | latest `content_items` per source (gd-news, gd-insider, gd-season-state, gd-saturday-quiz, gd-matchday) | each within its cadence window | a stale routine → **push** (its own repo is `anton-tech43/goaldigger-routines`; do not fix here) |
+| A3 | pg_net bloat | row count of `net._http_response` | not growing unbounded | **Superseded 2026-09 by migration `104_cron_and_pgnet_maintenance.sql`**: `pgnet_response_vacuum` (4x/day) + `pgnet_response_vacuum_full` (weekly) do this automatically now. Don't manually TRUNCATE — just confirm those two jobs are still `active` in A2's job list. Only hand-truncate if both are missing/disabled. |
+| A4 | Routines producing | latest row per routine — **`content_items` has no `source` column**; check the table each routine actually writes (below) | each within its cadence window | a stale routine → **push** (its own repo is `anton-tech43/goaldigger-routines`; do not fix here) |
 | A5 | Push contract | `./scripts/verify-push-eligible.sh` **and** `./scripts/verify-push-rules.sh` | both exit 0 | a push-eligible violation → **push**; a push-rules drift means someone changed a notification without updating `PUSH_RULES.md` — fix the page, it is a one-line edit |
 | A6 | API balance sanity | is `team-page-generator` failing with IDLE_TIMEOUT? | function healthy or idle | IDLE_TIMEOUT pattern = **balance depleted, not broken** (`BACKFILL_RULES.md`). Do NOT refire. **Push.** |
 | A7 | Secret hygiene | `./scripts/pre-commit-secret-scan.sh`; `ls .claude/worktrees/` | clean; no stray worktrees holding `.env` | remove abandoned worktrees; **push** if a secret leaked |
@@ -115,6 +115,32 @@ its findings go to `pipeline_health`, which nothing reads.
 
 Anything in A1/A2/A3 that is a deterministic, reversible cleanup → auto-fix and log.
 Anything that needs a human decision or is outside this repo → push.
+
+**A4 per-routine table mapping** (confirmed working 2026-11-03, 2026-12-01, 2026-12-08):
+
+| Routine | Table / filter |
+|---|---|
+| gd-news | `content_items` where `type='news'`, order by `created_at` |
+| gd-matchday | `content_items` where `type='matchday'` — event-driven (match-watcher fires it), judge against whether a followed club actually played, not a fixed cadence |
+| gd-insider | `team_insider_items`, order by `created_at` |
+| gd-season-state | `team_season_state`, order by `generated_at` |
+| gd-saturday-quiz | `saturday_quiz_items`, order by `published_at` **explicitly** — PostgREST has no default order, an unordered `limit=1` can return any row |
+
+**When the Postgres pooler is blocked (the §1 known failure), work A2/A4/A5/A6 via
+the Data API instead of skipping them:**
+- **A2**: two RPCs are callable over PostgREST with the service key —
+  `rpc/get_cron_startup_health` (`startup_timeouts_1h`, `other_failures_1h`,
+  `runs_1h`, slowest job) and `rpc/get_pipeline_diagnostics` (the 4 monitored
+  cron jobs' `active` state, a 24h HTTP status summary, recent `net._http_response`
+  rows). Both `POST` with an empty `{}` body. Neither replaces a true 72h
+  `cron.job_run_details` failure count — treat as reduced-visibility GREEN, not a
+  full pass.
+- **A5**: `verify-push-eligible.sh` now has a built-in REST fallback (fixed
+  2026-12-08) — it tries raw psql first, falls back to PostgREST automatically.
+  No manual workaround needed; just run the script.
+- **A6**: search `pipeline_health.message`/`error_class` (REST) for
+  `IDLE_TIMEOUT`/`WORKER_RESOURCE` and any `stage` naming `team_page`/`*generator*`
+  in the last 72h — none found = no sign of a depleted Anthropic API balance.
 
 ---
 
@@ -156,10 +182,37 @@ Every run, regardless of outcome:
 - something is **RED** (backend down / broken), or
 - a **human-source** finding needs a decision (manager, photo, ambiguous copy), or
 - the **cost ceiling** (Rule 2) was hit and a fix was deferred, or
-- the **DB was unreachable** (§1).
+- the **DB was unreachable** (§1) **in a way that's new or changed**. The pooler's
+  egress-allowlist block itself has been unchanged since 2026-10-06 and PostgREST
+  has covered A1/A4/A5/A6 every run since (precedent: 2026-10-13, 2026-12-01 both
+  ran green under the same block and stayed silent) — re-pushing the identical,
+  already-acknowledged limitation every Tue/Fri is the vacation spam this section
+  exists to prevent. Push it again only if PostgREST *also* goes down (a whole-
+  project outage, not just the pooler), or a NEW host joins the blocklist, or
+- a **standing process problem that nobody has fixed** needs a decision (see the
+  branch-sprawl note below) — don't re-push an identical instance of one you or a
+  prior run already pushed, but do push if it's gotten materially worse.
 
 **Green = silent.** No push when everything is fine and all fixes were in the
 automatic-source class.
+
+**"Committed" is not "merged" — check this every run.** Every `gd-maintenance`
+session works on its own fresh throwaway branch and this task's own rules forbid
+opening a PR unless asked and forbid pushing anywhere else. Nothing merges those
+branches automatically, so by default this report and any doc edits below are
+**invisible to the next run** unless a human copies them across by hand. Audited
+2026-11-03 (11 of 12 prior run-branches unmerged) and again 2026-12-08 (now
+**22+** `claude/gallant-mendel-*`/`claude/magical-ritchie-*` branches since
+2026-09-24, only a handful of individual facts ever hand-copied into this file —
+the Data API appendix above, the A3 fix, and this very warning were independently
+rediscovered or re-added across at least 4 separate dead branches before finally
+landing here). **Until a human changes how this routine is wired** (bind the
+trigger to one persistent session/branch, or let it open a standing PR each run —
+`list_triggers`/`update_trigger` on the `gd-maintenance` trigger id is where that
+gets set), **each run should start by running
+`git log --oneline --all | grep -i maintenance` (or listing
+`claude/gallant-mendel-*`/`claude/magical-ritchie-*` branches on the remote) and
+skim anything not yet reflected in this branch before redoing work from scratch.**
 
 Keep each push to one line: what + which report file to read.
 
