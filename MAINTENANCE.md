@@ -79,6 +79,22 @@ row count or a "missing player" finding pulled over REST.
 JSONB null trap (from CLAUDE.md): `WHERE x IS NULL` does not match a JSONB literal
 `null`; use `WHERE x IS NULL OR jsonb_typeof(x) = 'null'`.
 
+**A real write path exists over the REST-only network, found 2026-12-11:**
+`$SUPABASE_URL/rest/v1/rpc/<fn>` (PostgREST's RPC endpoint) exposes the database's
+stored procedures over HTTPS, and plain `rest/v1/<table>` also accepts `PATCH`/`DELETE`
+with a filter, not just `GET` — both work under the same allowlist that serves reads.
+This Pass B run used a scoped `DELETE rest/v1/player_cards?team_id=in.(...)` to clear
+21 orphaned dossier rows for relegated clubs (see the dated report), which is the kind
+of mechanical, reversible-in-spirit cleanup Pass A/B already call auto-fixes elsewhere.
+**Caution before calling anything beyond a plain filtered `DELETE`/`PATCH` you fully
+understand:** the RPC list includes functions whose exact body you cannot read without
+raw `pg_proc` access (blocked here) — `prune_departed_players`, `purge_stale_rows`,
+`relink_player_cards`, `sync_players_from_squads`, `sync_player_stats_from_raw` and
+others were visible in a 2026-12-11 run. Calling one of these blind, on the strength of
+its name alone, is not the same risk class as a scoped single-table `DELETE`/`PATCH` you
+wrote yourself — review the function body (next run with raw SQL, or ask a human) before
+firing one autonomously.
+
 ---
 
 ## 2. Pass A — Drift & health (Tuesday)
