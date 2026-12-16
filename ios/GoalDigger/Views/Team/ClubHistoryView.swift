@@ -66,9 +66,9 @@ struct ClubHistoryView: View {
                     legends.id("legends")
                     honours.id("honours")
                     finishes.id("finishes")
-                    Text("Checked against at least two sources, \(history.verifiedAt).")
-                        .font(.jakarta(12))
-                        .foregroundColor(.mutedText)
+                    Text("Checked against at least two sources, \(checkedOn).")
+                        .font(.jakarta(13))
+                        .foregroundColor(.warmWhite.opacity(0.7))
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
@@ -295,6 +295,16 @@ struct ClubHistoryView: View {
         }
         .padding(14)
         .card()
+    }
+
+    /// "2026-12-16" as "16 Dec 2026"; the raw string if it is not a date.
+    private var checkedOn: String {
+        let parse = DateFormatter()
+        parse.locale = Locale(identifier: "en_GB_POSIX"); parse.dateFormat = "yyyy-MM-dd"
+        parse.timeZone = TimeZone(identifier: "UTC")
+        guard let d = parse.date(from: history.verifiedAt) else { return history.verifiedAt }
+        parse.dateFormat = "d MMM yyyy"
+        return parse.string(from: d)
     }
 
     /// "Ask him" (or "them") and "Then ask": the two questions that get him telling it.
