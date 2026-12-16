@@ -73,6 +73,7 @@ class NotificationService {
                 )
                 UserDefaults.standard.set(true, forKey: "apnsTokenRegistered")
                 UserDefaults.standard.set(scope, forKey: "lastRegisteredScope")
+                WatchBells.shared.resendAfterRegistration()  // a new token's row has no bells yet
             } catch {
                 // Clear the flag, it may still be true from an older token. The
                 // new token is already stored, so leaving it true made the guard

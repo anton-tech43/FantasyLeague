@@ -384,7 +384,7 @@ class AppState {
         keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         UnreadTracker.shared.clearAll()
         Task { @MainActor in
-            MyTurnStore.shared.clearAll()
+            MyTurnStore.shared.clearAll(); WatchBells.shared.clear()  // her Champions League bells too
             LiveClubPackService.shared.clear()
             LiveSquadService.shared.clear()
             // What the app put outside itself: the fixtures calendars (only

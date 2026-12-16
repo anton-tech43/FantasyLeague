@@ -202,6 +202,8 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
             AppState.shared.pendingOpenPrep = true
         } else if let contentId, contentId.hasPrefix("live-ft-"), forMatchdayClub {
             AppState.shared.pendingOpenAfter = true
+        } else if let contentId, contentId.hasPrefix("watch-") {  // a Champions League bell: Matchday, where the night is
+            AppState.shared.pendingOpenPrep = true
         } else if let contentId, let uuid = UUID(uuidString: contentId) {
             AppState.shared.deepLinkContentId = uuid
         } else {

@@ -34,9 +34,9 @@ struct MatchdayView: View {
                 // MD-01-08). The written commentary stays on the feed.
                 if let brief = liveBrief {
                     LiveMatchCard(brief: brief, showsProse: false, isPaused: liveBriefs.isPaused)
-                        .padding(.horizontal, MatchdayCard.edge)
-                        .padding(.top, 8)
+                        .padding(.horizontal, MatchdayCard.edge).padding(.top, 8)
                 }
+                ChampionsNightSection()  // Champions League nights only; nothing otherwise
                 if lastMatch != nil {
                     segments
                         .padding(.horizontal, Layout.screenPadding)

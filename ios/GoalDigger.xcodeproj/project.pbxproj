@@ -103,6 +103,10 @@
 		AA0009C3 /* RecapGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009C3 /* RecapGate.swift */; };
 		AA0009C4 /* WeeklyRecapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009C4 /* WeeklyRecapView.swift */; };
 		AA0009C5 /* RecapMatchRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009C5 /* RecapMatchRow.swift */; };
+		AA0009D3 /* ChampionsNightSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009D3 /* ChampionsNightSection.swift */; };
+		AA0009D2 /* WatchBells.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009D2 /* WatchBells.swift */; };
+		AA0009D1 /* APIClient+Watch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009D1 /* APIClient+Watch.swift */; };
+		AA0009D0 /* WatchFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009D0 /* WatchFixture.swift */; };
 		AA0009A5 /* TeamPageView+ComingUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A5 /* TeamPageView+ComingUp.swift */; };
 		AA0009A6 /* TeamPageView+Calendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A6 /* TeamPageView+Calendar.swift */; };
 		AA0009A7 /* TeamPageView+Table.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A7 /* TeamPageView+Table.swift */; };
@@ -294,6 +298,10 @@
 		AB0009C3 /* RecapGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapGate.swift; sourceTree = "<group>"; };
 		AB0009C4 /* WeeklyRecapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyRecapView.swift; sourceTree = "<group>"; };
 		AB0009C5 /* RecapMatchRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapMatchRow.swift; sourceTree = "<group>"; };
+		AB0009D3 /* ChampionsNightSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChampionsNightSection.swift; sourceTree = "<group>"; };
+		AB0009D2 /* WatchBells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchBells.swift; sourceTree = "<group>"; };
+		AB0009D1 /* APIClient+Watch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Watch.swift"; sourceTree = "<group>"; };
+		AB0009D0 /* WatchFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchFixture.swift; sourceTree = "<group>"; };
 		AB0009A5 /* TeamPageView+ComingUp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+ComingUp.swift"; sourceTree = "<group>"; };
 		AB0009A6 /* TeamPageView+Calendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+Calendar.swift"; sourceTree = "<group>"; };
 		AB0009A7 /* TeamPageView+Table.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+Table.swift"; sourceTree = "<group>"; };
@@ -554,6 +562,7 @@
 				0E9B40C83CE30947DD4E9AB4 /* LiveMatchBrief.swift */,
 				7053F7511B38A308FC409BEB /* MyTurnContent.swift */,
 				AB91EC2191E8FD9D6A9BE93E /* LastMatchCard.swift */,
+				AB0009D0 /* WatchFixture.swift */,
 				ABA1901E032F14A712D52479 /* LingoCall.swift */,
 				87C6A674DCE8CC6E44C5136A /* Competition.swift */,
 				AB0009C0 /* WeeklyRecap.swift */,
@@ -567,6 +576,7 @@
 			children = (
 				AB000017 /* APIClient.swift */,
 				AB0009C2 /* APIClient+Recap.swift */,
+				AB0009D1 /* APIClient+Watch.swift */,
 				AB000018 /* CacheService.swift */,
 				AB000019 /* NotificationService.swift */,
 				AB000061 /* UnreadTracker.swift */,
@@ -586,6 +596,7 @@
 				CA11ED00CA11ED00CA11ED00 /* LingoCalls.swift */,
 				AB8BB9722B0ADFF42479AEA6 /* LingoCallOutcomes.swift */,
 				AB0F0171 /* MatchdayActivity.swift */,
+				AB0009D2 /* WatchBells.swift */,
 				ABD06BF207C9BD7036E29BB3 /* LingoCallTemplates.swift */,
 				ABAB75A5602E421F1D3A4498 /* MyTurnStoreMatchCalls.swift */,
 				D0E1A2B3C4D5E6F708192A3 /* LingoWeekendDeck.swift */,
@@ -661,6 +672,7 @@
 				AB0F0001 /* MatchdayView.swift */,
 				AB0F0005 /* MatchdayView+Debug.swift */,
 				ABCC5F6575BD9D10C2C957C6 /* PregameSayBox.swift */,
+				AB0009D3 /* ChampionsNightSection.swift */,
 			);
 			path = Matchday;
 			sourceTree = "<group>";
@@ -948,6 +960,10 @@
 				AA0009C3 /* RecapGate.swift in Sources */,
 				AA0009C4 /* WeeklyRecapView.swift in Sources */,
 				AA0009C5 /* RecapMatchRow.swift in Sources */,
+				AA0009D3 /* ChampionsNightSection.swift in Sources */,
+				AA0009D2 /* WatchBells.swift in Sources */,
+				AA0009D1 /* APIClient+Watch.swift in Sources */,
+				AA0009D0 /* WatchFixture.swift in Sources */,
 				AA0009A5 /* TeamPageView+ComingUp.swift in Sources */,
 				AA0009A6 /* TeamPageView+Calendar.swift in Sources */,
 				AA0009A7 /* TeamPageView+Table.swift in Sources */,
