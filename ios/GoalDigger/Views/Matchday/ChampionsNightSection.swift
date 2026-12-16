@@ -16,6 +16,9 @@ struct ChampionsNightSection: View {
     @State private var refused: Int?
     @State private var loggedShown = false
     @State private var rowsHeight: CGFloat = 0
+    /// Pushes allowed. A refusal made later in iOS Settings draws every bell
+    /// off; the stored set is kept for when they come back.
+    @State private var pushesAllowed = true
 
     var body: some View {
         VStack(spacing: 0) {
@@ -36,7 +39,7 @@ struct ChampionsNightSection: View {
                     .foregroundColor(.warmWhite)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                if let round = fixtures.compactMap(\.round).first {
+                if let round = fixtures.lazy.compactMap({ WatchFixture.shownRound($0.round) }).first {
                     Text(round)
                         .font(.jakarta(13, weight: .medium))
                         .foregroundColor(.mutedText)
@@ -62,7 +65,13 @@ struct ChampionsNightSection: View {
             .scrollBounceBehavior(.basedOnSize)
             // A night has up to nine games: the list scrolls inside the card
             // rather than push After and Before off the screen.
-            .containerRelativeFrame(.vertical) { length, _ in min(rowsHeight, length * 0.4) }
+            .containerRelativeFrame(.vertical) { length, _ in min(rowsHeight, length * Self.listShare) }
+            if bells.saveFailed && !bells.ids.isEmpty {
+                Text("Couldn't save that. Trying again when you're online.")
+                    .font(.jakarta(13, weight: .medium))
+                    .foregroundColor(.mutedText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -150,7 +159,7 @@ struct ChampionsNightSection: View {
 
     @ViewBuilder private func bell(_ f: WatchFixture) -> some View {
         if WatchBells.canBell(f, followed: followed) {
-            let on = bells.ids.contains(f.id)
+            let on = pushesAllowed && bells.ids.contains(f.id)
             Button { Task { await tapBell(f) } } label: {
                 Image(systemName: on ? "bell.fill" : "bell")
                     .font(.system(size: 18, weight: .semibold))
@@ -227,7 +236,7 @@ struct ChampionsNightSection: View {
 
     private func tapBell(_ f: WatchFixture) async {
         refused = nil
-        if bells.ids.contains(f.id) {
+        if pushesAllowed && bells.ids.contains(f.id) {
             _ = bells.toggle(f.id)
             MatchdayLog.log("cl_bell", "off", ["fixture_id": f.id])
             return
@@ -245,6 +254,9 @@ struct ChampionsNightSection: View {
                 return
             }
         }
+        pushesAllowed = true
+        // Kept while pushes were off: allowed again, it is simply on.
+        if bells.ids.contains(f.id) { MatchdayLog.log("cl_bell", "on", ["fixture_id": f.id]); bells.upload(); return }
         switch bells.toggle(f.id) {
         case .full:
             refused = f.id
@@ -256,22 +268,31 @@ struct ChampionsNightSection: View {
 
     // MARK: Refresh
 
-    /// On appear, then every 60 s while a match is on; the task ends when the
-    /// tab goes away or the app leaves the foreground.
+    /// On appear, then every 60 s while a match is on or a bell is waiting to
+    /// be saved, else at the next kick-off; it ends when nothing is on or to
+    /// come, when the tab goes away or when the app leaves the foreground.
     private func refreshLoop() async {
         guard scenePhase == .active else { return }
         #if DEBUG
         if !Self.checked { Self.checked = true; assert(WatchBells.selfCheck(), "the bell rules or the night's decode are wrong") }
         #endif
+        let status = await NotificationService.shared.checkNotificationStatus()
+        pushesAllowed = status == .authorized || status == .provisional || status == .ephemeral
+        bells.upload()  // a new try on every appear and return to the foreground
         while !Task.isCancelled {
             await load()
-            let now = Date()
-            let on = fixtures.contains { $0.phase == .live || $0.phase == .halfTime
-                || ($0.phase == .upcoming && ($0.kickoff ?? .distantFuture) <= now) }
-            guard on else { return }
-            try? await Task.sleep(for: .seconds(60))
+            let pending = bells.needsUpload && bells.canSend && !bells.saveFailed
+            guard let wait = pending ? 60 : WatchFixture.nextLook(fixtures, now: Date()) else { return }
+            try? await Task.sleep(for: .seconds(wait))
         }
     }
+
+    /// Under 700 pt tall (an SE) the list takes less of the screen.
+    private static var listShare: CGFloat { UIScreen.main.bounds.height < 700 ? 0.3 : 0.4 }
+
+    /// A day without the Champions League answers "nothing" once per quarter
+    /// hour, not on every appear and every return to the app.
+    private static var emptyUntil: Date?
 
     private func load() async {
         var rows: [WatchFixture]
@@ -285,11 +306,11 @@ struct ChampionsNightSection: View {
             return
         }
         #endif
-        guard APIClient.shared.isConfigured else { return }
+        guard APIClient.shared.isConfigured, (Self.emptyUntil ?? .distantPast) < Date() else { return }
         do { rows = try await APIClient.shared.fetchWatchFixtures() } catch { return }  // keep what is on screen
+        Self.emptyUntil = rows.isEmpty ? Date().addingTimeInterval(15 * 60) : nil
         show(rows)
-        bells.prune(fixtures: rows, followed: followed)
-        bells.upload()
+        bells.prune(fixtures: rows, followed: followed)  // a changed set sends itself
     }
 
     private func show(_ rows: [WatchFixture]) {

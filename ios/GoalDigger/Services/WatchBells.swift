@@ -17,6 +17,9 @@ final class WatchBells {
     private(set) var ids: [Int] = []
     /// The set changed since the server last accepted it.
     private(set) var needsUpload = false
+    /// Three sends in a row failed; the section says so until the next try.
+    private(set) var saveFailed = false
+    private var retry: Task<Void, Never>?
     private let sends = LatestOnlyQueue()
 
     private struct Stored: Codable { var ids: [Int]; var needsUpload: Bool }
@@ -70,9 +73,9 @@ final class WatchBells {
     }
 
     /// After `register_device_token` succeeded: a new token's row starts
-    /// empty, so the set goes again whatever the flag says.
+    /// empty, so the set goes again whatever the flag says (an empty set too,
+    /// so the server always holds what the phone holds).
     func resendAfterRegistration() {
-        guard !ids.isEmpty || needsUpload else { return }
         needsUpload = true
         persist()
         upload()
@@ -80,7 +83,8 @@ final class WatchBells {
 
     /// Delete My Data.
     func clear() {
-        ids = []; needsUpload = false
+        ids = []; needsUpload = false; saveFailed = false
+        retry?.cancel(); retry = nil
         UserDefaults.standard.removeObject(forKey: Self.key)
     }
 
@@ -96,23 +100,40 @@ final class WatchBells {
         }
     }
 
-    /// Sends the current set when it has changed. Never throws: a failure
-    /// leaves the flag up for the next try. One send at a time, newest last.
-    func upload() {
+    /// A token to send with, and somewhere to send it.
+    var canSend: Bool {
         #if DEBUG
         // The sample night's ids are not fixtures, and a simulator's token is not a phone.
-        if WatchFixture.debugNight != nil { return }
+        if WatchFixture.debugNight != nil { return false }
         #endif
-        guard needsUpload, APIClient.shared.isConfigured,
-              let token = UserDefaults.standard.string(forKey: "apnsToken"), !token.isEmpty else { return }
+        return APIClient.shared.isConfigured && !(UserDefaults.standard.string(forKey: "apnsToken") ?? "").isEmpty
+    }
+
+    /// Sends the current set when it has changed: up to three tries 20 s
+    /// apart, then `saveFailed` until the next call (appear, foreground, a
+    /// tap, a registration). One send at a time, newest last.
+    func upload() {
+        retry?.cancel(); retry = nil
+        send(attempt: 1)
+    }
+
+    static let maxTries = 3
+
+    private func send(attempt: Int) {
+        guard needsUpload, canSend, let token = UserDefaults.standard.string(forKey: "apnsToken") else { return }
         sends.run { [weak self] in
             guard let self, self.needsUpload else { return }
             let sent = self.ids
             do {
                 try await APIClient.shared.saveWatchFixtures(token: token, fixtureIds: sent)
+                self.saveFailed = false
                 if self.ids == sent { self.needsUpload = false; self.persist() }
             } catch {
-                // Quiet, as the slip's upload: the bell stays on here and goes later.
+                guard attempt < Self.maxTries else { self.saveFailed = true; return }
+                self.retry = Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(20))
+                    if !Task.isCancelled { self?.send(attempt: attempt + 1) }
+                }
             }
         }
     }
@@ -145,7 +166,19 @@ extension WatchBells {
         let rows = (try? JSONDecoder().decode([WatchFixture].self, from: Data(json.utf8))) ?? []
         let decodeHolds = rows.count == 2 && rows[0].kickoff != nil && rows[0].line == nil && !rows[0].hasScore
             && rows[1].kickoff != nil && rows[1].phase == .upcoming && rows[1].line == nil
-        return capHolds && pruneHolds && followHolds && decodeHolds
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        func k(_ status: String, _ min: Double) -> WatchFixture {
+            WatchFixture(fixtureId: 1, round: nil, kickoff: t0.addingTimeInterval(min * 60), status: status, elapsed: nil,
+                         homeApiId: 1, awayApiId: 2, homeName: "A", awayName: "B", homeGoals: nil, awayGoals: nil, line: nil)
+        }
+        let lookHolds = WatchFixture.nextLook([k("FT", -120), k("NS", 90), k("NS", 30)], now: t0) == 1800
+            && WatchFixture.nextLook([k("NS", 0.5)], now: t0) == 60
+            && WatchFixture.nextLook([k("2H", -60), k("NS", 90)], now: t0) == 60
+            && WatchFixture.nextLook([k("NS", -1)], now: t0) == 60
+            && WatchFixture.nextLook([k("FT", -120), k("PST", 30)], now: t0) == nil
+        let roundHolds = WatchFixture.shownRound("League Stage - 7") == nil && WatchFixture.shownRound(nil) == nil
+            && WatchFixture.shownRound("Round of 16") == "Round of 16"
+        return capHolds && pruneHolds && followHolds && decodeHolds && lookHolds && roundHolds
     }
 }
 #endif

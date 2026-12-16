@@ -87,6 +87,23 @@ struct WatchFixture: Decodable, Identifiable, Equatable {
         return plain.date(from: raw)
     }
 
+    /// The round worth printing: a knockout name ("Round of 16"). The league
+    /// phase's "League Stage - 7" says nothing, as "Regular Season - 4" on
+    /// the club page.
+    static func shownRound(_ round: String?) -> String? {
+        round.flatMap { $0.hasPrefix("League Stage") || $0.isEmpty ? nil : $0 }
+    }
+
+    /// How long the section waits before it looks again: 60 s while a match is
+    /// on (or past its kick-off), else until the earliest kick-off (never under
+    /// 60 s); nil when nothing is on or to come.
+    static func nextLook(_ rows: [WatchFixture], now: Date) -> TimeInterval? {
+        if rows.contains(where: { $0.phase == .live || $0.phase == .halfTime
+            || ($0.phase == .upcoming && ($0.kickoff ?? .distantFuture) <= now) }) { return 60 }
+        let next = rows.filter { $0.phase == .upcoming }.compactMap(\.kickoff).min()
+        return next.map { max(60, $0.timeIntervalSince(now)) }
+    }
+
     /// The window the section lists: from five hours ago (a 20:00 game that
     /// went to penalties) to the end of the London day.
     static func window(now: Date) -> (from: Date, to: Date) {
