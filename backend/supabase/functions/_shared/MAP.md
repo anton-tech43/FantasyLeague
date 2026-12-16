@@ -51,7 +51,7 @@ Content and stakes
 - `matchup-card.ts`: the matchup card, `isFriendly`; data-fetcher, team-page-generator.
 - `featured-players.ts`: who goes on "ones to know"; team-page-generator.
 - `audit-claims.ts`: deterministic rank-claim auditor; content-audit.
-- `recap-facts.ts`: the weekly recap's facts (every PL match of the week, surprises, table before and after); routine-ingest (`recap.ts`). Test on the real round of 12-14 Dec 2026, `recap-facts.fixture.json`.
+- `recap-facts.ts`: the weekly recap's facts (every PL match of the week, surprises, table before and after); routine-ingest (`backend/supabase/functions/routine-ingest/recap.ts`). Test on the real round of 12-14 Dec 2026, `recap-facts.fixture.json`.
 
 Data and feeds
 - `fixture-rollover.ts`: has a fixture been played, `sideResult`; team-page-generator.

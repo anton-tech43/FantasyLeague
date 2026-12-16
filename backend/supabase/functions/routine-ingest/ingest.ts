@@ -30,6 +30,7 @@
 // Pure logic, fetch injected, so ingest.test.ts runs it without a network.
 
 import { timingSafeEqual } from "../_shared/require-service-auth.ts";
+import { recapAction } from "./recap.ts";
 
 export interface Env {
   ingestKey?: string; // ROUTINE_INGEST_KEY
@@ -41,7 +42,7 @@ type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 const MAX_BODY_BYTES = 300_000;
 
 // ── response helpers ────────────────────────────────────────────────────────
-const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
+export const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { "Content-Type": "application/json", ...headers },
@@ -53,7 +54,7 @@ class Refusal extends Error {
     super(msg);
   }
 }
-const refuse = (msg: string, status = 400): never => {
+export const refuse = (msg: string, status = 400): never => {
   throw new Refusal(status, msg);
 };
 
@@ -172,7 +173,7 @@ export function validateReadPath(path: unknown): string {
 }
 
 // ── PostgREST, server-side, with the service key ────────────────────────────
-class Rest {
+export class Rest {
   constructor(private env: Required<Env>, private f: Fetch) {}
   private headers(extra: Record<string, string> = {}) {
     return {
@@ -216,7 +217,7 @@ class Rest {
 
 // Pass PostgREST's answer through unchanged, so the scripts' existing parsing
 // (`.[0].id`, the HTTP code, curl -f) behaves exactly as it did.
-async function relay(r: Response, extra: Record<string, string> = {}): Promise<Response> {
+export async function relay(r: Response, extra: Record<string, string> = {}): Promise<Response> {
   const text = await r.text();
   return new Response(text, {
     status: r.status,
@@ -657,8 +658,7 @@ export async function handle(req: Request, env: Env, f: Fetch = fetch, now: () =
         return relay(await db.call("POST", "pipeline_health", row, "return=minimal"), dropHeader(dropped));
       }
 
-      default:
-        return bad("unknown action");
+      default: return (await recapAction(msg.action, msg.data, db, t)) ?? bad("unknown action"); // recap.ts
     }
   } catch (e) {
     if (e instanceof Refusal) return json(e.status, { error: e.message });
