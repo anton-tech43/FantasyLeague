@@ -3,8 +3,8 @@
 -- (docs/PLAN_2026-12-16.md C, docs/RECAP_DESIGN.md, TRACKING_PLAN "recap_opened").
 --
 -- The function body is migration 172's (itself 171's, verified identical to the
--- live one on 2026-12-16) with one name added to `allowed`. 172 is not applied
--- yet: apply 172, then this. Must be applied before a build that sends the
+-- live one on 2026-12-16) with one name added to `allowed`. 172 is applied live
+-- (2026-12-16); this goes on top of it. Must be applied before a build that sends the
 -- event ships: an unknown name raises, and the phone drops the whole batch.
 --
 -- Check after applying:

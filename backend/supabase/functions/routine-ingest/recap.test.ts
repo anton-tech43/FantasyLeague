@@ -11,7 +11,7 @@ const KEY = "k".repeat(64);
 const ENV = { ingestKey: KEY, supabaseUrl: "https://db.test", serviceKey: "svc" };
 const NOW = new Date("2026-12-14T08:05:00Z");
 
-function fake(o: { prose?: unknown; count?: number; nextKick?: string } = {}) {
+function fake(o: { prose?: unknown; nextKick?: string; noHull?: boolean } = {}) {
   const calls: { method: string; path: string; body: unknown }[] = [];
   const f = (url: string, init: RequestInit = {}) => {
     const method = init.method ?? "GET";
@@ -19,13 +19,21 @@ function fake(o: { prose?: unknown; count?: number; nextKick?: string } = {}) {
     calls.push({ method, path, body: init.body ? JSON.parse(init.body as string) : undefined });
     const ok = (b: unknown, status = 200, h: Record<string, string> = {}) =>
       Promise.resolve(new Response(b === null ? null : JSON.stringify(b), { status, headers: { "Content-Type": "application/json", ...h } }));
-    if (method === "HEAD") return ok(null, 200, { "content-range": `*/${o.count ?? 0}` });
     if (path.startsWith("teams?")) return ok(fx.teams);
     if (path.startsWith("match_status_state?") && path.includes("kickoff_time=gte.")) {
       return ok(o.nextKick ? [{ kickoff_time: o.nextKick }] : []);
     }
-    if (path.startsWith("match_status_state?")) return ok(fx.matches);
-    if (path.startsWith("raw_fetch_logs?")) return ok([fx.standings]);
+    if (path.startsWith("match_status_state?")) {
+      return ok(o.noHull ? fx.matches.filter((m: { fixture_id: number }) => m.fixture_id !== 1557512) : fx.matches);
+    }
+    if (path.startsWith("raw_fetch_logs?source=eq.api_football_standings")) {
+      assert(!path.includes("->0"), "no array index in the URL");
+      return ok([{ fetched_at: fx.standings.fetched_at, data: { response: [{ league: { standings: [fx.standings.table] } }] } }]);
+    }
+    if (path.startsWith("raw_fetch_logs?source=eq.api_football_fixtures_next&select=fetched_at")) {
+      return ok([{ fetched_at: fx.fixtures_next[0].fetched_at }]);
+    }
+    if (path.startsWith("raw_fetch_logs?source=eq.api_football_fixtures_next")) return ok(fx.fixtures_next);
     if (path.startsWith("weekly_recaps?week_of=")) return ok(o.prose === undefined ? [] : [{ prose: o.prose }]);
     return ok(null, 201);
   };
@@ -94,9 +102,22 @@ Deno.test("upsert_recap: refuses prose about another week, a non-surprise, a bad
   }
 });
 
-Deno.test("upsert_recap: rate limit, and week_of must be a recent Monday", async () => {
-  assertEquals((await call("upsert_recap", { prose: null }, { count: 12 })).status, 429);
-  for (const w of ["2026-12-15", "2026-11-30", "14/12/2026"]) assertEquals((await call("upsert_recap", { week_of: w })).status, 400, w);
+Deno.test("recap_facts: Hull v Spurs, not yet in match_status_state on Monday morning, comes from the cache", async () => {
+  const r = await call("recap_facts", {}, { noHull: true });
+  assertEquals(r.body.facts.matches.length, 10);
+  const hull = r.body.facts.matches.find((m: { fixture_id: number }) => m.fixture_id === 1557512);
+  assertEquals([hull.finished, hull.status, hull.score], [false, "NS", null]);
+  assert(r.body.facts.table, "the standings select still finds the table");
+});
+
+Deno.test("upsert_recap: prose is plain text", async () => {
+  for (const line of ["<b>Villa</b> won.", "Villa [won](https://x.test).", "See https://x.test"]) {
+    assertEquals((await call("upsert_recap", { prose: { matches: [{ fixture_id: 1557514, line }] } })).status, 400, line);
+  }
+});
+
+Deno.test("upsert_recap: week_of must be a recent Monday, never a future one", async () => {
+  for (const w of ["2026-12-15", "2026-11-30", "14/12/2026", "2026-12-21"]) assertEquals((await call("upsert_recap", { week_of: w })).status, 400, w);
   assertEquals(weekOfFrom(undefined, new Date("2026-12-16T10:00:00Z")), "2026-12-14");
 });
 

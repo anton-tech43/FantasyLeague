@@ -14,11 +14,10 @@
 // default branch, after its auth check, inside its try/catch.
 
 import {
-  buildRecapFacts, type MatchRow, mondayOf, type RecapFacts, recapWindow, type Standings, type TeamRow,
+  buildRecapFacts, type CachedFixture, type MatchRow, mondayOf, type RecapFacts, recapWindow, type Standings, type TeamRow,
 } from "../_shared/recap-facts.ts";
 import { json, refuse, relay, type Rest } from "./ingest.ts";
 
-export const RECAP_HOURLY = 12;
 export const LINE_MAX = 220;
 const DAY = 24 * 3600_000;
 const iso = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, "Z");
@@ -29,27 +28,40 @@ export function weekOfFrom(v: unknown, now: Date): string {
   if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) refuse("week_of must be YYYY-MM-DD");
   const s = v as string;
   if (mondayOf(new Date(`${s}T12:00:00Z`)) !== s) refuse("week_of must be a Monday");
-  if (Math.abs(now.getTime() - Date.parse(`${s}T12:00:00Z`)) > 8 * DAY) refuse("week_of must be within 8 days of today");
+  if (s > mondayOf(now)) refuse("week_of must not be a week that has not started");
+  if (now.getTime() - Date.parse(`${s}T12:00:00Z`) > 8 * DAY) refuse("week_of must be within 8 days of today");
   return s;
 }
 
 export async function loadFacts(db: Rest, weekOf: string): Promise<RecapFacts> {
   const w = recapWindow(weekOf);
-  const [teams, matches, snaps, next] = await Promise.all([
+  const [teams, matches, snaps, next, latestNext] = await Promise.all([
     db.rows("teams?league_id=eq.39&is_active=eq.true&select=id,display_name,short_name,api_football_id"),
     db.rows(`match_status_state?league_id=eq.39&kickoff_time=gt.${iso(w.from)}&kickoff_time=lt.${iso(w.to)}` +
       "&select=fixture_id,home_team_id,away_team_id,status,home_goals,away_goals,ht_home,ht_away,kickoff_time," +
       "fired_finished_at,goal_events,stat_snapshots&order=kickoff_time.asc&limit=60"),
-    db.rows("raw_fetch_logs?source=eq.api_football_standings&data->response->0->league->>id=eq.39" +
-      "&select=fetched_at,table:data->response->0->league->standings->0&order=fetched_at.desc&limit=1"),
+    // The whole answer (about 12 KB), dug into below: no array index in the URL.
+    db.rows("raw_fetch_logs?source=eq.api_football_standings&data->parameters->>league=eq.39" +
+      "&select=fetched_at,data&order=fetched_at.desc&limit=1"),
     db.rows(`match_status_state?league_id=eq.39&kickoff_time=gte.${iso(w.to)}&select=kickoff_time&order=kickoff_time.asc&limit=1`),
+    db.rows("raw_fetch_logs?source=eq.api_football_fixtures_next&select=fetched_at&order=fetched_at.desc&limit=1"),
   ]);
+  // The latest cached fixtures_next run (data-fetcher, every club in one go),
+  // for the games of the week that have not kicked off: no API call here.
+  const cached: CachedFixture[] = [];
+  if (latestNext[0]) {
+    const since = iso(new Date(Date.parse(latestNext[0].fetched_at as string) - 15 * 60_000));
+    const runs = await db.rows(`raw_fetch_logs?source=eq.api_football_fixtures_next&fetched_at=gte.${since}&select=response:data->response&limit=60`);
+    for (const r of runs) if (Array.isArray(r.response)) cached.push(...(r.response as CachedFixture[]));
+  }
   // A snapshot taken after next week's first game could count a result that
   // is not in this week, and the table before would be wrong: no table then.
-  const snap = snaps[0] as unknown as Standings | undefined;
+  // deno-lint-ignore no-explicit-any
+  const table = (snaps[0]?.data as any)?.response?.[0]?.league?.standings?.[0];
+  const snap: Standings | null = Array.isArray(table) ? { fetched_at: snaps[0].fetched_at as string, table } : null;
   const nextKick = next[0] ? Date.parse(next[0].kickoff_time as string) : Infinity;
-  const usable = snap && Array.isArray(snap.table) && Date.parse(snap.fetched_at) < nextKick ? snap : null;
-  return buildRecapFacts(weekOf, matches as unknown as MatchRow[], teams as unknown as TeamRow[], usable);
+  const usable = snap && Date.parse(snap.fetched_at) < nextKick ? snap : null;
+  return buildRecapFacts(weekOf, matches as unknown as MatchRow[], teams as unknown as TeamRow[], usable, cached);
 }
 
 type Line = { fixture_id: number; line: string };
@@ -64,6 +76,8 @@ export function validateProse(p: unknown, facts: RecapFacts): Prose {
     if (typeof v !== "string" || !v.trim() || [...v].length > LINE_MAX || /[\n\r]/.test(v)) {
       refuse(`${where}: one line of 1-${LINE_MAX} characters`);
     }
+    // Plain text only: the app shows it as written, and a link or tag is never ours.
+    if (/[<>]|\]\(|https?:\/\//i.test(v as string)) refuse(`${where}: plain text only, no tags or links`);
     return (v as string).trim();
   };
   const lines = (v: unknown, where: string, allowed: Set<number>, max: number): Line[] => {
@@ -101,9 +115,10 @@ export async function recapAction(action: unknown, data: unknown, db: Rest, now:
   }
   if (!facts.matches.length) refuse(`no Premier League match in the week of ${weekOf}`);
   const prose = d.prose == null ? null : validateProse(d.prose, facts);
-  if ((await db.count(`weekly_recaps?select=week_of&generated_at=gte.${iso(new Date(now.getTime() - 3600_000))}`)) >= RECAP_HOURLY) {
-    refuse(`rate limit: ${RECAP_HOURLY} recap writes an hour from the routines`, 429);
-  }
+  // No hourly limit: a write is one upsert of one row, keyed by a Monday no
+  // more than eight days old, so a runaway can only rewrite this week's and
+  // last week's row, each with facts computed here. A count of rows in a
+  // one-row-a-week table could never trip (gd-reviewer 2026-12-16).
   // Without prose the row keeps whatever prose it has (merge updates only the columns sent).
   const row: Record<string, unknown> = { week_of: weekOf, league_id: 39, facts, generated_at: iso(now) };
   if (prose) row.prose = prose;

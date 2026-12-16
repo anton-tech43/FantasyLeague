@@ -1,5 +1,5 @@
 {
-  "_note": "Real rows, exported read-only 2026-12-16: match_status_state (league 39, kickoff after 2026-12-07 08:00 UTC, before 2026-12-15), active PL teams, the PL standings snapshot raw_fetch_logs held at 2026-12-14 08:00 UTC (the Monday brief hour) and, as `standings_after`, the one of 2026-12-16 10:00 UTC, which the computed table must equal. goal_events without photo; stat_snapshots cut to ft red cards.",
+  "_note": "Real rows, exported read-only 2026-12-16: match_status_state (league 39, kickoff after 2026-12-07 08:00 UTC, before 2026-12-15), active PL teams, the PL standings snapshot raw_fetch_logs held at 2026-12-14 08:00 UTC (the Monday brief hour) and, as `standings_after`, the one of 2026-12-16 10:00 UTC, which the computed table must equal. goal_events without photo; stat_snapshots cut to ft red cards. `fixtures_next`: the cached api_football_fixtures_next answers for Hull and Spurs at 2026-12-14 08:00 UTC, first two fixtures each, as routine-ingest reads them for a Monday-night game match_status_state has no row for yet.",
   "week_of": "2026-12-14",
   "matches": [
     {
@@ -1229,5 +1229,99 @@
         "played": 15
       }
     ]
-  }
+  },
+  "fixtures_next": [
+    {
+      "team_id": "hull",
+      "response": [
+        {
+          "teams": {
+            "away": {
+              "id": 47
+            },
+            "home": {
+              "id": 64
+            }
+          },
+          "league": {
+            "id": 39
+          },
+          "fixture": {
+            "id": 1557512,
+            "date": "2026-12-14T20:00:00+00:00",
+            "status": {
+              "short": "NS"
+            }
+          }
+        },
+        {
+          "teams": {
+            "away": {
+              "id": 64
+            },
+            "home": {
+              "id": 50
+            }
+          },
+          "league": {
+            "id": 39
+          },
+          "fixture": {
+            "id": 1557524,
+            "date": "2026-12-19T15:00:00+00:00",
+            "status": {
+              "short": "NS"
+            }
+          }
+        }
+      ],
+      "fetched_at": "2026-12-14T08:00:09.250861+00:00"
+    },
+    {
+      "team_id": "spurs",
+      "response": [
+        {
+          "teams": {
+            "away": {
+              "id": 47
+            },
+            "home": {
+              "id": 64
+            }
+          },
+          "league": {
+            "id": 39
+          },
+          "fixture": {
+            "id": 1557512,
+            "date": "2026-12-14T20:00:00+00:00",
+            "status": {
+              "short": "NS"
+            }
+          }
+        },
+        {
+          "teams": {
+            "away": {
+              "id": 47
+            },
+            "home": {
+              "id": 40
+            }
+          },
+          "league": {
+            "id": 39
+          },
+          "fixture": {
+            "id": 1557523,
+            "date": "2026-12-19T17:30:00+00:00",
+            "status": {
+              "short": "NS"
+            }
+          }
+        }
+      ],
+      "fetched_at": "2026-12-14T08:00:17.433488+00:00"
+    }
+  ]
 }

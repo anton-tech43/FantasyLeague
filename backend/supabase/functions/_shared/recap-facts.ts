@@ -36,6 +36,15 @@ export interface StandingRow {
   all: { played: number; goals: { for: number; against: number } };
 }
 export interface Standings { fetched_at: string; table: StandingRow[] }
+/// One fixture from the cached API-Football `fixtures?team=X&next=30` answers
+/// (raw_fetch_logs `api_football_fixtures_next`). match_status_state holds no
+/// row for a game that has not kicked off, so a Monday-night or postponed game
+/// of the week comes from here.
+export interface CachedFixture {
+  fixture: { id: number; date: string; status?: { short?: string } };
+  league: { id: number };
+  teams: { home: { id: number }; away: { id: number } };
+}
 
 type Side = "home" | "away";
 export interface RecapMatch {
@@ -182,20 +191,37 @@ function tables(matches: MatchRow[], standings: Standings | null, slugOf: Map<nu
 
 export function buildRecapFacts(
   weekOf: string,
-  allMatches: MatchRow[],
+  played: MatchRow[],
   teams: TeamRow[],
   standings: Standings | null,
+  cached: CachedFixture[] = [],
 ): RecapFacts {
   const w = recapWindow(weekOf);
   const names = new Map(teams.map((t) => [t.id, t.short_name || t.display_name]));
   const slugOf = new Map(teams.filter((t) => t.api_football_id != null).map((t) => [t.api_football_id!, t.id]));
-  const matches = allMatches
+  // A match_status_state row wins; the cache only adds fixtures it has not got.
+  const have = new Set(played.map((m) => m.fixture_id));
+  const unplayed: MatchRow[] = [];
+  for (const c of cached) {
+    const h = slugOf.get(c?.teams?.home?.id), a = slugOf.get(c?.teams?.away?.id);
+    if (c?.league?.id !== 39 || !h || !a || have.has(c.fixture.id)) continue;
+    have.add(c.fixture.id);
+    unplayed.push({
+      fixture_id: c.fixture.id, home_team_id: h, away_team_id: a, status: c.fixture.status?.short ?? "NS",
+      home_goals: null, away_goals: null, ht_home: null, ht_away: null, kickoff_time: c.fixture.date,
+      fired_finished_at: null, goal_events: null,
+    });
+  }
+  const matches = [...played, ...unplayed]
     .filter((m) => { const k = Date.parse(m.kickoff_time); return k > w.from.getTime() && k < w.to.getTime(); })
     .sort((a, b) => Date.parse(a.kickoff_time) - Date.parse(b.kickoff_time) || a.fixture_id - b.fixture_id);
   const tb = tables(matches, standings, slugOf, names);
   const nm = (id: string) => names.get(id) ?? id;
 
   const surprises: Surprise[] = [];
+  // Each club's league form going into each of its matches, walked in kickoff
+  // order: in a two-round week the second match sees the first's result.
+  const form = new Map([...(tb?.before ?? new Map<string, Rec>())].map(([id, r]) => [id, r.form]));
   const out: RecapMatch[] = matches.map((m) => {
     const finished = FINISHED.has(m.status ?? "") && m.home_goals != null && m.away_goals != null;
     const hs = m.home_goals ?? 0, as = m.away_goals ?? 0;
@@ -219,8 +245,13 @@ export function buildRecapFacts(
     const f = finishFor(m, view);
     const [a, b] = view === "home" ? [rec.home.name, rec.away.name] : [rec.away.name, rec.home.name];
     rec.how = { situation: f.situation, winner, line: howLine(f, a, b, hs, as) };
-    const s = scoreSurprise(rec, f, tb?.before ?? null);
+    const forms = tb ? { home: form.get(m.home_team_id) ?? "", away: form.get(m.away_team_id) ?? "" } : null;
+    const s = scoreSurprise(rec, f, forms);
     if (s) surprises.push(s);
+    if (tb) {
+      form.set(m.home_team_id, (hs > as ? "W" : hs < as ? "L" : "D") + (forms!.home));
+      form.set(m.away_team_id, (as > hs ? "W" : as < hs ? "L" : "D") + (forms!.away));
+    }
     return rec;
   });
 
@@ -237,7 +268,8 @@ export function buildRecapFacts(
 
 /// One match's surprise candidates, scored; the strongest leads, each extra
 /// kind adds one. Null when there is nothing out of the ordinary.
-export function scoreSurprise(m: RecapMatch, f: Finish, before: Map<string, Rec> | null): Surprise | null {
+/// `forms`: each side's league form going in, newest first (standings form is five long, so a run that fills it is "at least").
+export function scoreSurprise(m: RecapMatch, f: Finish, forms: { home: string; away: string } | null): Surprise | null {
   if (!m.score || !m.how) return null;
   const { home: hs, away: as } = m.score;
   const w = m.how.winner, l: Side | null = w === "home" ? "away" : w === "away" ? "home" : null;
@@ -263,18 +295,21 @@ export function scoreSurprise(m: RecapMatch, f: Finish, before: Map<string, Rec>
   }
   if (hs + as >= 6) add("goals", 6, `${cap(numberWord(hs + as))} goals`);
   if (!w && f.maxLead > 0 && f.maxDeficit > 0) add("both_led", 5, "Both sides led");
-  if (before) {
+  if (forms) {
     for (const side of ["home", "away"] as const) {
-      const form = before.get(m[side].id)?.form ?? "";
-      const t = m[side].name;
+      const fm = forms[side], t = m[side].name;
+      const n = (k: number) => `${k === fm.length ? "at least " : ""}${numberWord(k)}`;
       if (side === w) {
-        const winless = run(form, (x) => x !== "W"), lost = run(form, (x) => x === "L");
-        if (lost >= 3) add("run_ended", lost + 2, `${t} ended a run of ${numberWord(lost)} league defeats`);
-        else if (winless >= 4) add("run_ended", winless + 1, `${t}'s first league win in ${numberWord(winless + 1)}`);
+        const winless = run(fm, (x) => x !== "W"), lost = run(fm, (x) => x === "L");
+        // A higher-placed side winning at home is the expected result: its run
+        // ending counts only when long, and never outranks a real upset.
+        const o = m[l!];
+        const favourite = side === "home" && m[side].rank_before != null && o.rank_before != null && m[side].rank_before! < o.rank_before!;
+        if (lost >= (favourite ? 4 : 3)) add("run_ended", favourite ? lost - 1 : lost + 2, `${t} had lost ${n(lost)} league games in a row`);
+        else if (winless >= (favourite ? 5 : 4)) add("run_ended", favourite ? winless - 1 : winless + 1, `${t} had gone ${n(winless)} league games without a win`);
       } else {
-        const wins = run(form, (x) => x === "W"), unbeaten = run(form, (x) => x !== "L");
-        if (wins >= 3) add("run_ended", wins + 2, `${t}'s run of ${numberWord(wins)} league wins ended`);
-        else if (side === l && unbeaten >= 5) add("run_ended", unbeaten, `${t}'s first league defeat in ${numberWord(unbeaten + 1)}`);
+        const wins = run(fm, (x) => x === "W");
+        if (wins >= 3) add("run_ended", wins + 2, `${t}'s run of ${n(wins)} league wins ended`);
       }
     }
   }

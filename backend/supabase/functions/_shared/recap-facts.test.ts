@@ -16,6 +16,11 @@ Deno.test("every Premier League match of the week, in kickoff order", () => {
 Deno.test("Villa 6-0 at Coventry and City 3-3 Chelsea lead the surprises", () => {
   const ids = facts.surprises.map((s) => s.fixture_id);
   assertEquals(ids.slice(0, 2), [1557509, 1557515]);
+  // The leader beating 8th 4-1 at home after four draws is not out of the ordinary.
+  assert(!ids.includes(1557507));
+  // Palace, 20th, winning after four winless games is; the form is cut short, so "at least".
+  const palace = facts.surprises.find((s) => s.fixture_id === 1557510)!;
+  assertEquals(palace.why, "Crystal Palace had gone at least four league games without a win");
   assertEquals(facts.surprises[0].fact, "Aston Villa won 6-0 at Coventry");
   assertEquals(facts.surprises[1].fact, "Man City 3-3 Chelsea");
   assert(facts.surprises.length <= MAX_SURPRISES);
@@ -49,10 +54,14 @@ Deno.test("the table after the week equals the real table two days later", () =>
   assertEquals(facts.table!.climbers[0].id, "hull");
 });
 
-Deno.test("a Monday-night game not yet played is listed with no score and no surprise", () => {
-  const early = fx.matches.map((m: Record<string, unknown>) =>
-    m.fixture_id === 1557512 ? { ...m, status: "NS", home_goals: null, away_goals: null, fired_finished_at: null } : m);
-  const f = buildRecapFacts(fx.week_of, early, fx.teams, fx.standings);
+Deno.test("a Monday-night game match_status_state has not got comes from the cached fixtures", () => {
+  // Live at Monday 08:00 there is no row for Hull v Spurs yet: only the cache knows it.
+  const early = fx.matches.filter((m: { fixture_id: number }) => m.fixture_id !== 1557512);
+  const cached = fx.fixtures_next.flatMap((r: { response: unknown[] }) => r.response);
+  assertEquals(buildRecapFacts(fx.week_of, early, fx.teams, fx.standings).matches.length, 9);
+  const f = buildRecapFacts(fx.week_of, early, fx.teams, fx.standings, cached);
+  assertEquals(f.matches.length, 10); // the next round's fixtures in the cache stay out
+  assertEquals(f.matches.at(-1)!.status, "NS");
   const hull = f.matches.find((m) => m.fixture_id === 1557512)!;
   assertEquals([hull.finished, hull.score, hull.how, hull.goals.length], [false, null, null, 0]);
   assertEquals(f.table!.rows.find((r) => r.id === "hull")!.played, 14);
@@ -72,4 +81,14 @@ Deno.test("the week runs from last Monday 08:00 London to the end of this Monday
   assertEquals(mondayOf(new Date("2026-12-14T08:00:00Z")), "2026-12-14");
   assertEquals(mondayOf(new Date("2026-12-16T10:00:00Z")), "2026-12-14");
   assertEquals(mondayOf(new Date("2026-12-13T23:30:00Z")), "2026-12-07"); // still Sunday in London
+});
+
+Deno.test("two matches in a week: the second sees the first's result in the form", () => {
+  // Palace play again on the Tuesday and win: their winless run already ended on Sunday.
+  const again = { ...fx.matches.find((m: { fixture_id: number }) => m.fixture_id === 1557510), fixture_id: 9000001,
+    home_team_id: "crystal_palace", away_team_id: "ipswich", home_goals: 1, away_goals: 0, goal_events: [],
+    kickoff_time: "2026-12-14T19:45:00+00:00", fired_finished_at: "2026-12-14T21:40:00+00:00" };
+  const f = buildRecapFacts(fx.week_of, [...fx.matches, again], fx.teams, fx.standings);
+  const runs = f.surprises.filter((s) => s.kinds.includes("run_ended") && s.why.startsWith("Crystal Palace"));
+  assertEquals(runs.map((s) => s.fixture_id), [1557510]);
 });

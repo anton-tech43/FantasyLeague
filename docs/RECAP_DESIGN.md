@@ -10,7 +10,7 @@ not only his club. No push is added, widened or retimed: the brief push is uncha
 | Piece | Where | How |
 |---|---|---|
 | Match facts (score, scorers with minutes, how it went) | `_shared/recap-facts.ts`, pure | `match_status_state` rows; "how it went" is `classifyFinish` from the winner's side (home side in a draw), never a second reading |
-| Surprises (at most four) | same file | scored candidates: table-gap upset, margin of 3+, comeback / blown lead / late decider (from `classifyFinish`), six goals or more, both sides led in a draw, a league run ending (standings `form`), a red card on a side that did not win |
+| "Out of the ordinary" (at most four) | same file | scored candidates: table-gap upset, margin of 3+, comeback / blown lead / late decider (from `classifyFinish`), six goals or more, both sides led in a draw, a league run ending (standings `form`, walked in kickoff order; a run that fills the five-letter form is "at least"; a higher-placed home side's run ending needs a longer run and scores lower), a red card on a side that did not win |
 | Table before and after | same file | the latest Premier League standings snapshot in `raw_fetch_logs`; a result is counted in it when the match finished an hour or more before the snapshot was fetched. Before = snapshot minus counted results, after = snapshot plus the rest. Same sort for both (points, goal difference, goals for) |
 | Prose: three lines, one line per surprise, one line per match | the `gd-sunday-brief` routine (claude.ai subscription), once a week | written from the facts, after the twenty briefs |
 | Prose guard | `post_recap.sh` + `recap_checks.py` (routines repo) | every score, minute, hat-trick and capitalised name in a line must be in the facts for that match (or the week, for the three lines); a failing line is dropped, the rest is written |
@@ -26,8 +26,11 @@ routine sends prose only and can never store a score. No Claude call anywhere in
 
 `week_of` is the London date of the Monday the brief lands. The week is every Premier League
 fixture kicking off after the previous Monday 08:00 London and before this Monday ends.
-A Monday-night game is in the facts as not started ("Tonight 20:00") and appears again,
-finished, in next week's recap. A week with a midweek round shows both rounds.
+match_status_state has no row for a game that has not kicked off, so the week's unplayed
+fixtures come from the latest cached `api_football_fixtures_next` run in `raw_fetch_logs`
+(data-fetcher, every club, `next=30`; no API call). A Monday-night game is in the facts as not
+started ("Mon 20:00") and appears again, finished, in next week's recap. A postponed game
+shows as postponed only if that cache still lists it. A week with a midweek round shows both rounds.
 
 ## Table `weekly_recaps` (migration 174)
 
@@ -91,3 +94,10 @@ push|feed, `club`) is logged when the page appears (migration 173).
   scorers and "how it went" without the extra line.
 - No standings snapshot: `table` is null, no movers section, surprises without the table gap.
 - No recap row (routine failed, or a brief from before this shipped): the article view.
+
+## Limits
+
+`upsert_recap` has no hourly limit: it upserts one row keyed by a Monday no more than eight
+days old (never a future one), with facts computed server-side, so a runaway can only rewrite
+two rows. Prose is plain text: `<`, `>`, links and markdown links are refused. The standings
+are read whole (`data->parameters->>league=eq.39`), with no array index in the PostgREST URL.
