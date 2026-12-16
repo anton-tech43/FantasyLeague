@@ -5,8 +5,18 @@ import Foundation
 /// Shown by `Views/Team/ClubHistoryView.swift` from the Info tab.
 struct ClubHistory: Codable, Equatable {
     struct Era: Codable, Equatable { let years: String; let name: String; let lines: [String] }
-    struct Moment: Codable, Equatable { let date: String; let title: String; let what: [String]; let say: String }
-    struct Legend: Codable, Equatable { let name: String; let years: String; let role: String; let why: String }
+    /// `story` is told when the row opens, then `ask` and `followUp` are the
+    /// questions she asks him. `image` is a sticker in Assets.xcassets, shown
+    /// only once it exists.
+    struct Moment: Codable, Equatable {
+        let date: String; let title: String
+        let story: String; let ask: String; let followUp: String; let image: String?
+    }
+    /// `why` is the one-line teaser on the closed row.
+    struct Legend: Codable, Equatable {
+        let name: String; let years: String; let role: String; let why: String
+        let story: String; let ask: String; let followUp: String; let image: String?
+    }
     struct Honour: Codable, Equatable { let competition: String; let count: Int; let years: [String] }
     struct Finish: Codable, Equatable { let season: String; let position: Int }
 

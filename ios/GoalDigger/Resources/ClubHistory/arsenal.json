@@ -1,6 +1,6 @@
 {
   "club": "arsenal",
-  "content_version": "2026-12-16.1",
+  "content_version": "2026-12-16.2",
   "verified_at": "2026-12-16",
   "teaser": "From a Woolwich factory team in 1886 to champions in 2026.",
   "story": [
@@ -72,92 +72,82 @@
     {
       "date": "1971-05-03",
       "title": "The title at Spurs",
-      "what": [
-        "Final day of the season at White Hart Lane, and Ray Kennedy headed the winner, 1-0.",
-        "League won at their rivals' ground. Five days later they beat Liverpool in the FA Cup final for the Double."
-      ],
-      "say": "They won the league at White Hart Lane in 1971. Imagine being a Spurs fan that night."
+      "story": "Final night of the league season, and it was at Tottenham. Arsenal needed a win or a 0-0, because any score draw handed the title to Leeds. In the closing minutes Ray Kennedy headed in George Armstrong's cross. They won the league on Spurs' own ground, then beat Liverpool at Wembley five days later for the Double.",
+      "ask": "Is it true they won the 1971 league at Spurs' ground?",
+      "follow_up": "Why would a 1-1 that night have been worse than a 0-0?",
+      "image": "moment-1971-kennedy"
     },
     {
       "date": "1979-05-12",
       "title": "The five-minute final",
-      "what": [
-        "2-0 up on Man United in the FA Cup final, then pegged back to 2-2 in the closing minutes.",
-        "Alan Sunderland scored the winner right at the end. 3-2."
-      ],
-      "say": "1979 was the five-minute final. Three goals in the final five minutes."
+      "story": "FA Cup final against Man United, and Arsenal were 2-0 up going into the final five minutes. United scored twice in two minutes to make it 2-2. Straight from the restart Liam Brady ran at them and fed Graham Rix, whose cross found Alan Sunderland at the far post. Three goals in five minutes, and Arsenal had the cup.",
+      "ask": "Have you seen the end of the 1979 cup final, the five-minute one?",
+      "follow_up": "After throwing away a 2-0 lead, would they have lost it in extra time?",
+      "image": "moment-1979-sunderland"
     },
     {
       "date": "1989-05-26",
       "title": "Anfield, 1989",
-      "what": [
-        "Needed to win by two at Liverpool on the final night of the season.",
-        "Michael Thomas scored the second in the final minute and Arsenal took the title on goals scored."
-      ],
-      "say": "It's up for grabs now! The commentary on Michael Thomas at Anfield in 1989."
+      "story": "Final night of the season at Anfield, a game moved back weeks because of Hillsborough. Arsenal had to win by two to take the title off Liverpool, who had won the FA Cup six days earlier. Alan Smith scored early in the second half, and it was 1-0 going into stoppage time. Then Michael Thomas ran through and flicked it past the keeper, and the title went to Arsenal on goals scored.",
+      "ask": "Was Anfield 89 really decided in the final minute?",
+      "follow_up": "If Thomas had missed, would Liverpool have done the Double?",
+      "image": "moment-1989-thomas"
     },
     {
       "date": "1994-05-04",
       "title": "Copenhagen",
-      "what": [
-        "Cup Winners' Cup final against the holders, Parma.",
-        "Alan Smith volleyed the winner in the first half. 1-0."
-      ],
-      "say": "Their two European trophies are the 1970 Fairs Cup and the 1994 Cup Winners' Cup."
+      "story": "Cup Winners' Cup final in Copenhagen against Parma, the holders, and Arsenal were without Ian Wright, who was suspended. Around twenty minutes in, a Parma clearance went straight to Alan Smith and he volleyed it in. Arsenal then held on for seventy minutes. 1-0, and a European trophy.",
+      "ask": "How did Arsenal beat Parma in 1994 without Ian Wright?",
+      "follow_up": "Would that team have won it more easily with Wright playing?",
+      "image": "moment-1994-smith"
     },
     {
       "date": "2002-05-08",
       "title": "Old Trafford, 2002",
-      "what": [
-        "Won 1-0 at Manchester United to clinch the league.",
-        "Sylvain Wiltord scored, four days after the FA Cup final win over Chelsea. Double done."
-      ],
-      "say": "They won the league at Old Trafford in 2002. Wiltord, 1-0."
+      "story": "Arsenal went to Old Trafford four days after winning the FA Cup final, with the league there to be won. Henry and Bergkamp were both out injured. Early in the second half Barthez saved from Ljungberg and Sylvain Wiltord scored the rebound. 1-0, the title won at United's ground, and the Double done.",
+      "ask": "Did Arsenal really win the 2002 league at Old Trafford?",
+      "follow_up": "How did they manage it without Henry and Bergkamp?",
+      "image": "moment-2002-wiltord"
     },
     {
       "date": "2004-05-15",
       "title": "Invincible",
-      "what": [
-        "Beat Leicester 2-1 at Highbury to finish the league season unbeaten: 26 wins, 12 draws.",
-        "Henry scored a penalty and Vieira got the winner."
-      ],
-      "say": "38 games, no defeats. 2003-04. That's the Invincibles."
+      "story": "Final day of 2003-04 at Highbury, and Arsenal had not lost a league game all season. Leicester went ahead through Paul Dickov before half-time. Henry equalised with a penalty just after the break, and Vieira ran onto Bergkamp's pass to win it. 26 wins, 12 draws, no defeats.",
+      "ask": "How close did the Invincibles come to losing on the final day?",
+      "follow_up": "Has anyone gone a whole league season unbeaten since?",
+      "image": "moment-2004-trophy"
     },
     {
       "date": "2006-05-07",
       "title": "Goodbye Highbury",
-      "what": [
-        "The final game at the old ground after 93 years, a 4-2 win over Wigan.",
-        "Henry scored a hat-trick and the win took fourth place off Spurs."
-      ],
-      "say": "Henry signed off Highbury with a hat-trick, and it pipped Spurs to fourth."
+      "story": "The final game at Highbury after 93 years, with fourth place between Arsenal and Spurs. Arsenal beat Wigan 4-2 with a Henry hat-trick. Across London, Spurs lost at West Ham after several of their players fell ill the night before. Henry knelt and kissed the pitch after his third, and fourth place was Arsenal's.",
+      "ask": "What was lasagne-gate?",
+      "follow_up": "Did Henry really kiss the Highbury pitch after his hat-trick?",
+      "image": "moment-2006-highbury"
     },
     {
       "date": "2006-05-17",
       "title": "Paris",
-      "what": [
-        "Champions League final against Barcelona. Jens Lehmann was sent off after 18 minutes.",
-        "Sol Campbell headed them in front, but Barça scored twice late on to win 2-1."
-      ],
-      "say": "Ten men for 72 minutes of a Champions League final, and they were 1-0 up until late on."
+      "story": "Arsenal's first Champions League final, against Barcelona in Paris. Jens Lehmann was sent off after 18 minutes, the first red card in a European Cup final. With ten men, Sol Campbell headed them in front before half-time. They held on until a quarter of an hour from the end, then Barcelona scored twice and won 2-1.",
+      "ask": "What happened with Lehmann in the 2006 final?",
+      "follow_up": "Do you think eleven men would have held on against Barcelona?",
+      "image": "moment-2006-campbell"
     },
     {
       "date": "2014-05-17",
       "title": "Hull, 2014",
-      "what": [
-        "2-0 down to Hull early in the FA Cup final.",
-        "Won 3-2 after extra time, Aaron Ramsey with the winner. Their first trophy since 2005."
-      ],
-      "say": "Nine years without a trophy ended against Hull, from 2-0 down."
+      "story": "Arsenal had gone nine years without a trophy, and after eight minutes of the FA Cup final they were 2-0 down to Hull. Santi Cazorla's free kick pulled one back and Laurent Koscielny equalised in the second half. In extra time Aaron Ramsey scored the winner, and the wait was over.",
+      "ask": "Were Arsenal really 2-0 down to Hull after eight minutes?",
+      "follow_up": "How bad did those nine years without a trophy feel?",
+      "image": "moment-2014-ramsey"
     },
     {
       "date": "2026-05-19",
       "title": "Champions again",
-      "what": [
-        "They didn't even play: City drew 1-1 at Bournemouth and could no longer catch them.",
-        "First league title since 2004, with a game to spare. They finished on 85 points."
-      ],
-      "say": "They won the 2026 title on a Tuesday night watching City draw at Bournemouth."
+      "story": "Arsenal had not won the league since the Invincibles in 2004. On a Tuesday night in May they did not even play: City drew 1-1 at Bournemouth and could no longer catch them. Champions with a game to spare, finishing on 85 points. The manager was Mikel Arteta, who had captained the club as a player.",
+      "ask": "Where were you when City drew at Bournemouth?",
+      "follow_up": "Is winning it from the sofa as good as winning it on the pitch?",
+      "image": "moment-2026-trophy"
     }
   ],
   "legends": [
@@ -165,95 +155,207 @@
       "name": "Herbert Chapman",
       "years": "1925-1934",
       "role": "Manager",
-      "why": "Won the club's first major trophy in 1930 and built the side that won five titles in the thirties."
+      "why": "Won the club's first major trophy in 1930 and built the side that won five titles in the thirties.",
+      "story": "Arsenal had won no major trophy when Herbert Chapman arrived from Huddersfield in 1925. Five years later they won the FA Cup, then the league in 1931 and 1933. He even got the local tube station renamed Arsenal. He died of pneumonia in January 1934, in the middle of a season, and the team he built won that title anyway.",
+      "ask": "Is it true Arsenal tube station is named after the club?",
+      "follow_up": "How does a football manager get a tube station renamed?",
+      "image": "legend-chapman"
+    },
+    {
+      "name": "Cliff Bastin",
+      "years": "1929-1947",
+      "role": "Winger",
+      "why": "178 goals, the club's top scorer until Ian Wright in 1997.",
+      "story": "Cliff Bastin came from Exeter aged 17 in 1929. By 19 he had won the FA Cup, the league and an England cap. Playing on the left wing he scored 178 goals and won five titles, a tally Arsenal waited until 1997 to see beaten. In the war he was too deaf for the army, and Italian radio falsely claimed he had been captured.",
+      "ask": "Who was Arsenal's top scorer before Ian Wright?",
+      "follow_up": "How does a winger score 178 goals?",
+      "image": "legend-bastin"
     },
     {
       "name": "David O'Leary",
       "years": "1975-1993",
       "role": "Defender",
-      "why": "722 games for the club, more than anyone else as of 2026."
+      "why": "722 games for the club, more than anyone else as of 2026.",
+      "story": "David O'Leary made his debut at Burnley in 1975, aged 17. He stayed 18 years at centre-back and played 722 games, more than anyone else for the club as of 2026. His final game was the 1993 FA Cup final replay, when he came on as a substitute in a 2-1 win.",
+      "ask": "Who has played more games for Arsenal than anyone?",
+      "follow_up": "Will a player today get anywhere near 722?",
+      "image": "legend-oleary"
     },
     {
       "name": "Tony Adams",
       "years": "1983-2002",
       "role": "Captain",
-      "why": "Played under Graham and Wenger and has a statue outside the Emirates."
+      "why": "Captained title winners in three different decades. Has a statue outside the Emirates.",
+      "story": "Tony Adams was made captain in 1988, aged 21. He lifted the league trophy in 1989, 1991, 1998 and 2002, a title-winning captain in three decades. The goal people replay is from 1998: Steve Bould chipped it over Everton's defence and Adams, a centre-back, ran on and hit it in left-footed to seal the title. There is a statue of him outside the Emirates.",
+      "ask": "Why did a centre-back get a statue outside the Emirates?",
+      "follow_up": "Of his four titles, which one would he pick?",
+      "image": "legend-adams"
     },
     {
       "name": "Ian Wright",
       "years": "1991-1998",
       "role": "Striker",
-      "why": "185 goals in seven years, second on the club's scoring list as of 2026."
+      "why": "185 goals in seven years, second on the club's scoring list as of 2026.",
+      "story": "Ian Wright was playing non-league football until he turned professional at 21. Arsenal signed him from Crystal Palace in 1991 for £2.5m. Against Bolton on 13 September 1997 he equalled Cliff Bastin's 178 and lifted his shirt to celebrate passing it, five minutes too early. He scored again soon after and finished with 185.",
+      "ask": "Is it true Ian Wright celebrated beating Bastin before he had?",
+      "follow_up": "How did he go from non-league at 21 to Arsenal's top scorer?",
+      "image": "legend-wright"
     },
     {
       "name": "Dennis Bergkamp",
       "years": "1995-2006",
       "role": "Forward",
-      "why": "Set up both goals on the day the Invincibles finished unbeaten. Has a statue too."
+      "why": "Signed from Inter in 1995 and stayed eleven years. Has a statue outside the Emirates too.",
+      "story": "Dennis Bergkamp joined from Inter Milan in 1995, a year before Wenger arrived. He refused to fly, so he skipped many European away games or went by road. At Newcastle in 2002 he flicked the ball one side of Nikos Dabizas, ran round the other and scored. He left in 2006 with three league titles.",
+      "ask": "Did Bergkamp really refuse to fly to away games?",
+      "follow_up": "Did he mean that turn against Newcastle?",
+      "image": "legend-bergkamp"
     },
     {
       "name": "Patrick Vieira",
       "years": "1996-2005",
       "role": "Captain",
-      "why": "Captain of the Invincibles, and scored the goal that finished the unbeaten season."
+      "why": "Captain of the Invincibles, and scored the goal that finished the unbeaten season.",
+      "story": "Patrick Vieira came from AC Milan in 1996, signed at Wenger's request before Wenger had even started. He captained the Invincibles and scored the goal that finished the unbeaten season. His final kick for Arsenal was the winning penalty in the 2005 FA Cup final shoot-out against Man United. That summer he joined Juventus.",
+      "ask": "What was Vieira's final kick for Arsenal?",
+      "follow_up": "How would he do in today's team?",
+      "image": "legend-vieira"
     },
     {
       "name": "Thierry Henry",
       "years": "1999-2007, 2012",
       "role": "Striker",
-      "why": "228 goals, top of the club's scoring list as of 2026. Signed off Highbury with a hat-trick."
+      "why": "228 goals, top of the club's scoring list as of 2026. Signed off Highbury with a hat-trick.",
+      "story": "Thierry Henry had mostly played wide when Wenger signed him from Juventus in 1999 and made him a striker. He scored 228 goals, top of the club's list as of 2026. In December 2011 his statue went up outside the Emirates. A month later he came back on loan and scored the winner against Leeds off the bench in the FA Cup.",
+      "ask": "Is it true Henry was a winger before Arsenal?",
+      "follow_up": "What was it like when he came back in 2012 and scored against Leeds?",
+      "image": "legend-henry"
     },
     {
       "name": "Arsène Wenger",
       "years": "1996-2018",
       "role": "Manager",
-      "why": "22 years, three league titles and seven FA Cups. Took them to the Emirates."
+      "why": "22 years, three league titles and seven FA Cups. Took them to the Emirates.",
+      "story": "Hardly anyone in England knew Arsène Wenger when he came from Japan in 1996, and one London paper's headline asked who he was. In his first full season Arsenal won the league and the FA Cup. He stayed 22 years, with three titles, seven FA Cups and the move to the Emirates.",
+      "ask": "Did anyone in England know who Wenger was when he arrived?",
+      "follow_up": "How did he win the Double in his first full season?",
+      "image": "legend-wenger"
     },
     {
       "name": "Mikel Arteta",
       "years": "2011-2016, 2019-",
       "role": "Captain, then manager",
-      "why": "Captained the side as a player, came back as manager in 2019 and won the league in 2025-26."
+      "why": "Captained the side as a player, came back as manager in 2019 and won the league in 2025-26.",
+      "story": "Mikel Arteta joined from Everton in 2011 and was club captain from 2014 until he retired in 2016. He went straight to Manchester City as Pep Guardiola's assistant. Arsenal brought him back as manager in December 2019, and he won the FA Cup in an empty Wembley eight months later. In 2025-26 he won the league.",
+      "ask": "Why did Arsenal pick Arteta when he had been an assistant, not a manager?",
+      "follow_up": "Did learning under Guardiola help him beat City to the title?"
     }
   ],
   "honours": [
     {
       "competition": "League titles",
       "count": 14,
-      "years": ["1930-31", "1932-33", "1933-34", "1934-35", "1937-38", "1947-48", "1952-53", "1970-71", "1988-89", "1990-91", "1997-98", "2001-02", "2003-04", "2025-26"]
+      "years": [
+        "1930-31",
+        "1932-33",
+        "1933-34",
+        "1934-35",
+        "1937-38",
+        "1947-48",
+        "1952-53",
+        "1970-71",
+        "1988-89",
+        "1990-91",
+        "1997-98",
+        "2001-02",
+        "2003-04",
+        "2025-26"
+      ]
     },
     {
       "competition": "FA Cups",
       "count": 14,
-      "years": ["1930", "1936", "1950", "1971", "1979", "1993", "1998", "2002", "2003", "2005", "2014", "2015", "2017", "2020"]
+      "years": [
+        "1930",
+        "1936",
+        "1950",
+        "1971",
+        "1979",
+        "1993",
+        "1998",
+        "2002",
+        "2003",
+        "2005",
+        "2014",
+        "2015",
+        "2017",
+        "2020"
+      ]
     },
     {
       "competition": "League Cups",
       "count": 2,
-      "years": ["1987", "1993"]
+      "years": [
+        "1987",
+        "1993"
+      ]
     },
     {
       "competition": "Cup Winners' Cup",
       "count": 1,
-      "years": ["1994"]
+      "years": [
+        "1994"
+      ]
     },
     {
       "competition": "Fairs Cup",
       "count": 1,
-      "years": ["1970"]
+      "years": [
+        "1970"
+      ]
     }
   ],
   "finishes": [
-    { "season": "2025-26", "position": 1 },
-    { "season": "2024-25", "position": 2 },
-    { "season": "2023-24", "position": 2 },
-    { "season": "2022-23", "position": 2 },
-    { "season": "2021-22", "position": 5 },
-    { "season": "2020-21", "position": 8 },
-    { "season": "2019-20", "position": 8 },
-    { "season": "2018-19", "position": 5 },
-    { "season": "2017-18", "position": 6 },
-    { "season": "2016-17", "position": 5 }
+    {
+      "season": "2025-26",
+      "position": 1
+    },
+    {
+      "season": "2024-25",
+      "position": 2
+    },
+    {
+      "season": "2023-24",
+      "position": 2
+    },
+    {
+      "season": "2022-23",
+      "position": 2
+    },
+    {
+      "season": "2021-22",
+      "position": 5
+    },
+    {
+      "season": "2020-21",
+      "position": 8
+    },
+    {
+      "season": "2019-20",
+      "position": 8
+    },
+    {
+      "season": "2018-19",
+      "position": 5
+    },
+    {
+      "season": "2017-18",
+      "position": 6
+    },
+    {
+      "season": "2016-17",
+      "position": 5
+    }
   ],
   "sources": [
     "https://www.arsenal.com/feature/mens-honours-aYITI8y1AP50",
@@ -283,6 +385,47 @@
     "https://www.arsenal.com/news/news-archive/20141218/behind-the-numbers-henry-s-goals",
     "https://www.arsenal.com/node/23853",
     "https://www.designweek.co.uk/issues/december-2011/design-consultancy-20-20-immortalises-three-arsenal-legends/",
-    "https://www.premierleague.com/news/1549208"
+    "https://www.premierleague.com/news/1549208",
+    "https://www.11v11.com/matches/arsenal-v-bolton-wanderers-13-september-1997-22980/",
+    "https://www.sportsmole.co.uk/football/arsenal/on-this-day/feature/otd-wright-breaks-arsenals-goalscoring-record_176372.html",
+    "https://premierleague.com/news/2283472",
+    "https://exetermemories.co.uk/em/_people/bastin.php",
+    "https://grecianarchive.exeter.ac.uk/exhibits/show/one-of-our-own/cliff-bastin",
+    "https://spartacus-educational.com/ARSENALbastin.htm",
+    "https://www.englandstats.com/player.php?pid=567",
+    "https://www.arsenal.com/node/23522",
+    "https://www.arsenal.com/node/25238",
+    "https://www.irishexaminer.com/breakingnews/sport/columnists/a-cup-final-five-minutes-for-the-ages-in-1979-925078.html",
+    "https://www.skysports.com/football/news/11096/11792305/liverpool-vs-arsenal-rewind-its-up-for-grabs-now-the-story-of-1989",
+    "https://www.fourfourtwo.com/features/footballs-greatest-ever-title-finish-arsenals-1989-triumph-over-liverpool-told-players",
+    "https://www.irishtimes.com/sport/soccer/english-soccer/sporting-upsets-boring-arsenal-snatch-the-league-from-under-liverpool-s-noses-in-1989-1.4342211",
+    "https://www.skysports.com/football/news/11670/11982907/alan-smith-on-arsenals-european-cup-winners-cup-win-over-parma-i-was-always-going-to-play",
+    "https://www.rte.ie/sport/soccer/2002/0508/164059-arsenal",
+    "https://www.dawn.com/news/amp/32572",
+    "https://www.irishtimes.com/sport/arsenal-a-picture-of-perfection-1.1140783",
+    "https://www.skysports.com/football/news/11675/10860462/tottenhams-lasagne-gate-against-west-ham-remembered",
+    "https://www.irishexaminer.com/sport/soccer/arid-30257623.html",
+    "https://www.rte.ie/sport/soccer/2006/0517/204762-arsenal",
+    "https://www.aljazeera.com/amp/sports/2014/5/17/arsenal-win-fa-cup-to-end-title-drought",
+    "https://www.arsenal.com/feature/herbert-chapmans-arsenal-100-years-on-aASl10x5cjTg",
+    "https://www.english-heritage.org.uk/visit/blue-plaques/herbert-chapman/",
+    "https://www.irishtimes.com/sport/soccer/english-soccer/game-changers-futuristic-views-set-herbert-chapman-apart-1.4298397",
+    "https://www.the42.ie/article.php?id=3866496",
+    "https://www.irishtimes.com/sport/david-o-leary-life-and-times-1.206323/",
+    "https://www.arsenal.com/history/ggg11-tony-adams-v-everton-1998",
+    "https://www.arsenal.com/feature/never-to-be-beaten-ads2J2E1eFBr",
+    "https://www.skysports.com/football/news/15118/9888906",
+    "https://www.arsenal.com/news/the-stats-behind-dennis-bergkamps-career-ajmEk8A8Z6BJ",
+    "https://www.premierleague.com/news/692042",
+    "https://www.skysports.com/football/news/15118/10786516/how-dennis-bergkamp-scored-his-arsenal-wondergoal-at-newcastle",
+    "https://www.arsenal.com/node/25240",
+    "https://www.skysports.com/football/news/2341870/vieira-seals-juve-move",
+    "https://www.skysports.com/football/arsenal-vs-leeds/253873",
+    "https://www.uefa.com/news-media/news/0254-0d7dc0ba76f0-c217538d69cc-1000--arsenal-s-henry-hails-unforgettable-return",
+    "https://www.arsenal.com/node/61687",
+    "https://www.premierleague.com/en/news/693618",
+    "https://www.arsenal.com/news/news-archive/20140810/arteta-appointed-arsenal-captain",
+    "https://www.skysports.com/football/news/10332342/mikel-arteta-takes-up-manchester-city-coaching-role-after-arsenal-retirement",
+    "https://www.thefa.com/news/2020/aug/01/heads-up-fa-cup-final-arsenal-chelsea-match-report-010820"
   ]
 }

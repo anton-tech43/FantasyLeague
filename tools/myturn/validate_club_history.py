@@ -5,8 +5,9 @@ Run: python3 tools/myturn/validate_club_history.py   (exit 0 = all files pass)
 
 Checks the shape ios/GoalDigger/Models/ClubHistory.swift decodes, the section
 sizes in docs/PLAN_2026-12-16.md (D), that every honour count equals its year
-list, ten finishes, a say line on every moment, no em or en dashes, and none of
-the present-tense superlatives CONTENT_PRINCIPLES.md section 3 bans.
+list, ten finishes, a story (3-5 sentences, under 420 characters), an ask and a
+follow_up (both questions) on every moment and legend, no em or en dashes, and
+none of the present-tense superlatives CONTENT_PRINCIPLES.md section 3 bans.
 """
 import json, pathlib, re, sys
 
@@ -15,6 +16,21 @@ DIR = ROOT / "ios/GoalDigger/Resources/ClubHistory"
 BANNED = re.compile(r"\b(only|last|most|record|latest|newest|all-time|never|still)\b", re.I)
 SEASON = re.compile(r"^\d{4}-\d{2}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+SENTENCE_END = re.compile(r"[.!?](?:\s|$)")
+
+
+def told(kind, item):
+    """story, ask and follow_up: the opened row of a moment or a legend."""
+    errs, name = [], f"{kind} {item.get('title') or item.get('name')}"
+    story = (item.get("story") or "").strip()
+    n = len(SENTENCE_END.findall(story))
+    if not 3 <= n <= 5: errs.append(f"{name}: story has {n} sentences, wants 3-5")
+    if len(story) >= 420: errs.append(f"{name}: story is {len(story)} characters, wants under 420")
+    for k in ("ask", "follow_up"):
+        if not (item.get(k) or "").strip().endswith("?"): errs.append(f"{name}: {k} must be a question ending in '?'")
+    if "image" in item and not (isinstance(item["image"], str) and item["image"]):
+        errs.append(f"{name}: image must be a non-empty asset name")
+    return errs
 
 
 def check(path):
@@ -39,12 +55,12 @@ def check(path):
             errs.append(f"era {e.get('name')}: needs years, name and two lines")
     for m in d["moments"]:
         if not DATE.match(m.get("date", "")): errs.append(f"moment {m.get('title')}: bad date")
-        if not m.get("title") or len(m.get("what", [])) != 2:
-            errs.append(f"moment {m.get('title')}: needs a title and two lines")
-        if not (m.get("say") or "").strip(): errs.append(f"moment {m.get('title')}: no say line")
+        if not m.get("title"): errs.append(f"moment {m.get('date')}: needs a title")
+        errs += told("moment", m)
     for l in d["legends"]:
         if not all(l.get(k) for k in ("name", "years", "role", "why")):
             errs.append(f"legend {l.get('name')}: needs name, years, role, why")
+        errs += told("legend", l)
     for h in d["honours"]:
         if h.get("count") != len(h.get("years", [])):
             errs.append(f"honour {h.get('competition')}: count {h.get('count')} != {len(h.get('years', []))} years")
@@ -63,7 +79,7 @@ def check(path):
             for x in o: yield from texts(x)
         elif isinstance(o, dict):
             for k, v in o.items():
-                if k != "sources": yield from texts(v)
+                if k not in ("sources", "image"): yield from texts(v)
     for t in texts(d):
         if "—" in t or "–" in t: errs.append(f"dash: {t[:60]}")
         if BANNED.search(t): errs.append(f"banned word '{BANNED.search(t).group(0)}': {t[:60]}")

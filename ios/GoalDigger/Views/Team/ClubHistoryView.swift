@@ -138,33 +138,19 @@ struct ClubHistoryView: View {
         section("The moments") {
             VStack(spacing: 8) {
                 ForEach(Array(history.moments.enumerated()), id: \.offset) { i, m in
-                    DisclosureGroup(isExpanded: binding(i, in: $openMoments)) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach(m.what, id: \.self) { bodyText($0) }
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Say this:")
-                                    .font(.jakarta(13, weight: .bold))
-                                Text(m.say)
-                                    .font(.jakarta(14, weight: .mediumItalic))
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .foregroundColor(.warmWhite)
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.hotRose)
-                            .cornerRadius(12)
-                            .accessibilityElement(children: .combine)
+                    disclosureRow(isOpen: binding(i, in: $openMoments)) {
+                        rowLabel(top: Self.displayDate(m.date), main: m.title)
+                    } content: {
+                        VStack(alignment: .leading, spacing: 12) {
+                            if let asset = Self.sticker(m.image) { stickerImage(asset, height: 180) }
+                            bodyText(m.story)
+                            askBox(ask: m.ask, followUp: m.followUp)
                         }
                         .padding(.top, 10)
-                    } label: {
-                        rowLabel(top: Self.displayDate(m.date), main: m.title)
                     }
-                    .padding(14)
-                    .card()
                     .id("moment-\(i)")
                 }
             }
-            .tint(.hotRose)
         }
     }
 
@@ -172,19 +158,30 @@ struct ClubHistoryView: View {
         section("Legends") {
             VStack(spacing: 8) {
                 ForEach(Array(history.legends.enumerated()), id: \.offset) { i, l in
-                    DisclosureGroup(isExpanded: binding(i, in: $openLegends)) {
-                        bodyText(l.why)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 8)
-                    } label: {
-                        rowLabel(top: "\(l.role), \(l.years)", main: l.name)
+                    let isOpen = openLegends.contains(i)
+                    let asset = legendSticker(l)
+                    disclosureRow(isOpen: binding(i, in: $openLegends)) {
+                        HStack(spacing: 12) {
+                            if let asset, !isOpen { stickerImage(asset, height: 56) }
+                            VStack(alignment: .leading, spacing: 4) {
+                                rowLabel(top: "\(l.role), \(l.years)", main: l.name)
+                                Text(l.why)
+                                    .font(.jakarta(13))
+                                    .foregroundColor(.warmWhite.opacity(0.7))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    } content: {
+                        VStack(alignment: .leading, spacing: 12) {
+                            if let asset { stickerImage(asset, height: 200) }
+                            bodyText(l.story)
+                            askBox(ask: l.ask, followUp: l.followUp)
+                        }
+                        .padding(.top, 10)
                     }
-                    .padding(14)
-                    .card()
                     .id("legend-\(i)")
                 }
             }
-            .tint(.hotRose)
         }
     }
 
@@ -272,6 +269,72 @@ struct ClubHistoryView: View {
                 .foregroundColor(.warmWhite)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// A tappable row that opens in place. Drawn by hand rather than with
+    /// `DisclosureGroup`, whose chevron ignored `.tint` and rendered white.
+    private func disclosureRow<Label: View, Content: View>(
+        isOpen: Binding<Bool>, @ViewBuilder label: () -> Label, @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { isOpen.wrappedValue.toggle() } label: {
+                HStack(spacing: 12) {
+                    label()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(.hotRose)
+                        .rotationEffect(.degrees(isOpen.wrappedValue ? 90 : 0))
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(isOpen.wrappedValue ? "Expanded" : "Collapsed")
+            if isOpen.wrappedValue { content() }
+        }
+        .padding(14)
+        .card()
+    }
+
+    /// "Ask him" and "Then ask": the two questions that get him telling it.
+    private func askBox(ask: String, followUp: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach([("Ask him", ask), ("Then ask", followUp)], id: \.0) { title, question in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.jakarta(13, weight: .bold))
+                    Text(question)
+                        .font(.jakarta(14, weight: .medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .foregroundColor(.warmWhite)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.hotRose)
+        .cornerRadius(12)
+    }
+
+    private func stickerImage(_ asset: String, height: CGFloat) -> some View {
+        Image(asset)
+            .resizable()
+            .scaledToFit()
+            .stickerFade()
+            .frame(height: PlayerPortrait.height(asset, wanted: height))
+            .accessibilityHidden(true)
+    }
+
+    /// The asset when it is in the bundle; the stickers are drawn after the text.
+    static func sticker(_ name: String?) -> String? {
+        name.flatMap { UIImage(named: $0) != nil ? $0 : nil }
+    }
+
+    /// A legend without an `image` key is a man with a squad sticker (Arteta,
+    /// the manager portrait), found the way the manager card finds it.
+    private func legendSticker(_ l: ClubHistory.Legend) -> String? {
+        l.image == nil ? PlayerPortrait.asset(club: history.club, name: l.name) : Self.sticker(l.image)
     }
 
     private func binding(_ i: Int, in set: Binding<Set<Int>>) -> Binding<Bool> {
