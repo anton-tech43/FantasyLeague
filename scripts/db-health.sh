@@ -266,10 +266,10 @@ echo "── 7. WHAT CAN THE SHIPPED KEY REACH? ──────────�
 # forgets. Migrations 084/095/096/103 went a year without anybody noticing.
 # Matched by full signature, not by name: a new overload such as
 # log_events(uuid, jsonb, text) born without its REVOKE must not pass as one of
-# these five (bug hunt 2026-11-03, hunter A hardening 1).
+# these six (bug hunt 2026-11-03, hunter A hardening 1).
 ALLOWED="'register_device_token(text,text[],text[],integer,text,text)',
          'register_la_token(text,text,integer,text[],text,text[])',
-         'save_match_calls(text,bigint,jsonb)',
+         'save_match_calls(text,bigint,jsonb)', 'save_watch_fixtures(text,integer[])',
          'log_events(uuid,jsonb)',
          'delete_app_events(uuid,integer,text)'"
 OPEN=$(q "SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.proname)
@@ -279,7 +279,7 @@ OPEN=$(q "SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.proname)
              AND has_function_privilege('anon', p.oid, 'EXECUTE')
              AND p.oid::regprocedure::text NOT IN ($ALLOWED);")
 if [ -z "$OPEN" ]; then
-  note "OK" "only the app's five RPCs are callable by anon"
+  note "OK" "only the app's six RPCs are callable by anon"
 else
   fail "anon can execute: $OPEN  (add REVOKE EXECUTE ... FROM PUBLIC, anon, authenticated)"
 fi

@@ -1,6 +1,6 @@
 # Champions League night: design
 
-Status: server half built 2026-12-16 (migrations written, not applied; push dry-run
+Status: server half built 2026-12-16 (migrations 175 and 176 written, not applied; push dry-run
 until `WATCH_PUSH_ENABLED=1`). The iOS half is not built. Plan: `docs/PLAN_2026-12-16.md`
 workstream B. Security read: gd-security, 2026-12-16.
 

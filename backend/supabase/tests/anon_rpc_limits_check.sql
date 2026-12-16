@@ -55,7 +55,7 @@ BEGIN
     format('160: expected 1-2 log rows per table for a flood, got %s / %s', dt, la);
 END $$;
 
--- The key in the binary reaches exactly the five app RPCs (plus three trigger
+-- The key in the binary reaches exactly the six app RPCs (plus three trigger
 -- functions Postgres refuses to call outside a trigger).
 DO $$
 DECLARE extra text;
@@ -69,13 +69,14 @@ BEGIN
        'register_device_token(text,text[],text[],integer,text,text)',
        'register_la_token(text,text,integer,text[],text,text[])',
        'save_match_calls(text,bigint,jsonb)',
+       'save_watch_fixtures(text,integer[])',
        'log_events(uuid,jsonb)',
        'delete_app_events(uuid,integer,text)');
   ASSERT extra IS NULL, format('anon can execute more than the app RPCs: %s', extra);
   ASSERT (SELECT count(*) FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace
             AND p.prorettype <> 'trigger'::regtype
-            AND has_function_privilege('anon', p.oid, 'EXECUTE')) = 5,
-    'anon lost EXECUTE on one of the five app RPCs';
+            AND has_function_privilege('anon', p.oid, 'EXECUTE')) = 6,
+    'anon lost EXECUTE on one of the six app RPCs';
 END $$;
 
 \echo 'anon_rpc_limits_check: all asserts passed'

@@ -325,15 +325,17 @@ Key tables: `teams`, `team_pages`, `team_season_state`, `team_context`,
 `team_insider_items`, `team_news_sources`, `team_page_prose_history`, `club_style`,
 `players`, `player_cards`, `content_items`, `content_reviews`, `saturday_quiz_items`,
 `live_match_briefs`, `my_turn_content`, `device_tokens`, `live_activity_tokens`,
-`match_status_state`, `match_watcher_ticks`, `matchday_reminders_sent`,
+`match_status_state`, `watch_fixtures` (Champions League night, anon reads public columns),
+`match_watcher_ticks`, `matchday_reminders_sent`,
 `prep_reminders_sent`, `raw_fetch_logs`, `pipeline_health`, `client_errors`,
 `dev_alert_devices`, `apns_jwt_cache`, `app_events`, `app_events_daily`,
 `analytics_blackouts`. Human-verified facts live in our own columns
 (`teams.manager_name`, migration 085; `teams.fan_name`, 128), per `DATA_SOURCES.md`.
 
 **Access posture:**
-- The app's publishable key can call exactly five RPCs: `register_device_token`,
-  `register_la_token`, `save_match_calls`, `log_events` (write-only, capped; since 159 a
+- The app's publishable key can call exactly six RPCs: `register_device_token`,
+  `register_la_token`, `save_match_calls`, `save_watch_fixtures` (the Champions League
+  bell, at most 6 live or upcoming fixtures, docs/CL_NIGHT_DESIGN.md), `log_events` (write-only, capped; since 159 a
   prop key must be `^[a-z_]{1,32}$` and one event's props ≤ 1 KB, else that event is
   dropped) and `delete_app_events` (deletes only the caller's own random install id's
   rows, migration 148; Delete My Data needs it, never revoke it). It has no access to the
