@@ -16,7 +16,6 @@ import { mapWithConcurrency, PUSH_CONCURRENCY } from "../_shared/concurrency.ts"
 import {
   seasonForLeague,
   FALLBACK_ACTIVE_LEAGUES,
-  COVERED_CUP_LEAGUES,
   competitionName,
   isSingleLegTie,
   straightToPenalties,
@@ -69,6 +68,7 @@ import { type FixtureCtx, type TickCtx } from "./context.ts";
 import { queueAlerts } from "./alerts.ts";
 import { stepVar } from "./var-correction.ts";
 import { fireMatchday } from "./matchday-fire.ts";
+import { registerCupOpponent } from "./cup-opponent.ts";
 
 export async function handleRequest(req: Request): Promise<Response> {
   const tickStartedMs = Date.now();
@@ -341,34 +341,7 @@ export async function handleRequest(req: Request): Promise<Response> {
       const kickoffTime = fx.fixture.date;
       const fixtureLeagueId = fx.league?.id;
 
-      // A covered cup fixture where one side is ours and the other is a club we
-      // have never seen: register the opponent as an inactive row so the tie
-      // resolves from the next tick. Seeding a list by hand would be wrong within
-      // a season — the Champions League draw changes every round. Sixty seconds
-      // of delay on a match we poll for two hours is a fair price for a list that
-      // maintains itself.
-      if (
-        fixtureLeagueId && COVERED_CUP_LEAGUES.includes(fixtureLeagueId) &&
-        ((homeTeamId && !awayTeamId) || (!homeTeamId && awayTeamId))
-      ) {
-        const unknown = homeTeamId ? fx.teams.away : fx.teams.home;
-        const slug = unknown.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/_+$/, "");
-        const { error: regErr } = await supabase.from("teams").upsert({
-          id: slug,
-          display_name: unknown.name,
-          // The Live Activity and the FT push show this. "Atletico Madri" was
-          // the 14-char slice; the whole name fits the strap up to about 20.
-          short_name: unknown.name.length <= 20 ? unknown.name : unknown.name.split(" ")[0],
-          api_football_id: unknown.id,
-          entity_type: "club",
-          league_id: fixtureLeagueId,
-          is_active: false,
-        }, { onConflict: "id", ignoreDuplicates: true });
-        if (regErr) {
-          console.warn(`could not register cup opponent ${unknown.name}:`, regErr.message);
-        } else {
-          console.log(`registered cup opponent ${slug} (${unknown.name}) for league ${fixtureLeagueId}`);
-        }
+      if (await registerCupOpponent(supabase, fx, homeTeamId, awayTeamId, fixtureLeagueId)) {
         skippedFixtures++;
         continue;
       }

@@ -1,0 +1,1233 @@
+{
+  "_note": "Real rows, exported read-only 2026-12-16: match_status_state (league 39, kickoff after 2026-12-07 08:00 UTC, before 2026-12-15), active PL teams, the PL standings snapshot raw_fetch_logs held at 2026-12-14 08:00 UTC (the Monday brief hour) and, as `standings_after`, the one of 2026-12-16 10:00 UTC, which the computed table must equal. goal_events without photo; stat_snapshots cut to ft red cards.",
+  "week_of": "2026-12-14",
+  "matches": [
+    {
+      "status": "FT",
+      "ht_away": 2,
+      "ht_home": 0,
+      "league_id": 39,
+      "away_goals": 2,
+      "fixture_id": 1557511,
+      "home_goals": 0,
+      "goal_events": [
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 5,
+          "player": "Jaidon Anthony",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 196855
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 12,
+          "player": "Keane Lewis-Potter",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 106725
+        }
+      ],
+      "away_team_id": "brentford",
+      "home_team_id": "fulham",
+      "kickoff_time": "2026-12-12T15:00:00+00:00",
+      "stat_snapshots": {
+        "ft": {
+          "away": {
+            "red": 0
+          },
+          "home": {
+            "red": 0
+          }
+        }
+      },
+      "fired_finished_at": "2026-12-12T16:56:04.088+00:00"
+    },
+    {
+      "status": "FT",
+      "ht_away": 3,
+      "ht_home": 0,
+      "league_id": 39,
+      "away_goals": 3,
+      "fixture_id": 1557513,
+      "home_goals": 0,
+      "goal_events": [
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 1,
+          "player": "Matias Fernandez-Pardo",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 340077
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 7,
+          "player": "Matias Fernandez-Pardo",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 340077
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 10,
+          "player": "Dara O'Shea",
+          "isOwnGoal": true,
+          "isPenalty": false,
+          "playerApiId": 17597
+        }
+      ],
+      "away_team_id": "newcastle",
+      "home_team_id": "ipswich",
+      "kickoff_time": "2026-12-12T15:00:00+00:00",
+      "stat_snapshots": {
+        "ft": {
+          "away": {
+            "red": 0
+          },
+          "home": {
+            "red": 0
+          }
+        }
+      },
+      "fired_finished_at": "2026-12-12T16:52:06.621+00:00"
+    },
+    {
+      "status": "FT",
+      "ht_away": 0,
+      "ht_home": 0,
+      "league_id": 39,
+      "away_goals": 0,
+      "fixture_id": 1557514,
+      "home_goals": 0,
+      "goal_events": null,
+      "away_team_id": "leeds",
+      "home_team_id": "liverpool",
+      "kickoff_time": "2026-12-12T15:00:00+00:00",
+      "stat_snapshots": {
+        "ft": {
+          "away": {
+            "red": 0
+          },
+          "home": {
+            "red": 0
+          }
+        }
+      },
+      "fired_finished_at": "2026-12-12T16:54:04.778+00:00"
+    },
+    {
+      "status": "FT",
+      "ht_away": 1,
+      "ht_home": 0,
+      "league_id": 39,
+      "away_goals": 3,
+      "fixture_id": 1557515,
+      "home_goals": 3,
+      "goal_events": [
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 20,
+          "player": "Levi Colwill",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 152953
+        },
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 52,
+          "player": "Erling Haaland",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 1100
+        },
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 62,
+          "player": "Iliman Ndiaye",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 18592
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 74,
+          "player": "Morgan Rogers",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 19170
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 78,
+          "player": "Cole Palmer",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 152982
+        },
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 84,
+          "player": "Levi Colwill",
+          "isOwnGoal": true,
+          "isPenalty": false,
+          "playerApiId": 152953
+        }
+      ],
+      "away_team_id": "chelsea",
+      "home_team_id": "man_city",
+      "kickoff_time": "2026-12-12T17:30:00+00:00",
+      "stat_snapshots": {
+        "ft": {
+          "away": {
+            "red": 0
+          },
+          "home": {
+            "red": 0
+          }
+        }
+      },
+      "fired_finished_at": "2026-12-12T19:35:07.739+00:00"
+    },
+    {
+      "status": "FT",
+      "ht_away": 1,
+      "ht_home": 1,
+      "league_id": 39,
+      "away_goals": 1,
+      "fixture_id": 1557507,
+      "home_goals": 4,
+      "goal_events": [
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 9,
+          "player": "Kai Havertz",
+          "isOwnGoal": false,
+          "isPenalty": true,
+          "playerApiId": 978
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 32,
+          "player": "James Hill",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 20093
+        },
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 52,
+          "player": "Martin Odegaard",
+          "isOwnGoal": false,
+          "isPenalty": true,
+          "playerApiId": 37127
+        },
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 56,
+          "player": "Bruno Guimarães",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 10135
+        },
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 75,
+          "player": "Martin Odegaard",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 37127
+        }
+      ],
+      "away_team_id": "bournemouth",
+      "home_team_id": "arsenal",
+      "kickoff_time": "2026-12-13T14:00:00+00:00",
+      "stat_snapshots": {
+        "ft": {
+          "away": {
+            "red": 0
+          },
+          "home": {
+            "red": 0
+          }
+        }
+      },
+      "fired_finished_at": "2026-12-13T15:54:05.98+00:00"
+    },
+    {
+      "status": "FT",
+      "ht_away": 0,
+      "ht_home": 1,
+      "league_id": 39,
+      "away_goals": 1,
+      "fixture_id": 1557508,
+      "home_goals": 2,
+      "goal_events": [
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 21,
+          "player": "Pascal Groß",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 18970
+        },
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 61,
+          "player": "Charalampos Kostoulas",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 392482
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 72,
+          "player": "Tyler Dibling",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 304317
+        }
+      ],
+      "away_team_id": "everton",
+      "home_team_id": "brighton",
+      "kickoff_time": "2026-12-13T14:00:00+00:00",
+      "stat_snapshots": {
+        "ft": {
+          "away": {
+            "red": 0
+          },
+          "home": {
+            "red": 0
+          }
+        }
+      },
+      "fired_finished_at": "2026-12-13T15:56:04.604+00:00"
+    },
+    {
+      "status": "FT",
+      "ht_away": 1,
+      "ht_home": 1,
+      "league_id": 39,
+      "away_goals": 2,
+      "fixture_id": 1557516,
+      "home_goals": 2,
+      "goal_events": [
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 4,
+          "player": "Wilson Isidor",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 84087
+        },
+        {
+          "side": "away",
+          "extra": 2,
+          "minute": 45,
+          "player": "Dan Ndoye",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 48648
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 52,
+          "player": "Liam Delap",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 161948
+        },
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 61,
+          "player": "Luke O'Nien",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 19911
+        }
+      ],
+      "away_team_id": "nottm_forest",
+      "home_team_id": "sunderland",
+      "kickoff_time": "2026-12-13T14:00:00+00:00",
+      "stat_snapshots": {
+        "ft": {
+          "away": {
+            "red": 0
+          },
+          "home": {
+            "red": 0
+          }
+        }
+      },
+      "fired_finished_at": "2026-12-13T15:58:05.514+00:00"
+    },
+    {
+      "status": "FT",
+      "ht_away": 2,
+      "ht_home": 0,
+      "league_id": 39,
+      "away_goals": 6,
+      "fixture_id": 1557509,
+      "home_goals": 0,
+      "goal_events": [
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 13,
+          "player": "Nicolas Jackson",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 283058
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 18,
+          "player": "Johan Manzambi",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 406244
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 49,
+          "player": "Nicolas Jackson",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 283058
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 78,
+          "player": " Alysson Edward Franco da Rocha",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 464004
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 80,
+          "player": " Alysson Edward Franco da Rocha",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 464004
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 89,
+          "player": "Nicolas Jackson",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 283058
+        }
+      ],
+      "away_team_id": "aston_villa",
+      "home_team_id": "coventry",
+      "kickoff_time": "2026-12-13T16:30:00+00:00",
+      "stat_snapshots": {
+        "ft": {
+          "away": {
+            "red": 0
+          },
+          "home": {
+            "red": 0
+          }
+        }
+      },
+      "fired_finished_at": "2026-12-13T18:26:06.981+00:00"
+    },
+    {
+      "status": "FT",
+      "ht_away": 0,
+      "ht_home": 1,
+      "league_id": 39,
+      "away_goals": 1,
+      "fixture_id": 1557510,
+      "home_goals": 2,
+      "goal_events": [
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 35,
+          "player": "Jean-Philippe Mateta",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 25927
+        },
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 59,
+          "player": "Jean-Philippe Mateta",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 25927
+        },
+        {
+          "side": "away",
+          "extra": null,
+          "minute": 81,
+          "player": "Bryan Mbeumo",
+          "isOwnGoal": false,
+          "isPenalty": false,
+          "playerApiId": 20589
+        }
+      ],
+      "away_team_id": "man_utd",
+      "home_team_id": "crystal_palace",
+      "kickoff_time": "2026-12-13T19:00:00+00:00",
+      "stat_snapshots": {
+        "ft": {
+          "away": {
+            "red": 0
+          },
+          "home": {
+            "red": 0
+          }
+        }
+      },
+      "fired_finished_at": "2026-12-13T20:54:06.425+00:00"
+    },
+    {
+      "status": "FT",
+      "ht_away": 0,
+      "ht_home": 2,
+      "league_id": 39,
+      "away_goals": 0,
+      "fixture_id": 1557512,
+      "home_goals": 2,
+      "goal_events": [
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 10,
+          "player": "Antonin Kinsky",
+          "isOwnGoal": true,
+          "isPenalty": false,
+          "playerApiId": 265826
+        },
+        {
+          "side": "home",
+          "extra": null,
+          "minute": 21,
+          "player": "Oliver McBurnie",
+          "isOwnGoal": false,
+          "isPenalty": true,
+          "playerApiId": 19337
+        }
+      ],
+      "away_team_id": "spurs",
+      "home_team_id": "hull",
+      "kickoff_time": "2026-12-14T20:00:00+00:00",
+      "stat_snapshots": {
+        "ft": {
+          "away": {
+            "red": 0
+          },
+          "home": {
+            "red": 0
+          }
+        }
+      },
+      "fired_finished_at": "2026-12-14T21:58:05.537+00:00"
+    }
+  ],
+  "teams": [
+    {
+      "id": "arsenal",
+      "short_name": "Arsenal",
+      "display_name": "Arsenal",
+      "api_football_id": 42
+    },
+    {
+      "id": "aston_villa",
+      "short_name": "Aston Villa",
+      "display_name": "Aston Villa",
+      "api_football_id": 66
+    },
+    {
+      "id": "bournemouth",
+      "short_name": "Bournemouth",
+      "display_name": "AFC Bournemouth",
+      "api_football_id": 35
+    },
+    {
+      "id": "brentford",
+      "short_name": "Brentford",
+      "display_name": "Brentford",
+      "api_football_id": 55
+    },
+    {
+      "id": "brighton",
+      "short_name": "Brighton",
+      "display_name": "Brighton & Hove Albion",
+      "api_football_id": 51
+    },
+    {
+      "id": "chelsea",
+      "short_name": "Chelsea",
+      "display_name": "Chelsea",
+      "api_football_id": 49
+    },
+    {
+      "id": "coventry",
+      "short_name": "Coventry",
+      "display_name": "Coventry City",
+      "api_football_id": 1346
+    },
+    {
+      "id": "crystal_palace",
+      "short_name": "Crystal Palace",
+      "display_name": "Crystal Palace",
+      "api_football_id": 52
+    },
+    {
+      "id": "everton",
+      "short_name": "Everton",
+      "display_name": "Everton",
+      "api_football_id": 45
+    },
+    {
+      "id": "fulham",
+      "short_name": "Fulham",
+      "display_name": "Fulham",
+      "api_football_id": 36
+    },
+    {
+      "id": "hull",
+      "short_name": "Hull",
+      "display_name": "Hull City",
+      "api_football_id": 64
+    },
+    {
+      "id": "ipswich",
+      "short_name": "Ipswich",
+      "display_name": "Ipswich Town",
+      "api_football_id": 57
+    },
+    {
+      "id": "leeds",
+      "short_name": "Leeds",
+      "display_name": "Leeds United",
+      "api_football_id": 63
+    },
+    {
+      "id": "liverpool",
+      "short_name": "Liverpool",
+      "display_name": "Liverpool",
+      "api_football_id": 40
+    },
+    {
+      "id": "man_city",
+      "short_name": "Man City",
+      "display_name": "Manchester City",
+      "api_football_id": 50
+    },
+    {
+      "id": "man_utd",
+      "short_name": "Man Utd",
+      "display_name": "Manchester United",
+      "api_football_id": 33
+    },
+    {
+      "id": "newcastle",
+      "short_name": "Newcastle",
+      "display_name": "Newcastle United",
+      "api_football_id": 34
+    },
+    {
+      "id": "nottm_forest",
+      "short_name": "Nottm Forest",
+      "display_name": "Nottingham Forest",
+      "api_football_id": 65
+    },
+    {
+      "id": "spurs",
+      "short_name": "Spurs",
+      "display_name": "Tottenham Hotspur",
+      "api_football_id": 47
+    },
+    {
+      "id": "sunderland",
+      "short_name": "Sunderland",
+      "display_name": "Sunderland",
+      "api_football_id": 746
+    }
+  ],
+  "standings": {
+    "table": [
+      {
+        "all": {
+          "win": 10,
+          "draw": 4,
+          "lose": 1,
+          "goals": {
+            "for": 25,
+            "against": 12
+          },
+          "played": 15
+        },
+        "form": "WDDDD",
+        "rank": 1,
+        "team": {
+          "id": 42,
+          "name": "Arsenal"
+        },
+        "points": 34,
+        "goalsDiff": 13
+      },
+      {
+        "all": {
+          "win": 8,
+          "draw": 4,
+          "lose": 3,
+          "goals": {
+            "for": 30,
+            "against": 20
+          },
+          "played": 15
+        },
+        "form": "DDWDD",
+        "rank": 2,
+        "team": {
+          "id": 50,
+          "name": "Manchester City"
+        },
+        "points": 28,
+        "goalsDiff": 10
+      },
+      {
+        "all": {
+          "win": 8,
+          "draw": 3,
+          "lose": 4,
+          "goals": {
+            "for": 28,
+            "against": 11
+          },
+          "played": 15
+        },
+        "form": "WDDLL",
+        "rank": 3,
+        "team": {
+          "id": 51,
+          "name": "Brighton"
+        },
+        "points": 27,
+        "goalsDiff": 17
+      },
+      {
+        "all": {
+          "win": 7,
+          "draw": 5,
+          "lose": 3,
+          "goals": {
+            "for": 21,
+            "against": 15
+          },
+          "played": 15
+        },
+        "form": "DLWDW",
+        "rank": 4,
+        "team": {
+          "id": 40,
+          "name": "Liverpool"
+        },
+        "points": 26,
+        "goalsDiff": 6
+      },
+      {
+        "all": {
+          "win": 6,
+          "draw": 7,
+          "lose": 2,
+          "goals": {
+            "for": 28,
+            "against": 13
+          },
+          "played": 15
+        },
+        "form": "WDDWW",
+        "rank": 5,
+        "team": {
+          "id": 55,
+          "name": "Brentford"
+        },
+        "points": 25,
+        "goalsDiff": 15
+      },
+      {
+        "all": {
+          "win": 6,
+          "draw": 6,
+          "lose": 3,
+          "goals": {
+            "for": 19,
+            "against": 12
+          },
+          "played": 15
+        },
+        "form": "DWLWW",
+        "rank": 6,
+        "team": {
+          "id": 63,
+          "name": "Leeds"
+        },
+        "points": 24,
+        "goalsDiff": 7
+      },
+      {
+        "all": {
+          "win": 7,
+          "draw": 2,
+          "lose": 6,
+          "goals": {
+            "for": 30,
+            "against": 27
+          },
+          "played": 15
+        },
+        "form": "DWWLL",
+        "rank": 7,
+        "team": {
+          "id": 49,
+          "name": "Chelsea"
+        },
+        "points": 23,
+        "goalsDiff": 3
+      },
+      {
+        "all": {
+          "win": 5,
+          "draw": 7,
+          "lose": 3,
+          "goals": {
+            "for": 27,
+            "against": 23
+          },
+          "played": 15
+        },
+        "form": "WDWDD",
+        "rank": 8,
+        "team": {
+          "id": 66,
+          "name": "Aston Villa"
+        },
+        "points": 22,
+        "goalsDiff": 4
+      },
+      {
+        "all": {
+          "win": 6,
+          "draw": 4,
+          "lose": 5,
+          "goals": {
+            "for": 21,
+            "against": 20
+          },
+          "played": 15
+        },
+        "form": "WLWWD",
+        "rank": 9,
+        "team": {
+          "id": 34,
+          "name": "Newcastle"
+        },
+        "points": 22,
+        "goalsDiff": 1
+      },
+      {
+        "all": {
+          "win": 6,
+          "draw": 4,
+          "lose": 5,
+          "goals": {
+            "for": 21,
+            "against": 21
+          },
+          "played": 15
+        },
+        "form": "LLDWW",
+        "rank": 10,
+        "team": {
+          "id": 35,
+          "name": "Bournemouth"
+        },
+        "points": 22,
+        "goalsDiff": 0
+      },
+      {
+        "all": {
+          "win": 5,
+          "draw": 6,
+          "lose": 3,
+          "goals": {
+            "for": 19,
+            "against": 14
+          },
+          "played": 14
+        },
+        "form": "WDWWL",
+        "rank": 11,
+        "team": {
+          "id": 64,
+          "name": "Hull City"
+        },
+        "points": 21,
+        "goalsDiff": 5
+      },
+      {
+        "all": {
+          "win": 5,
+          "draw": 5,
+          "lose": 4,
+          "goals": {
+            "for": 16,
+            "against": 13
+          },
+          "played": 14
+        },
+        "form": "DDWWL",
+        "rank": 12,
+        "team": {
+          "id": 47,
+          "name": "Tottenham"
+        },
+        "points": 20,
+        "goalsDiff": 3
+      },
+      {
+        "all": {
+          "win": 4,
+          "draw": 6,
+          "lose": 5,
+          "goals": {
+            "for": 17,
+            "against": 21
+          },
+          "played": 15
+        },
+        "form": "LDLDL",
+        "rank": 13,
+        "team": {
+          "id": 45,
+          "name": "Everton"
+        },
+        "points": 18,
+        "goalsDiff": -4
+      },
+      {
+        "all": {
+          "win": 3,
+          "draw": 6,
+          "lose": 6,
+          "goals": {
+            "for": 15,
+            "against": 20
+          },
+          "played": 15
+        },
+        "form": "DDDWL",
+        "rank": 14,
+        "team": {
+          "id": 65,
+          "name": "Nottingham Forest"
+        },
+        "points": 15,
+        "goalsDiff": -5
+      },
+      {
+        "all": {
+          "win": 5,
+          "draw": 0,
+          "lose": 10,
+          "goals": {
+            "for": 16,
+            "against": 33
+          },
+          "played": 15
+        },
+        "form": "LLWLW",
+        "rank": 15,
+        "team": {
+          "id": 1346,
+          "name": "Coventry"
+        },
+        "points": 15,
+        "goalsDiff": -17
+      },
+      {
+        "all": {
+          "win": 2,
+          "draw": 7,
+          "lose": 6,
+          "goals": {
+            "for": 15,
+            "against": 20
+          },
+          "played": 15
+        },
+        "form": "LDDLD",
+        "rank": 16,
+        "team": {
+          "id": 36,
+          "name": "Fulham"
+        },
+        "points": 13,
+        "goalsDiff": -5
+      },
+      {
+        "all": {
+          "win": 3,
+          "draw": 4,
+          "lose": 8,
+          "goals": {
+            "for": 12,
+            "against": 23
+          },
+          "played": 15
+        },
+        "form": "DWLLD",
+        "rank": 17,
+        "team": {
+          "id": 746,
+          "name": "Sunderland"
+        },
+        "points": 13,
+        "goalsDiff": -11
+      },
+      {
+        "all": {
+          "win": 3,
+          "draw": 3,
+          "lose": 9,
+          "goals": {
+            "for": 18,
+            "against": 31
+          },
+          "played": 15
+        },
+        "form": "LLLDL",
+        "rank": 18,
+        "team": {
+          "id": 57,
+          "name": "Ipswich"
+        },
+        "points": 12,
+        "goalsDiff": -13
+      },
+      {
+        "all": {
+          "win": 2,
+          "draw": 5,
+          "lose": 8,
+          "goals": {
+            "for": 19,
+            "against": 32
+          },
+          "played": 15
+        },
+        "form": "LWLLL",
+        "rank": 19,
+        "team": {
+          "id": 33,
+          "name": "Manchester United"
+        },
+        "points": 11,
+        "goalsDiff": -13
+      },
+      {
+        "all": {
+          "win": 3,
+          "draw": 2,
+          "lose": 10,
+          "goals": {
+            "for": 20,
+            "against": 36
+          },
+          "played": 15
+        },
+        "form": "WDLLL",
+        "rank": 20,
+        "team": {
+          "id": 52,
+          "name": "Crystal Palace"
+        },
+        "points": 11,
+        "goalsDiff": -16
+      }
+    ],
+    "fetched_at": "2026-12-14T08:00:19.012585+00:00"
+  },
+  "standings_after": {
+    "fetched_at": "2026-12-16T10:00:19.726235+00:00",
+    "table": [
+      {
+        "rank": 1,
+        "id": 42,
+        "points": 34,
+        "goalsDiff": 13,
+        "played": 15
+      },
+      {
+        "rank": 2,
+        "id": 50,
+        "points": 28,
+        "goalsDiff": 10,
+        "played": 15
+      },
+      {
+        "rank": 3,
+        "id": 51,
+        "points": 27,
+        "goalsDiff": 17,
+        "played": 15
+      },
+      {
+        "rank": 4,
+        "id": 40,
+        "points": 26,
+        "goalsDiff": 6,
+        "played": 15
+      },
+      {
+        "rank": 5,
+        "id": 55,
+        "points": 25,
+        "goalsDiff": 15,
+        "played": 15
+      },
+      {
+        "rank": 6,
+        "id": 64,
+        "points": 24,
+        "goalsDiff": 7,
+        "played": 15
+      },
+      {
+        "rank": 7,
+        "id": 63,
+        "points": 24,
+        "goalsDiff": 7,
+        "played": 15
+      },
+      {
+        "rank": 8,
+        "id": 49,
+        "points": 23,
+        "goalsDiff": 3,
+        "played": 15
+      },
+      {
+        "rank": 9,
+        "id": 66,
+        "points": 22,
+        "goalsDiff": 4,
+        "played": 15
+      },
+      {
+        "rank": 10,
+        "id": 34,
+        "points": 22,
+        "goalsDiff": 1,
+        "played": 15
+      },
+      {
+        "rank": 11,
+        "id": 35,
+        "points": 22,
+        "goalsDiff": 0,
+        "played": 15
+      },
+      {
+        "rank": 12,
+        "id": 47,
+        "points": 20,
+        "goalsDiff": 1,
+        "played": 15
+      },
+      {
+        "rank": 13,
+        "id": 45,
+        "points": 18,
+        "goalsDiff": -4,
+        "played": 15
+      },
+      {
+        "rank": 14,
+        "id": 65,
+        "points": 15,
+        "goalsDiff": -5,
+        "played": 15
+      },
+      {
+        "rank": 15,
+        "id": 1346,
+        "points": 15,
+        "goalsDiff": -17,
+        "played": 15
+      },
+      {
+        "rank": 16,
+        "id": 36,
+        "points": 13,
+        "goalsDiff": -5,
+        "played": 15
+      },
+      {
+        "rank": 17,
+        "id": 746,
+        "points": 13,
+        "goalsDiff": -11,
+        "played": 15
+      },
+      {
+        "rank": 18,
+        "id": 57,
+        "points": 12,
+        "goalsDiff": -13,
+        "played": 15
+      },
+      {
+        "rank": 19,
+        "id": 33,
+        "points": 11,
+        "goalsDiff": -13,
+        "played": 15
+      },
+      {
+        "rank": 20,
+        "id": 52,
+        "points": 11,
+        "goalsDiff": -16,
+        "played": 15
+      }
+    ]
+  }
+}
