@@ -65,6 +65,8 @@ const BODY_VARIANTS: Array<(team: string, opp: string, whenAt: string) => string
 
 export interface MatchdayReminderCopy {
   title: string;
+  /// The competition, for the APNs subtitle; absent when none was given.
+  subtitle?: string;
   body: string;
 }
 
@@ -80,9 +82,9 @@ export function renderMatchdayReminder(args: {
   kickoffUtc: Date;
   now: Date;
   tz?: string | null;
-  /// "League Cup (Carabao Cup), last 32" — omitted for the league, where the
-  /// competition is not news. A cup morning without it reads like any other
-  /// Tuesday, which is exactly the thing she is meant to be told.
+  /// pushSubtitle(): "Premier League", "League Cup, last 32". It goes in the
+  /// subtitle, said once (2026-12-16); a cup morning without it reads like
+  /// any other Tuesday, which is exactly the thing she is meant to be told.
   competition?: string | null;
   rng?: () => number;
 }): MatchdayReminderCopy {
@@ -93,10 +95,7 @@ export function renderMatchdayReminder(args: {
   const whenAt = `${when} at ${hhmm(kickoffUtc, tz)}`;
   const comp = (competition ?? "").trim();
   const body = pick(BODY_VARIANTS, rng)(teamName, opponent, whenAt);
-  return {
-    title: comp ? `${titleName}: ${comp.split(",")[0]} ${when}` : `${titleName} play ${when}`,
-    body: comp ? `${comp}. ${body}` : body,
-  };
+  return comp ? { title: `${titleName} play ${when}`, subtitle: comp, body } : { title: `${titleName} play ${when}`, body };
 }
 
 // ── Pre-match build-up FEED item (A1: the "feed is never empty" floor) ──────

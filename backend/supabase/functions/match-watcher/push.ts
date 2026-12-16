@@ -189,6 +189,7 @@ export async function sendPlayingTeamPush(
         finalBody, // push_text (lock-screen body)
         args.copy.titles?.[country] ?? args.copy.title, // push_title: her club first
         country, // the followed side: the app opens on this club's feed
+        args.copy.subtitle, // the competition (pushSubtitle, stamped in queueAlerts)
       );
       const env = t.apns_environment === "production" ? "production" : "development";
       recipients.push({ token: t.apns_token as string, country, payload, env });

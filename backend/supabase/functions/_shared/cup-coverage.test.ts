@@ -16,9 +16,10 @@ import {
   displayStatus,
   playedExtraTime,
   straightToPenalties,
+  pushSubtitle,
 } from "./league-helpers.ts";
 import { buildPollPairs } from "./poll-plan.ts";
-import { competitionSuffix, knockoutOutcome, renderFullTimePush } from "./goal-push.ts";
+import { knockoutOutcome, renderFullTimePush } from "./goal-push.ts";
 import { minTierForLiveEvent, resultStillNews, TIER_NOBODY, tierReceives } from "./push-tiers.ts";
 import { renderMatchdayReminder } from "./matchday-reminder-copy.ts";
 
@@ -205,12 +206,12 @@ Deno.test("buildPollPairs: a malformed row is dropped, not crashed on", () => {
 
 // ── Push copy ────────────────────────────────────────────────────────────────
 
-Deno.test("competitionSuffix: silent for the league, explicit for a cup", () => {
-  assertEquals(competitionSuffix(39, "Regular Season - 4"), "");
-  assertEquals(competitionSuffix(1, "Group A - 1"), "");
-  assertEquals(competitionSuffix(48, "Round of 32"), "League Cup, last 32.");
-  assertEquals(competitionSuffix(2, "League Stage - 1"), "Champions League.");
-  assertEquals(competitionSuffix(45, "Semi-finals"), "FA Cup, semi-final.");
+Deno.test("pushSubtitle: every covered competition named, the World Championship not", () => {
+  assertEquals(pushSubtitle(39, "Regular Season - 4"), "Premier League");
+  assertEquals(pushSubtitle(1, "Group A - 1"), undefined);
+  assertEquals(pushSubtitle(48, "Round of 32"), "League Cup, last 32");
+  assertEquals(pushSubtitle(2, "League Stage - 1"), "Champions League");
+  assertEquals(pushSubtitle(45, "Semi-finals"), "FA Cup, semi-final");
 });
 
 Deno.test("knockoutOutcome: only says through or out when the tie is settled", () => {
@@ -219,9 +220,9 @@ Deno.test("knockoutOutcome: only says through or out when the tie is settled", (
   assertEquals(knockoutOutcome(48, "Semi-finals", true), "Through to the final.");
   assertEquals(knockoutOutcome(48, "Final", true), "League Cup winners.");
   assertEquals(knockoutOutcome(45, "Quarter-finals", true), "Through to the semi-finals.");
-  // Undecided (a first leg, or a league-phase night): name the competition only.
-  assertEquals(knockoutOutcome(48, "Round of 32", null), "League Cup, last 32.");
-  assertEquals(knockoutOutcome(3, "League Stage - 2", null), "Europa League.");
+  // Undecided (a first leg, or a league-phase night): nothing; the subtitle names the competition.
+  assertEquals(knockoutOutcome(48, "Round of 32", null), "");
+  assertEquals(knockoutOutcome(3, "League Stage - 2", null), "");
   // The league says nothing at all.
   assertEquals(knockoutOutcome(39, "Regular Season - 4", true), "");
 });
@@ -294,24 +295,25 @@ Deno.test("tierReceives: an unset tier is treated as Match-fit", () => {
 
 // ── The 07:00 reminder ───────────────────────────────────────────────────────
 
-Deno.test("renderMatchdayReminder: silent about the league, explicit about a cup", () => {
+Deno.test("renderMatchdayReminder: the competition is the subtitle, said once", () => {
   const kickoff = new Date("2026-09-15T19:00:00Z");
   const now = new Date("2026-09-15T07:00:00Z");
 
   const league = renderMatchdayReminder({
-    teamName: "Arsenal", opponent: "Chelsea", kickoffUtc: kickoff, now, rng: () => 0,
+    teamName: "Arsenal", opponent: "Chelsea", kickoffUtc: kickoff, now,
+    competition: pushSubtitle(39, "Regular Season - 4"), rng: () => 0,
   });
   assertEquals(league.title, "Arsenal play today");
-  assertEquals(league.body.includes("League Cup"), false);
+  assertEquals(league.subtitle, "Premier League");
 
   const cup = renderMatchdayReminder({
     teamName: "Leeds United", opponent: "Chelsea", kickoffUtc: kickoff, now,
-    competition: "League Cup (Carabao Cup), last 32", rng: () => 0,
+    competition: pushSubtitle(48, "Round of 32"), rng: () => 0,
   });
-  // The title carries the competition without the round; the body opens with
-  // the full prose form, because a cup morning read like any other Tuesday.
-  assertEquals(cup.title, "Leeds United: League Cup (Carabao Cup) today");
-  assertEquals(cup.body.startsWith("League Cup (Carabao Cup), last 32. "), true);
+  // A cup morning read like any other Tuesday; the subtitle says which cup.
+  assertEquals(cup.title, "Leeds United play today");
+  assertEquals(cup.subtitle, "League Cup, last 32");
+  assertEquals(cup.body.includes("League Cup"), false);
   assertEquals(cup.body.includes("Chelsea"), true);
 });
 

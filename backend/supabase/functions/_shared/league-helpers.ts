@@ -89,6 +89,18 @@ export function competitionProse(leagueId: number | undefined): string {
 }
 
 /**
+ * The APNs `subtitle` of a push about one match: "Premier League",
+ * "League Cup, quarter-final". The title holds the teams and the score, the
+ * body what it means, and this says which competition, once (2026-12-16).
+ * Undefined for the retired World Championship and an unknown league.
+ */
+export function pushSubtitle(leagueId: number | null | undefined, round?: string | null): string | undefined {
+  if (leagueId == null || leagueId === 1 || !COMPETITION_NAMES[leagueId]) return undefined;
+  const rl = roundLabel(round ?? undefined, leagueId);
+  return rl ? `${competitionName(leagueId)}, ${rl}` : competitionName(leagueId);
+}
+
+/**
  * How far into a knockout competition a round is. API-Football gives the round
  * verbatim ("Round of 32", "Quarter-finals", "Semi-finals", "Final", and for
  * league phases "League Stage - 3" / "Regular Season - 4").

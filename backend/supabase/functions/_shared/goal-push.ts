@@ -12,7 +12,7 @@
 // renderGoalPush), and match-watcher delivers bodies[token.country_id] per
 // device. No em-dashes (campaign rule).
 
-import { competitionName, parseRound, roundLabel } from "./league-helpers.ts";
+import { competitionName, parseRound } from "./league-helpers.ts";
 import {
   FT_COPY,
   type FtSituation,
@@ -296,30 +296,18 @@ export function pickLatestGoalForTeam(
   return best;
 }
 
-/// A short competition clause for a push body. Empty for the Premier League and
-/// the World Championship, whose pushes already read unambiguously; a cup tie
-/// does not, because "Sunderland 2-0 Hull" in September is a competition she has
-/// not been told about. "League Cup, last 32." No sponsor name in a push.
-export function competitionSuffix(leagueId: number | undefined, round: string | undefined): string {
-  if (leagueId === undefined || leagueId === 39 || leagueId === 1) return "";
-  const name = competitionName(leagueId);
-  const rl = roundLabel(round, leagueId);
-  return rl ? `${name}, ${rl}.` : `${name}.`;
-}
-
-/// What a finished knockout tie means for one side. `through` is null when the
-/// tie is not decided by this match (a first leg), and the clause falls back to
-/// naming the competition. Never guesses: match-watcher passes null unless it
-/// can see the result settled it.
+/// What a finished knockout tie means for one side. Empty when the tie is not
+/// decided by this match (`through` null: a first leg): the competition is the
+/// push's subtitle (pushSubtitle), not a clause. Never guesses: match-watcher
+/// passes null unless it can see the result settled it.
 export function knockoutOutcome(
   leagueId: number | undefined,
   round: string | undefined,
   through: boolean | null,
 ): string {
-  const suffix = competitionSuffix(leagueId, round);
-  if (through === null) return suffix;
+  if (through === null) return "";
   const { stage } = parseRound(round, leagueId);
-  if (stage === 0) return suffix;
+  if (stage === 0) return "";
   const name = competitionName(leagueId);
   if (!through) return `Out of the ${name}.`;
   if (stage === 1) return `${name} winners.`;
@@ -344,6 +332,8 @@ export interface GoalPushCopy {
   titles?: Record<string, string>;
   /// Push body per follower country (keyed by country slug).
   bodies: Record<string, string>;
+  /// The competition (pushSubtitle), stamped by match-watcher's queueAlerts.
+  subtitle?: string;
 }
 
 /// Pick a pool entry. rng defaults to Math.random (Deno-safe in the edge
@@ -396,8 +386,9 @@ export function sideTitles(
 }
 
 /// Goal push for the two PLAYING teams' followers. Each side gets its own
-/// title and one short fact from where the goal leaves it (ahead, level,
-/// behind), score follower-first. No em-dashes (campaign rule).
+/// title (the score, follower-first) and one short fact from where the goal
+/// leaves it (ahead, level, behind). The body never repeats the score or both
+/// teams: the title already says them. No em-dashes (campaign rule).
 ///
 /// `scorerLine` (optional) is a pre-formatted factual line like "Pedri 47'."
 /// (see formatScorerLine). When present it LEADS both bodies; when absent the
@@ -415,7 +406,7 @@ export function renderGoalPush(args: {
   const body = (me: GoalPushTeam, them: GoalPushTeam, mine: number, theirs: number, scored: boolean) => {
     const state: GoalState = mine > theirs ? "ahead" : mine === theirs ? "level" : "behind";
     const pool = side === "both" ? GOAL_BOTH : scored ? GOAL_SCORED : GOAL_CONCEDED;
-    return appendScorerLine(interpolate(pick(pool[state], rng), { team: me.name, opp: them.name, score: `${mine}-${theirs}` }), scorerLine);
+    return appendScorerLine(interpolate(pick(pool[state], rng), { team: me.name, opp: them.name }), scorerLine);
   };
   return {
     title: `GOAL: ${home.name} ${homeGoals}-${awayGoals} ${away.name}`,
@@ -428,41 +419,37 @@ export function renderGoalPush(args: {
 }
 
 /// 25-minutes-to-kickoff push for the two PLAYING countries' followers. The
-/// "it's about to start" nudge. No score (not started); each side's body names
-/// the follower's own team. Title is the shared factual fixture.
+/// "it's about to start" nudge. Title is the shared factual fixture, so the
+/// body names neither team again.
 export function renderKickoffSoonPush(args: {
   home: GoalPushTeam;
   away: GoalPushTeam;
-  /// Competition clause, from competitionSuffix(). Empty for the league.
-  competition?: string;
   rng?: () => number;
 }): GoalPushCopy {
-  const { home, away, competition, rng = Math.random } = args;
+  const { home, away, rng = Math.random } = args;
   return {
     title: `Kickoff soon: ${home.name} v ${away.name}`,
     bodies: {
-      [home.id]: appendClause(interpolate(pick(KICKOFF_SOON, rng), { team: home.name, opp: away.name }), competition),
-      [away.id]: appendClause(interpolate(pick(KICKOFF_SOON, rng), { team: away.name, opp: home.name }), competition),
+      [home.id]: interpolate(pick(KICKOFF_SOON, rng), { team: home.name }),
+      [away.id]: interpolate(pick(KICKOFF_SOON, rng), { team: away.name }),
     },
   };
 }
 
 /// Half-time push for the two PLAYING teams' followers. Title carries the
-/// home-away scoreline; each side's body says what kind of half it was from
-/// its own perspective, score shown their-team-first, then a line to say.
+/// scoreline, her club first; each side's body says what kind of half it was
+/// from its own perspective, then a line to say.
 export function renderHalfTimePush(args: {
   home: GoalPushTeam;
   away: GoalPushTeam;
   homeGoals: number;
   awayGoals: number;
-  competition?: string;
   rng?: () => number;
 }): GoalPushCopy {
-  const { home, away, homeGoals, awayGoals, competition, rng = Math.random } = args;
+  const { home, away, homeGoals, awayGoals, rng = Math.random } = args;
   const body = (team: GoalPushTeam, mine: number, theirs: number) => {
     const c = HT_COPY[htSituation(mine, theirs)];
-    const line = interpolate(pick(c.body, rng), { score: `${mine}-${theirs}`, team: team.name });
-    return withSaying(appendClause(line, competition), c.say, rng);
+    return withSaying(interpolate(pick(c.body, rng), { team: team.name }), c.say, rng);
   };
   return {
     title: `Half-time: ${home.name} ${homeGoals}-${awayGoals} ${away.name}`,
@@ -473,14 +460,14 @@ export function renderHalfTimePush(args: {
 
 /// Level after 90 and extra time under way (match-watcher sends this only on
 /// the feed's own "ET"). The useful fact is that the evening runs another half
-/// hour, so the body is the same for both sides.
+/// hour, so the body is the same for both sides, and the score stays in the title.
 export function renderExtraTimePush(args: {
   home: GoalPushTeam;
   away: GoalPushTeam;
   goals: number;
 }): GoalPushCopy {
   const { home, away, goals } = args;
-  const body = `${goals}-${goals} after 90, so another 30 minutes. Penalties if it's still level.`;
+  const body = "Another 30 minutes. Penalties if it's still level.";
   return {
     title: `Extra time: ${home.name} ${goals}-${goals} ${away.name}`,
     titles: sideTitles("Extra time: ", home, away, goals, goals),
@@ -574,11 +561,11 @@ export function ftSituation(a: {
 
 /// Full-time own-result push for the two PLAYING teams' followers. Title
 /// carries the scoreline; each side's body says what kind of game it was
-/// (ftSituation), then the competition clause, then a line to say.
+/// (ftSituation), then what a settled cup tie means, then a line to say.
 ///
 /// `pens` (optional): shootout score when the match ended on penalties. Level
 /// goals are then NOT a draw: the title appends "(4-2 on pens)" and the body
-/// reads "Won 4-2 on penalties.", never "drew 1-1".
+/// reads "Won on penalties.", never "drew".
 export function renderFullTimePush(args: {
   home: GoalPushTeam;
   away: GoalPushTeam;
@@ -614,9 +601,8 @@ export function renderFullTimePush(args: {
       ctx: { side, ht, cup: args.cupBySide?.[team.id] ?? null },
     });
     const c = FT_COPY[situation];
-    const score = sidePens ? `${sidePens.mine}-${sidePens.theirs}` : `${mine}-${theirs}`;
     const how = sidePens ? " on penalties" : args.afterExtraTime ? " after extra time" : "";
-    const line = interpolate(pick(c.body, rng), { score, team: team.name, when: when ?? "", how });
+    const line = interpolate(pick(c.body, rng), { team: team.name, when: when ?? "", how });
     return withSaying(appendClause(line, competitionBySide?.[team.id]), c.say, rng);
   };
   return { title, titles: sideTitles("Full-time: ", home, away, homeGoals, awayGoals, pens), bodies: { [home.id]: body(home, "home"), [away.id]: body(away, "away") } };

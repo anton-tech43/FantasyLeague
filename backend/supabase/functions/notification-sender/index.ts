@@ -23,6 +23,7 @@ import { deactivateTokens, fetchAllRows, getSupabaseClient, isTokenBad, isTokenD
 import { mapWithConcurrency, PUSH_CONCURRENCY } from "../_shared/concurrency.ts";
 import { requireServiceAuth } from "../_shared/require-service-auth.ts";
 import { sendPushNotification, buildAPNsPayload } from "../_shared/apns-client.ts";
+import { pushSubtitle } from "../_shared/league-helpers.ts";
 // Anti-spam removed 2026-05-17 — see _shared/anti-spam.ts header for rationale.
 // Volume control now lives in tier-based content-type filtering (minTierForType),
 // the per-tier three-hour throttle (throttle.ts) and the quiet hours checked at
@@ -403,19 +404,16 @@ serve(async (req) => {
         continue;
       }
 
-      // Build APNs payload (Contract 2). Pass push_title + push_text so the
-      // lock-screen ping uses the sister-voice opener as title and the
-      // hand-tuned push body — instead of falling back to team short_name +
-      // long headline. Backwards-compat: if either field is NULL (rows
-      // pre-migration 011/012), buildAPNsPayload falls back to teamShortName
-      // and headline respectively.
+      // Build APNs payload (Contract 2): push_title + push_text, falling back
+      // to team short_name + headline for rows pre-migration 011/012.
       //
       // everyone_talking moves the app to the Football feed. It is set on the
       // ROW for club stories other fans would care about too, and until
       // 2026-10-26 it was passed straight through — so a club follower tapping
       // her own club's story landed on Football, and stayed there. Only a
       // tournament broadcast, which belongs to no club of hers, may send it.
-      // team_id tells the app which of her feeds to open.
+      // team_id tells the app which of her feeds to open. A matchday card
+      // names its competition in the subtitle; news and the brief have none.
       const payload = buildAPNsPayload(
         shortName,
         item.headline,
@@ -425,6 +423,7 @@ serve(async (req) => {
         item.push_text ?? null,
         item.push_title ?? null,
         isTournament ? null : teamId,
+        item.type === "matchday" ? pushSubtitle(item.league_id) : null,
       );
 
       // Send to all eligible tokens with bounded concurrency. The old

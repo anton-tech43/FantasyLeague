@@ -40,7 +40,7 @@ import { NOT_HAPPENING } from "../_shared/league-helpers.ts";
 import { buildContentItem } from "../_shared/build-content-item.ts";
 import { type ReminderToken, tokensStillToRemind } from "./dedupe.ts";
 import { preMatchVerdict, WC_FAVORITE_GAP } from "../_shared/matchup-verdict.ts";
-import { competitionProse, COVERED_CUP_LEAGUES, roundLabel, seasonForLeague } from "../_shared/league-helpers.ts";
+import { COVERED_CUP_LEAGUES, pushSubtitle, seasonForLeague } from "../_shared/league-helpers.ts";
 
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 /// A reminder this close to kickoff is the kickoff push's job, not this one's.
@@ -56,15 +56,8 @@ interface Candidate {
   /// API-Football fixture id: the key for one push per device per match.
   fixtureId: number;
   source: "api_football" | "raw_fetch_logs";
-  /// "League Cup (Carabao Cup), last 32". Empty for the Premier League, where
-  /// naming the competition tells the reader nothing she does not assume.
+  /// The push's subtitle, pushSubtitle(): "Premier League", "League Cup, last 32".
   competition?: string;
-}
-
-/// The competition in the words the push uses. Silent for a home league.
-function fixtureCompetition(leagueId: number, round: string | undefined): string {
-  if (!COVERED_CUP_LEAGUES.includes(leagueId)) return "";
-  return [competitionProse(leagueId), roundLabel(round)].filter(Boolean).join(", ");
 }
 
 interface ApiFixtureLite {
@@ -218,7 +211,7 @@ serve(async (req) => {
       const awayId = idByApiId.get(fx.teams.away.id) ?? null;
       // One candidate per OUR team in the fixture (a PL derby yields two —
       // each side's followers get their own reminder).
-      const competition = fixtureCompetition(leagueId, fx.league?.round);
+      const competition = pushSubtitle(leagueId, fx.league?.round) ?? "";
       const fixtureId = fx.fixture.id;
       if (homeId) {
         candidates.push({ teamId: homeId, opponent: awayId ? (nameById.get(awayId) ?? fx.teams.away.name) : fx.teams.away.name, opponentId: awayId, kickoff, fixtureId, source, competition });
@@ -415,6 +408,7 @@ serve(async (req) => {
             c.body, // push_text
             c.title, // push_title
             teamId, // the app opens on this club's feed
+            c.subtitle, // the competition, said once
           );
           payloadByTz.set(tz, p);
         }

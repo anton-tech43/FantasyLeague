@@ -114,17 +114,17 @@ Deno.test("renderGoalPush: each side gets its own title and fact, her club first
   eq(copy.title, "GOAL: Mexico 2-0 S. Africa", "neutral title stays home-away");
   eq(copy.titles?.mexico, "GOAL: Mexico 2-0 S. Africa", "scorer's title");
   eq(copy.titles?.south_africa, "GOAL: S. Africa 0-2 Mexico", "conceder's title, her club first");
-  eq(copy.bodies.mexico, "Mexico lead 2-0.", "scored, ahead");
-  eq(copy.bodies.south_africa, "Mexico score. S. Africa trail 0-2.", "conceded, behind");
+  eq(copy.bodies.mexico, "Mexico lead.", "scored, ahead");
+  eq(copy.bodies.south_africa, "Mexico score. Behind now.", "conceded, behind");
 });
 
 Deno.test("renderGoalPush: an away equaliser reads level for both, never '1-1 to' anyone", () => {
   const copy = renderGoalPush({ home: MEX, away: RSA, homeGoals: 1, awayGoals: 1, side: "away", rng: zero });
-  eq(copy.bodies.south_africa, "S. Africa equalise. 1-1.", "away scorer");
-  eq(copy.bodies.mexico, "S. Africa equalise. 1-1.", "home conceder");
+  eq(copy.bodies.south_africa, "S. Africa equalise.", "away scorer");
+  eq(copy.bodies.mexico, "S. Africa equalise.", "home conceder");
   const pull = renderGoalPush({ home: MEX, away: RSA, homeGoals: 2, awayGoals: 1, side: "away", rng: zero });
-  eq(pull.bodies.south_africa, "S. Africa pull one back. 1-2.", "still behind, score her-first");
-  eq(pull.bodies.mexico, "S. Africa pull one back. Mexico still lead 2-1.", "still ahead");
+  eq(pull.bodies.south_africa, "S. Africa pull one back.", "still behind");
+  eq(pull.bodies.mexico, "S. Africa pull one back. Still in front.", "still ahead");
   for (const b of [...Object.values(copy.bodies), ...Object.values(pull.bodies)]) {
     assert(!/\d+-\d+ to\b/.test(b), `no "x-y to Team": ${b}`);
   }
@@ -132,8 +132,8 @@ Deno.test("renderGoalPush: an away equaliser reads level for both, never '1-1 to
 
 Deno.test("renderGoalPush: 'both' reads from each side's own state", () => {
   const copy = renderGoalPush({ home: JPN, away: NED, homeGoals: 2, awayGoals: 1, side: "both", rng: zero });
-  eq(copy.bodies.japan, "Goals at both ends. Japan lead 2-1.", "leader");
-  eq(copy.bodies.netherlands, "Goals at both ends. Netherlands trail 1-2.", "trailer");
+  eq(copy.bodies.japan, "Goals at both ends. Still in front.", "leader");
+  eq(copy.bodies.netherlands, "Goals at both ends. Still behind.", "trailer");
 });
 
 // ============================================================
@@ -144,12 +144,12 @@ Deno.test("renderGoalPush: 'both' reads from each side's own state", () => {
 const g = (side: "home" | "away", minute: number, extra: number | null = null): StoredGoalEvent =>
   ({ side, player: null, minute, extra, isOwnGoal: false, isPenalty: false });
 
-Deno.test("renderHalfTimePush: each side gets its own situation, score follower-first", () => {
+Deno.test("renderHalfTimePush: each side gets its own situation, the score only in the title", () => {
   const copy = renderHalfTimePush({ home: MEX, away: RSA, homeGoals: 2, awayGoals: 0, rng: zero });
   eq(copy.title, "Half-time: Mexico 2-0 S. Africa", "title carries home-away scoreline");
   eq(copy.titles?.south_africa, "Half-time: S. Africa 0-2 Mexico", "her club first");
-  eq(copy.bodies.mexico, said("Mexico are 2-0 up at the break.", HT_COPY.ahead_big.say), "leader");
-  eq(copy.bodies.south_africa, said("S. Africa are 0-2 down at the break.", HT_COPY.behind_big.say), "trailer");
+  eq(copy.bodies.mexico, said("Well ahead at the break.", HT_COPY.ahead_big.say), "leader");
+  eq(copy.bodies.south_africa, said("Well behind at the break.", HT_COPY.behind_big.say), "trailer");
 });
 
 Deno.test("htSituation: by goal difference, and 0-0 is not a 1-1", () => {
@@ -221,40 +221,40 @@ Deno.test("ftSituation: a settled tie wins over the scoreline, and a shootout se
 
 Deno.test("renderFullTimePush: comeback and cup bodies, clause before the line to say", () => {
   const comeback = renderFullTimePush({ home: MEX, away: RSA, homeGoals: 2, awayGoals: 1, ht: { home: 0, away: 1 }, rng: zero });
-  eq(comeback.bodies.mexico, said("Behind at the break and won it 2-1.", FT_COPY.win_comeback.say), "comeback");
-  eq(comeback.bodies.south_africa, said("Lost 1-2.", FT_COPY.loss_narrow.say), "the other side");
+  eq(comeback.bodies.mexico, said("Behind at the break and won it.", FT_COPY.win_comeback.say), "comeback");
+  eq(comeback.bodies.south_africa, said("Lost by one.", FT_COPY.loss_narrow.say), "the other side");
   const cup = renderFullTimePush({
     home: MEX, away: RSA, homeGoals: 1, awayGoals: 0, rng: zero,
     cupBySide: { mexico: "through", south_africa: "out" },
     competitionBySide: { mexico: "Through to the last 16.", south_africa: "Out of the League Cup." },
   });
-  eq(cup.bodies.mexico, said("Won 1-0. Through to the last 16.", FT_COPY.cup_through.say), "through");
-  eq(cup.bodies.south_africa, said("Lost 0-1. Out of the League Cup.", FT_COPY.cup_out.say), "out");
+  eq(cup.bodies.mexico, said("Won. Through to the last 16.", FT_COPY.cup_through.say), "through");
+  eq(cup.bodies.south_africa, said("Lost. Out of the League Cup.", FT_COPY.cup_out.say), "out");
 });
 
 Deno.test("renderFullTimePush: shootout reads the pens, never 'drew'", () => {
   const copy = renderFullTimePush({ home: MEX, away: RSA, homeGoals: 1, awayGoals: 1, pens: { home: 4, away: 2 }, rng: zero });
   eq(copy.title, "Full-time: Mexico 1-1 S. Africa (4-2 on pens)", "title carries goals + shootout");
   eq(copy.titles?.south_africa, "Full-time: S. Africa 1-1 Mexico (2-4 on pens)", "her club and her shootout score first");
-  eq(copy.bodies.mexico, said("Won 4-2 on penalties.", FT_COPY.cup_through.say), "shootout winner");
-  eq(copy.bodies.south_africa, said("Lost 2-4 on penalties.", FT_COPY.cup_out.say), "shootout loser");
+  eq(copy.bodies.mexico, said("Won on penalties.", FT_COPY.cup_through.say), "shootout winner");
+  eq(copy.bodies.south_africa, said("Lost on penalties.", FT_COPY.cup_out.say), "shootout loser");
   const nullPens = renderFullTimePush({ home: MEX, away: RSA, homeGoals: 1, awayGoals: 1, pens: null, rng: zero });
   eq(nullPens.title, "Full-time: Mexico 1-1 S. Africa", "null pens = unchanged title");
-  eq(nullPens.bodies.mexico, said("Finished 1-1.", FT_COPY.draw_goals.say), "null pens = draw");
+  eq(nullPens.bodies.mexico, said("A draw.", FT_COPY.draw_goals.say), "null pens = draw");
 });
 
 // ============================================================
 // renderKickoffSoonPush (30-min nudge) — names each follower's own team
 // ============================================================
 
-Deno.test("renderKickoffSoonPush: each side's body names its own team + opponent", () => {
+Deno.test("renderKickoffSoonPush: the title is the fixture, the body names neither side again", () => {
   const copy = renderKickoffSoonPush({ home: MEX, away: RSA, rng: zero });
   eq(copy.title, "Kickoff soon: Mexico v S. Africa", "title is the factual fixture");
-  eq(copy.bodies.mexico, interpolate(KICKOFF_SOON[0], { team: "Mexico", opp: "S. Africa" }), "home names Mexico");
-  eq(copy.bodies.south_africa, interpolate(KICKOFF_SOON[0], { team: "S. Africa", opp: "Mexico" }), "away names S. Africa");
+  eq(copy.bodies.mexico, interpolate(KICKOFF_SOON[0], { team: "Mexico" }), "home");
+  eq(copy.bodies.south_africa, interpolate(KICKOFF_SOON[0], { team: "S. Africa" }), "away");
 });
 
-Deno.test("KICKOFF_SOON pool: unique, <=90 chars, no em/en dashes, names team + opp", () => {
+Deno.test("KICKOFF_SOON pool: unique, <=90 chars, no em/en dashes, no {opp}, nothing about him", () => {
   assert(new Set(KICKOFF_SOON).size === KICKOFF_SOON.length, "no duplicate lines");
   const names = Object.values(WC_COUNTRY_META).map((m) => m.name);
   const longest = [...names].sort((a, b) => b.length - a.length)[0];
@@ -263,6 +263,8 @@ Deno.test("KICKOFF_SOON pool: unique, <=90 chars, no em/en dashes, names team + 
     assert(body.length > 0, `non-empty: ${template}`);
     assert(body.length <= 90, `<=90 chars (got ${body.length}): ${body}`);
     assert(!body.includes("—") && !body.includes("–"), `no em/en dash: ${body}`);
+    assert(!template.includes("{opp}"), `the title already names the opponent: ${template}`);
+    assert(!/\b(he|his|him)\b/i.test(body), `about him: ${body}`);
   }
 });
 
@@ -270,15 +272,15 @@ Deno.test("KICKOFF_SOON pool: unique, <=90 chars, no em/en dashes, names team + 
 // Goal pools: one fact, room for the scorer lead, nothing about him
 // ============================================================
 
-Deno.test("GOAL pools: every line fits behind the longest scorer lead, carries the score, no him", () => {
+Deno.test("GOAL pools: every line fits behind the longest scorer lead, no score, no him", () => {
   for (const [name, pools] of [["GOAL_SCORED", GOAL_SCORED], ["GOAL_CONCEDED", GOAL_CONCEDED], ["GOAL_BOTH", GOAL_BOTH]] as const) {
     for (const [state, pool] of Object.entries(pools)) {
       assert(pool.length >= 1 && new Set(pool).size === pool.length, `${name}.${state}: unique lines`);
       for (const line of pool) {
         // Longest lead "Calvert-Lewin 90+3' (pen). " is 27 chars; 27 + 63 = 90.
-        const body = interpolate(line, { team: "Nottm Forest", opp: "Crystal Palace", score: "10-10" });
+        const body = interpolate(line, { team: "Nottm Forest", opp: "Crystal Palace" });
         assert(body.length <= 63, `${name}: ${body.length} chars is too long for a lead: ${body}`);
-        assert(body.includes("10-10"), `${name}: carries the score: ${body}`);
+        assert(!/\d-\d/.test(body), `${name}: the score is the title's: ${body}`);
         assert(!/[\u2013\u2014]/.test(body), `${name}: no dashes: ${body}`);
         assert(!/\b(he|his|him)\b/i.test(body), `${name}: about him: ${body}`);
       }
@@ -498,7 +500,7 @@ Deno.test("HT/FT copy: house rules on every line, and every body fits with its l
   const clause = "Through to the quarter-finals.";
   for (const c of all) {
     const body = [...c.body].sort((x, y) => y.length - x.length)[0]
-      .replace("{team}", "Nottingham Forest").replace("{score}", "10-10")
+      .replace("{team}", "Nottingham Forest")
       .replace("{when}", "in the 88th minute").replace("{how}", " after extra time");
     const longestSay = [...c.say].sort((x, y) => y.length - x.length)[0];
     assert(`${body} ${clause} Say: \u201C${longestSay}\u201D`.length <= 178, `"${body}" + "${longestSay}" overflow the lock screen`);
@@ -512,7 +514,7 @@ Deno.test("renderExtraTimePush: the same plain fact for both sides, within budge
   const away = { id: "wolves", name: "Wolves", flag: "" };
   const c = renderExtraTimePush({ home, away, goals: 1 });
   eq(c.title, "Extra time: Nottingham Forest 1-1 Wolves", "");
-  eq(c.bodies.nottingham_forest, "1-1 after 90, so another 30 minutes. Penalties if it's still level.", "");
+  eq(c.bodies.nottingham_forest, "Another 30 minutes. Penalties if it's still level.", "");
   eq(c.bodies.wolves, c.bodies.nottingham_forest, "");
   assert(c.bodies.wolves.length <= 178, "fits the lock screen");
   assert(!/[\u2013\u2014]/.test(c.bodies.wolves + c.title), "no dashes");

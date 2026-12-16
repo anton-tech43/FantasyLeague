@@ -9,20 +9,22 @@
 //
 // Placeholders, filled by goal-push.ts:
 //   {team}  the follower's own team    {opp}  the other side
-//   {score} follower-first ("their team first"), in every pool: an Arsenal
-//           follower at Anfield sees "Arsenal 1-0", never "0-1 to Liverpool".
+//
+// Say it once (Anton, 2026-12-16): the title carries the score and both teams
+// and the subtitle the competition, so no body here holds a score or names
+// both sides. A body is what it means: ahead, level, a comeback, a cup exit.
 //
 // GOAL pools (rewritten 2026-11-01, app council LOCK-02-01): one short fact,
 // keyed by where the goal leaves her team (ahead, level, behind), with the
-// scorer and minute leading ("Ødegaard 71'. Arsenal lead 1-0."). The old
+// scorer and minute leading ("Ødegaard 71'. Arsenal lead."). The old
 // forty-line pools were reactions about him; a goal push is read in one
 // glance and the fact is what she wants. No "he/his/him" anywhere.
 //
 // House rules baked into every line:
 //   - NO em-dashes or en-dashes (campaign rule). Hyphens in "half-time" /
 //     "full-time" and in scorelines are fine.
-//   - Rendered worst-case (longest names + two-digit score) leaves room for
-//     the scorer lead within 90 chars. Enforced in goal-push.test.ts.
+//   - Rendered worst-case (longest names) leaves room for the scorer lead
+//     within 90 chars. Enforced in goal-push.test.ts.
 
 // ============================================================
 // GOAL pools. Keyed by the follower's state after the goal.
@@ -32,44 +34,41 @@ export type GoalState = "ahead" | "level" | "behind";
 
 /// Her team scored.
 export const GOAL_SCORED: Record<GoalState, readonly string[]> = {
-  ahead: ["{team} lead {score}.", "Goal for {team}. {score} up."],
-  level: ["{team} equalise. {score}.", "{team} level it at {score}."],
-  behind: ["{team} pull one back. {score}.", "Goal for {team}. Still {score} down."],
+  ahead: ["{team} lead.", "Goal for {team}. In front."],
+  level: ["{team} equalise.", "{team} level it."],
+  behind: ["{team} pull one back.", "Goal for {team}. Still behind."],
 };
 
 /// The other side scored.
 export const GOAL_CONCEDED: Record<GoalState, readonly string[]> = {
-  ahead: ["{opp} pull one back. {team} still lead {score}.", "{opp} score. {team} lead {score}."],
-  level: ["{opp} equalise. {score}.", "{opp} level it at {score}."],
-  behind: ["{opp} score. {team} trail {score}.", "Goal for {opp}. {team} are {score} down."],
+  ahead: ["{opp} pull one back. Still in front.", "{opp} score. Still ahead."],
+  level: ["{opp} equalise.", "{opp} level it."],
+  behind: ["{opp} score. Behind now.", "Goal for {opp}. They lead."],
 };
 
-/// Both sides scored between two polls.
+/// Both sides scored between two polls: the gap is what it was.
 export const GOAL_BOTH: Record<GoalState, readonly string[]> = {
-  ahead: ["Goals at both ends. {team} lead {score}."],
-  level: ["Goals at both ends. {score}."],
-  behind: ["Goals at both ends. {team} trail {score}."],
+  ahead: ["Goals at both ends. Still in front."],
+  level: ["Goals at both ends. Still level."],
+  behind: ["Goals at both ends. Still behind."],
 };
 
 // ============================================================
-// 25-MINUTES-TO-KICKOFF pool. {team} = follower's team, {opp} = opponent.
+// 25-MINUTES-TO-KICKOFF pool. {team} = follower's team, at most.
 // T−25 since 2026-11-03 (was T−30), so the lineup is in before it fires.
-// No score (the game hasn't started). The "it's about to start" nudge.
+// The title is the fixture, so no line names both sides (2026-12-16), and
+// none is about him. The "it's about to start" nudge.
 // ============================================================
 
 export const KICKOFF_SOON: readonly string[] = [
-  "{team} vs {opp} kicks off in 25 minutes. Time to get comfy.",
-  "Almost time. {team} take on {opp} in 25 minutes.",
-  "{team} kick off against {opp} in 25. He'll be settling in.",
-  "25 minutes until {team} vs {opp}. Last call for snacks.",
-  "{team} vs {opp} starts in 25 minutes. He's on the sofa already.",
-  "Nearly kickoff. {team} face {opp} in 25 minutes.",
-  "{team} are about to start against {opp}. 25 minutes to go.",
-  "25 minutes till {team} vs {opp}. Wish him luck.",
-  "{team} vs {opp} in 25. He'll have the telly on already.",
-  "Kickoff in 25: {team} vs {opp}. Settle in with him.",
-  "{team} play {opp} in 25 minutes. Game face on.",
-  "Not long now. {team} vs {opp} kicks off in 25 minutes.",
+  "Kicks off in 25 minutes. Time to get comfy.",
+  "Almost time. 25 minutes to kickoff.",
+  "25 minutes to go. Last call for snacks.",
+  "Nearly kickoff. Telly on in 25 minutes.",
+  "{team} are about to start. 25 minutes to go.",
+  "Kickoff in 25. Settle in.",
+  "{team} kick off in 25 minutes. Game face on.",
+  "Not long now. Kickoff in 25 minutes.",
 ];
 
 // ============================================================
@@ -99,9 +98,9 @@ export const KICKOFF_SOON: readonly string[] = [
 //     ("Forget it. Next week.", "Enjoy every second"): dropped 2026-11-01
 //     (LOCK-02-05).
 //
-// Body placeholders: {score} follower-first, {team} her team, {when} "in the
-// 88th minute" / "in stoppage time", {how} "" / " after extra time" /
-// " on penalties".
+// Body placeholders: {team} her team, {when} "in the 88th minute" / "in
+// stoppage time", {how} "" / " after extra time" / " on penalties". No
+// {score}: the title has it (2026-12-16).
 
 export type HtSituation = "ahead_big" | "ahead_one" | "nil_nil" | "level_goals" | "behind_one" | "behind_big";
 
@@ -118,7 +117,7 @@ export interface SituationCopy {
 
 export const HT_COPY: Record<HtSituation, SituationCopy> = {
   ahead_big: {
-    body: ["{team} are {score} up at the break.", "{score} up at half-time. A good half's work."],
+    body: ["Well ahead at the break.", "A good half's work."],
     say: [
       "Two up. Just don't do anything silly now.",
       "Don't get sloppy after the break.",
@@ -131,7 +130,7 @@ export const HT_COPY: Record<HtSituation, SituationCopy> = {
     ],
   },
   ahead_one: {
-    body: ["{team} lead {score} at the break.", "{score} up at half-time. Not safe yet."],
+    body: ["One goal up at the break.", "Ahead at the break. Not safe yet."],
     say: [
       "One goal's never enough. We need a second.",
       "Good half, but one goal is never safe.",
@@ -144,7 +143,7 @@ export const HT_COPY: Record<HtSituation, SituationCopy> = {
     ],
   },
   nil_nil: {
-    body: ["Still goalless at the break.", "0-0 at half-time. Nothing in it yet."],
+    body: ["Still goalless at the break.", "Nothing in it yet."],
     say: [
       "We need to shoot more. Make the keeper work.",
       "Need to get more people in the box.",
@@ -157,7 +156,7 @@ export const HT_COPY: Record<HtSituation, SituationCopy> = {
     ],
   },
   level_goals: {
-    body: ["Level at {score} at the break.", "{score} at half-time. All to play for."],
+    body: ["Level at the break.", "Goals at both ends. All to play for."],
     say: [
       "Proper game, this. Anything could happen.",
       "Good to see us scoring. Now tighten up.",
@@ -170,7 +169,7 @@ export const HT_COPY: Record<HtSituation, SituationCopy> = {
     ],
   },
   behind_one: {
-    body: ["{team} trail {score} at the break.", "{score} down at half-time. One goal in it."],
+    body: ["One goal down at the break.", "Behind at the break. One goal in it."],
     say: [
       "One goal in it. Plenty of time.",
       "Get the next one and it's a different game.",
@@ -183,7 +182,7 @@ export const HT_COPY: Record<HtSituation, SituationCopy> = {
     ],
   },
   behind_big: {
-    body: ["{team} are {score} down at the break.", "{score} down at half-time. A tough half."],
+    body: ["Well behind at the break.", "A tough half."],
     say: [
       "Something has to change at half-time.",
       "We need an early goal after the break.",
@@ -199,7 +198,7 @@ export const HT_COPY: Record<HtSituation, SituationCopy> = {
 
 export const FT_COPY: Record<FtSituation, SituationCopy> = {
   win_big: {
-    body: ["Won {score}, and comfortably.", "{team} win {score}. A proper result."],
+    body: ["Won, and comfortably.", "{team} win. A proper result."],
     say: [
       "Could get used to that.",
       "That's more like it.",
@@ -211,7 +210,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
   // A win by two or more when we cannot say when it was decided (the goal
   // list is incomplete, or it went to extra time): no "comfortably".
   win_plain: {
-    body: ["Won {score}.", "{team} win {score}."],
+    body: ["A win.", "{team} win."],
     say: [
       "Good win, that.",
       "Job done.",
@@ -220,7 +219,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   win_narrow: {
-    body: ["Won {score}. Tight, but a win.", "{team} edge it {score}."],
+    body: ["Tight, but a win.", "{team} edge it."],
     say: [
       "Ugly, but we'll take it.",
       "Nervy. But a win's a win.",
@@ -233,7 +232,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   win_late: {
-    body: ["Won {score} with a winner {when}.", "{score}, and the winner came {when}."],
+    body: ["Won with a winner {when}.", "The winner came {when}."],
     say: [
       "Left it late! My heart can't take that.",
       "That's why you never leave early.",
@@ -246,7 +245,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   win_comeback: {
-    body: ["Behind at the break and won it {score}.", "Came from behind to win {score}."],
+    body: ["Behind at the break and won it.", "Came from behind to win."],
     say: [
       "Behind at half-time and won it. Love that.",
       "Whatever was said at half-time worked.",
@@ -261,7 +260,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
   // Behind at some point, but not at the break (0-2 after 30, 2-2 at
   // half-time): win_comeback's "at the break" lines would be false.
   win_from_behind: {
-    body: ["Came from behind to win {score}.", "Went behind and still won {score}."],
+    body: ["Came from behind to win.", "Went behind and still won."],
     say: [
       "Showed some character there.",
       "Never gave up. Brilliant.",
@@ -270,7 +269,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   draw_nil: {
-    body: ["Finished 0-0.", "Goalless at full-time."],
+    body: ["Goalless.", "No goals at either end."],
     say: [
       "Not one for the highlights.",
       "Ninety minutes and nothing. Fair enough.",
@@ -282,7 +281,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   draw_goals: {
-    body: ["Finished {score}.", "A {score} draw at full-time."],
+    body: ["A draw.", "Goals at both ends, and a draw."],
     say: [
       "Entertaining, at least.",
       "Could've won it, could've lost it.",
@@ -295,7 +294,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   draw_late_for: {
-    body: ["Drew {score} with an equaliser {when}.", "Rescued a {score} draw {when}."],
+    body: ["Drew with an equaliser {when}.", "Rescued a draw {when}."],
     say: [
       "Snatched it at the end! Never give up.",
       "Feels like a win, that one.",
@@ -308,7 +307,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   draw_late_against: {
-    body: ["Drew {score} after conceding {when}.", "Pegged back {when}. It finished {score}."],
+    body: ["Drew after conceding {when}.", "Pegged back {when}."],
     say: [
       "So close. That one hurts.",
       "Should've seen that out.",
@@ -321,7 +320,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   loss_narrow: {
-    body: ["Lost {score}.", "Beaten {score}. One goal in it."],
+    body: ["Lost by one.", "Beaten. One goal in it."],
     say: [
       "One goal in it. Annoying.",
       "Need to be more clinical.",
@@ -330,7 +329,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   loss_big: {
-    body: ["Lost {score}.", "Beaten {score}. A tough one."],
+    body: ["Lost, and well beaten.", "Beaten. A tough one."],
     say: [
       "Nothing went right today.",
       "Need a proper reaction next game.",
@@ -339,7 +338,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   loss_late: {
-    body: ["Lost {score} to a goal {when}.", "Beaten {score}, the winner coming {when}."],
+    body: ["Lost to a goal {when}.", "Beaten, the winner coming {when}."],
     say: [
       "Losing it that late is the worst.",
       "So close. Cruel, that.",
@@ -352,7 +351,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   cup_through: {
-    body: ["Won {score}{how}.", "{team} win {score}{how}."],
+    body: ["Won{how}.", "{team} win{how}."],
     say: [
       "Through! Who do we get next?",
       "Into the next round. That's all that matters.",
@@ -365,7 +364,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   cup_out: {
-    body: ["Lost {score}{how}.", "Beaten {score}{how}."],
+    body: ["Lost{how}.", "Beaten{how}."],
     say: [
       "Out of the cup. All about the league now.",
       "Gutted. Liked having a cup run.",
@@ -374,7 +373,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   cup_won: {
-    body: ["Won the final {score}{how}.", "{team} win the final {score}{how}."],
+    body: ["Won the final{how}.", "{team} win the final{how}."],
     say: [
       "What a day. Cup winners!",
       "They'll remember this one forever.",

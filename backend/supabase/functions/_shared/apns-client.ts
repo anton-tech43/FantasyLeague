@@ -10,10 +10,8 @@ interface APNsPayload {
   aps: {
     alert: {
       title: string;
-      // Subtitle is optional. The end-user push (built by buildAPNsPayload)
-      // omits it — the title carries the sister-voice opener and the body
-      // carries the fact, no need for a middle line. The dev-alert push
-      // (client-error-alert/index.ts) still sets it for app-version metadata.
+      // The competition on a match push ("Premier League", pushSubtitle);
+      // app-version metadata on the dev alert (client-error-alert/index.ts).
       subtitle?: string;
       body: string;
     };
@@ -260,7 +258,7 @@ interface LiveActivityPushOptions {
   /// end only: dismissal-date = now + this many seconds (auto-removes the activity).
   dismissalSeconds?: number;
   /// Optional banner shown when a push-to-start activity appears.
-  alert?: { title: string; body: string };
+  alert?: { title: string; subtitle?: string; body: string };
   environment?: APNsEnvironment;
   priority?: number;
   /// start only, iOS 18+: the activity subscribes to this broadcast channel
@@ -515,6 +513,7 @@ export function buildAPNsPayload(
   pushText?: string | null,
   pushTitle?: string | null,
   teamId?: string | null,
+  subtitle?: string | null,
 ): APNsPayload {
   // Lock-screen layout decisions:
   // - title = push_title when present (≤35 chars, sister-voice opener like
@@ -523,7 +522,7 @@ export function buildAPNsPayload(
   //   before migration 012. iOS already shows the app icon + name above
   //   the alert, so the title slot is for the conversational hook, not
   //   identification.
-  // - subtitle = omitted.
+  // - subtitle = the competition when the caller passes one, else omitted.
   // - body = push_text when present (≤90 chars, lock-screen-optimized), else
   //   the headline (fallback for rows pre-migration 011), truncated to 200
   //   chars to match iOS expanded-push limits.
@@ -536,10 +535,7 @@ export function buildAPNsPayload(
 
   return {
     aps: {
-      alert: {
-        title,
-        body,
-      },
+      alert: subtitle ? { title, subtitle, body } : { title, body },
       sound: "default",
       "mutable-content": 1,
       category,

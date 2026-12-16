@@ -1,9 +1,8 @@
 // match-watcher/alerts.ts — the kickoff, goal, half-time, extra-time and full-time alert pushes, queued.
 
 import { withLineupNotes } from "../_shared/lineup-notable.ts";
-import { isSingleLegTie } from "../_shared/league-helpers.ts";
+import { isSingleLegTie, pushSubtitle } from "../_shared/league-helpers.ts";
 import {
-  competitionSuffix,
   detectGoal,
   formatScorerLine,
   type GoalEvent,
@@ -50,12 +49,7 @@ export async function queueAlerts(ctx: TickCtx, fc: FixtureCtx): Promise<void> {
   if (homeMeta && awayMeta) {
     const homeTeam = { id: homeTeamId, name: homeMeta.name, flag: homeMeta.flag };
     const awayTeam = { id: awayTeamId, name: awayMeta.name, flag: awayMeta.flag };
-    // "League Cup, last 32." — empty for the league and the World
-    // Championship, whose pushes already read unambiguously. A cup
-    // scoreline in September does not: she has not been told which
-    // competition this is, and neither had the push until now.
     const fixtureRound = fx.league?.round;
-    const competitionClause = competitionSuffix(fixtureLeagueId, fixtureRound);
 
     // 25-MINUTES-TO-KICKOFF — the "it's about to start" nudge. Fire once
     // when the fixture is still NS and kickoff is within the next 25 min
@@ -87,7 +81,6 @@ export async function queueAlerts(ctx: TickCtx, fc: FixtureCtx): Promise<void> {
       const copy = renderKickoffSoonPush({
         home: homeTeam,
         away: awayTeam,
-        competition: competitionClause,
         rng: seededRng(fixtureId * 7 + 1),
       });
       // LOCK-02-14, behind LINEUP_PUSH_ENABLED: a side whose lineup is
@@ -328,7 +321,6 @@ export async function queueAlerts(ctx: TickCtx, fc: FixtureCtx): Promise<void> {
         away: awayTeam,
         homeGoals: homeGoals ?? 0,
         awayGoals: awayGoals ?? 0,
-        competition: competitionClause,
         rng: seededRng(fixtureId * 7 + 2),
       });
       pendingAlertPushes.push({
@@ -395,5 +387,9 @@ export async function queueAlerts(ctx: TickCtx, fc: FixtureCtx): Promise<void> {
     queueVarPush(fc, homeTeam, awayTeam); // a goal ruled out: var-correction.ts
     // FULL-TIME own-result: full-time.ts.
     await queueFullTimePush(ctx, fc, { homeTeam, awayTeam, fixtureRound });
+    // Every alert above names its competition once, in the APNs subtitle
+    // ("League Cup, quarter-final"); the bodies no longer carry it.
+    const subtitle = pushSubtitle(fixtureLeagueId, fixtureRound);
+    for (const p of pendingAlertPushes) p.args.copy.subtitle ??= subtitle;
   }
 }

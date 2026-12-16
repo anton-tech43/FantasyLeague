@@ -19,7 +19,7 @@ import {
   COVERED_CUP_LEAGUES,
   competitionName,
   isSingleLegTie,
-  straightToPenalties,
+  straightToPenalties, pushSubtitle,
 } from "../_shared/league-helpers.ts";
 import { WC_LEAGUE_ID } from "../_shared/detect-consequences.ts";
 import { buildPollPairs } from "../_shared/poll-plan.ts";
@@ -885,7 +885,7 @@ export async function handleRequest(req: Request): Promise<Response> {
                 groupLabel: competitionLabelForActivity(fixtureLeagueId),
               },
               contentState,
-              alert: { title: `${homeMeta.name} v ${awayMeta.name}`, body: "It's kicked off." },
+              alert: { title: `${homeMeta.name} v ${awayMeta.name}`, subtitle: pushSubtitle(fixtureLeagueId, fx.league?.round), body: "It's kicked off." },
               staleSeconds: LA_STALE_SECONDS,
             };
             // Each channel phone joins its audience's channel (trap 1): the
