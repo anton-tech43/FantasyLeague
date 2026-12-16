@@ -21,7 +21,7 @@ page drift apart**, so this is a contract rather than a description — see §6.
 
 | The moment | What decides | Who gets it | Why it may interrupt her |
 |---|---|---|---|
-| **A goal** | `match-watcher` → `_shared/goal-push-copy.ts` | **every tier, every competition** | The one push nobody is gated out of. It is the most time-critical fact in the product and the least ambiguous. One short fact from where the goal leaves her team (ahead, level, behind), the scorer and minute first. Title and body carry her club and its score first ("Arsenal 1-0 Liverpool" at Anfield), never "1-1 to Liverpool"; same for half time and full time (2026-11-01). |
+| **A goal** | `match-watcher` → `_shared/goal-push-copy.ts` | **every tier, every competition** | The one push nobody is gated out of. It is the most time-critical fact in the product and the least ambiguous. One short fact from where the goal leaves her team (ahead, level, behind), the scorer and minute first. The title carries her club and its score first ("Arsenal 1-0 Liverpool" at Anfield), never "1-1 to Liverpool"; same for half time and full time (2026-11-01). The body never repeats them (see "Say it once" below). |
 | **A goal ruled out** | `match-watcher` → `_shared/var-push.ts` (`match-watcher/var-correction.ts`) | **every tier**, every competition: exactly the phones the goal push reached (both sides' followers, the same floor, `var` beside `goal` in `push-tiers.ts`) | She was told "3-0!" and VAR took it back; if she repeats it to him she is wrong in front of him, which is the one thing this product exists to prevent (five such pushes 21 Oct to 1 Nov, bug hunt 2026-11-03 P-C2; Fulham v Newcastle 7 Nov). As time-critical and as unambiguous as the goal it corrects. Built 2026-11-11 (Anton, 2026-11-10). **Two polls**: the first poll below a pushed goal writes `VAR_WAIT:<score>` and sends nothing; a second poll still below it confirms and queues the push, and a score back up cancels it, so a feed blip never buzzes her. Claims `VAR_PUSH:<score>`, at most once per ruled-out goal. Only for a goal whose push went out (its `GOAL_PUSH:<score>` marker), never on first observation, never off the live statuses. Title is the goal push's format with the corrected score and her club first ("No goal: Chelsea 2-0 Man Utd"); body one line ("Estêvão's goal was ruled out by VAR."; "The own goal was ruled out by VAR."; "That goal was ruled out by VAR." when the stored list cannot name him). |
 | **Kickoff** | `match-watcher` → `_shared/push-tiers.ts` | **tier 2+**, and not in early cup rounds | She can see he is watching, so it tells her less than a goal does. A second-round League Cup tie at Lincoln is not an occasion, and a push claiming it is teaches her to ignore the next one. Semi-finals and finals go to everyone. Sent at **T−25** ("kicks off in 25 minutes"), moved from T−30 on 2026-11-03 because the lineup landed at T−29 in all three matches that had logged one. **The lineup line** (`LINEUP_PUSH_ENABLED`, approved by Anton 2026-11-03 to switch on after the T−25 deploy): when `fixture_lineups.note` exists for the follower's own side, that line replaces the body, decided in code by `_shared/lineup-notable.ts`: a regular of substance on the bench ("… is on the bench against Spurs. Ask him why."), one missing from the matchday squad ("… isn't even in the squad"; with the reason in plain words when the stored injuries feed lists him as Missing Fixture for this very match, "… (shoulder injury) isn't in the squad", added 2026-11-29; otherwise no reason, never a guess), an outsider starting (a first league start, or a new name), or ≥ 5 changes; never full-backs. The other side's followers keep the plain body, and a device following both sides (a derby) always gets the plain body. Never an extra push: no note, or a lineup after T−25, means today's body. |
 | **Half time** | `match-watcher` → `_shared/push-tiers.ts` | **tier 2+** | The clearest purpose of any push here. During play he is not listening and afterwards the moment is gone; half time is a fifteen-minute window and it closes. Ends with a line she can actually use. |
@@ -40,6 +40,22 @@ page drift apart**, so this is a contract rather than a description — see §6.
 Tier names are in `TIERS.md`: `1 = Light`, `2 = Match-fit`, `3 = Deep`. The
 integer direction is load-bearing — flipping it silently demotes every device in
 production.
+
+**Say it once, and say which competition** (Anton, 2026-12-16: "giving the info
+twice, like 2-1 Arsenal vs Bournemouth and then the push starts with the same
+line almost"). Every push about one match carries an APNs `subtitle` naming the
+competition, `pushSubtitle` in `_shared/league-helpers.ts`: "Premier League",
+"Champions League", "League Cup, quarter-final" when the round is known. That is
+kickoff, goal, a goal ruled out, half time, extra time, full time (stamped once
+in `match-watcher/alerts.ts`), the Live Activity start alert, the kickoff-time
+reminder, and a `matchday` card from its `league_id`; news cards and the Monday
+brief get none, and the retired World Championship none. The title keeps the
+score and the teams; the body never repeats the title's score or names both
+teams. It is the scorer and minute when known, what it means ("Still in front.",
+"Out of the League Cup."), and the line to say. The competition is never a
+body clause any more; what a cup result means still is.
+`_shared/push-copy.test.ts` checks every push type and prints what the lock
+screen shows for a fixed set of fixtures.
 
 ### What is NOT in this table
 

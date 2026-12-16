@@ -58,7 +58,7 @@ Data and feeds
 - `player-stats.ts`: daily per-player stats paging; data-fetcher.
 - `standings-freshness.ts`: "Table as of" caption; team-page-generator.
 - `official-squads.ts`: name matching to the Premier League list; official-squads.
-- `league-helpers.ts`: `seasonForLeague`, `competitionName`, `parseRound`; eight functions import it.
+- `league-helpers.ts`: `seasonForLeague`, `competitionName`, `pushSubtitle` (the competition line on every match push), `parseRound`; nine functions import it.
 
 Auth, clients and logging
 - `require-service-auth.ts`: caller gate; every function but a few public ones.
@@ -88,4 +88,4 @@ Call these, do not re-derive:
 
 ## Tests
 
-The test files beside each module here, run by `deno test -A backend/supabase/functions/` or `./scripts/check.sh`.
+`push-copy.test.ts` checks that no push body repeats its title's score or teams and prints title / subtitle / body for fixed fixtures. The test files beside each module here, run by `deno test -A backend/supabase/functions/` or `./scripts/check.sh`.
