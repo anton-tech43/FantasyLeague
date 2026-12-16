@@ -7,6 +7,7 @@ Everything that talks to the backend, the OS or UserDefaults, plus the pure buil
 ## Files
 - `APIClient.swift`: `APIClient` (feed, team page, player cards, insider, live brief reads; `register_device_token`, `register_la_token`, `save_match_calls`, `log_events` RPCs) and `APIError`. Credentials come from the build config via Info.plist.
 - `APIClient+Recap.swift`: `fetchWeeklyRecap(weekOf:)`, the `weekly_recaps` row for a week (via `rawGET`).
+- `APIClient+Watch.swift`: `fetchWatchFixtures()` (tonight's `watch_fixtures`, named columns) and `saveWatchFixtures` (the `save_watch_fixtures` RPC; builds its own POST, ponytail in the file).
 - `Analytics.swift`: `AnalyticsEvent` and `Analytics`: queues events in UserDefaults, sends batches to `log_events`, rotates the install id on Delete My Data.
 - `AttributionService.swift`: `Attribution`, the ATT prompt and the one Meta custom event, `activated`.
 - `AudioPlayerService.swift`: `AudioPlayerService`, system speech for reading news aloud.
@@ -28,10 +29,11 @@ Everything that talks to the backend, the OS or UserDefaults, plus the pure buil
 - `PlayerHooks.swift`: `PlayerHooks`, one dated sentence per player from season columns. Pure.
 - `PlayerSlots.swift`: `PlayerSlots`, fills `{slot}` tokens in Lingo cards with real players from the fixture. Pure.
 - `SharedAnalytics.swift`: `SharedAnalytics`, App Group keys shared with the Notification Service Extension.
+- `WatchBells.swift`: `WatchBells`, the Champions League bells: the local set (`watchBells.v1`, cap 6, pruning, no bell on a followed club's game), sent whole after each change, after every token registration and cleared by Delete My Data; `selfCheck` (DEBUG).
 - `UnreadTracker.swift`: `UnreadTracker`, per-context last-viewed timestamps for unread counts.
 
 ## Never change without
-- The app's key may call exactly five RPCs (ARCHITECTURE.md §9): `register_device_token`, `register_la_token`, `save_match_calls`, `log_events`, `delete_app_events`. A new RPC call needs a grant and `scripts/db-health.sh` section 7 updated.
+- The app's key may call exactly six RPCs (ARCHITECTURE.md §9): `register_device_token`, `register_la_token`, `save_match_calls`, `save_watch_fixtures`, `log_events`, `delete_app_events`. A new RPC call needs a grant and `scripts/db-health.sh` section 7 updated.
 - `AnalyticsEvent` raw values must equal the allowed list in `log_events` (migration 142); `scripts/verify-tracking-plan.sh` and `docs/TRACKING_PLAN.md` fail on drift.
 - `SharedAnalytics.swift` is compiled into the app and the notification extension; the extension cannot see the app's own UserDefaults.
 - `MyTurnStore` persists under the key `myTurnState.v1`; saved state must keep decoding (new fields `decodeIfPresent` with a default). No streaks, no daily goals.

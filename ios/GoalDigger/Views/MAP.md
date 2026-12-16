@@ -11,6 +11,7 @@ Every SwiftUI screen, grouped by subfolder. `ios/GoalDigger/App/GoalDiggerApp.sw
 ## Matchday
 - `Matchday/MatchdayView.swift`: After and Before sections, `MatchdayCard` (also used by the My Turn cards); After reads `cards.last_match`.
 - `Matchday/MatchdayView+Debug.swift`: DEBUG-only `LastMatchCard.debugSample` behind `-gdLastMatch`; no shipping code.
+- `Matchday/ChampionsNightSection.swift`: "Champions League tonight" above After/Before (absent with no rows): each match's score or kick-off, its stat line and a bell (`ios/GoalDigger/Services/WatchBells.swift`); refreshes on appear and every 60 s while a match is on. DEBUG `-gdChampionsNight` (sample night), `-gdChampionsNightBell`, `-gdChampionsNightEnd`.
 - `Matchday/PregameSayBox.swift`: "Say this before:", the compact box that opens Before, from `next_fixture.talking_point`; uses `OutlinedBox` and `Quote` from `Matchday/MatchdayView.swift`.
 - `Matchday/OnesToWatchView.swift`: the Ones to Watch block, used by `Detail/ContentDetailView.swift`.
 ## MyTurn

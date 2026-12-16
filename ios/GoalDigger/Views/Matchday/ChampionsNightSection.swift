@@ -34,6 +34,7 @@ struct ChampionsNightSection: View {
                 Text("Champions League tonight")
                     .font(.jakarta(17, weight: .bold))
                     .foregroundColor(.warmWhite)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 if let round = fixtures.compactMap(\.round).first {
                     Text(round)
@@ -41,25 +42,36 @@ struct ChampionsNightSection: View {
                         .foregroundColor(.mutedText)
                 }
             }
-            ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(fixtures) { f in
-                        if f.id != fixtures.first?.id { Divider().overlay(Color.feedDivider) }
-                        row(f)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(fixtures) { f in
+                            if f.id != fixtures.first?.id { Divider().overlay(Color.feedDivider) }
+                            row(f).id(f.id)
+                        }
                     }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
                 }
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
+                #if DEBUG
+                // `-gdChampionsNightEnd`: the list scrolled to its last match, for screenshots.
+                .task(id: rowsHeight) {
+                    if ProcessInfo.processInfo.arguments.contains("-gdChampionsNightEnd") { proxy.scrollTo(fixtures.last?.id, anchor: .bottom) }
+                }
+                #endif
             }
             .scrollBounceBehavior(.basedOnSize)
             // A night has up to nine games: the list scrolls inside the card
             // rather than push After and Before off the screen.
-            .containerRelativeFrame(.vertical) { length, _ in min(rowsHeight, length * 0.36) }
+            .containerRelativeFrame(.vertical) { length, _ in min(rowsHeight, length * 0.4) }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(ZStack { Color.deepMauve; Color.hotRose.opacity(0.08) })
         .overlay(RoundedRectangle(cornerRadius: Layout.cardCornerRadius).stroke(Color.hotRose.opacity(0.5), lineWidth: 1.5))
         .cornerRadius(Layout.cardCornerRadius)
+        // Above After and Before, as the Feed's banner sits above the cards:
+        // past the first accessibility size it would leave them no room.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, MatchdayCard.edge)
         .padding(.top, 8)
     }
@@ -93,9 +105,11 @@ struct ChampionsNightSection: View {
     private func oneLine(_ f: WatchFixture) -> some View {
         HStack(spacing: 8) {
             TeamCrestView(url: crest(f.homeApiId), size: 22)
-            Text(f.homeName).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading)
+            // Two rows before a cut: "Paris Saint Germain" does not fit in one.
+            Text(f.homeName).lineLimit(2).minimumScaleFactor(0.8).frame(maxWidth: .infinity, alignment: .leading)
             centre(f).frame(width: 64)
-            Text(f.awayName).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .trailing)
+            Text(f.awayName).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.trailing)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             TeamCrestView(url: crest(f.awayApiId), size: 22)
         }
         .font(.jakarta(15, weight: .bold))
