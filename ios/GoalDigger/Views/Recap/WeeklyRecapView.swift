@@ -11,6 +11,7 @@ struct WeeklyRecapView: View {
     /// "push" or "feed", for `recap_opened`.
     let source: String
     @State private var openMatches: Set<Int> = []
+    @State private var logged = false
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -37,7 +38,12 @@ struct WeeklyRecapView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Color.appBackground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        .onAppear { Analytics.shared.log(.recapOpened, ["source": source, "club": brief.teamId]) }
+        .onAppear {
+            // Once per open: coming back from "Read the brief" is not a second open.
+            guard !logged else { return }
+            logged = true
+            Analytics.shared.log(.recapOpened, ["source": source, "club": brief.teamId])
+        }
     }
 
     // MARK: - Sections
@@ -74,7 +80,7 @@ struct WeeklyRecapView: View {
     }
 
     private func surprises(_ proxy: ScrollViewProxy) -> some View {
-        section("Nobody saw these coming") {
+        section("Out of the ordinary") {
             VStack(spacing: 8) {
                 ForEach(recap.facts.surprises) { s in
                     Button {
@@ -87,7 +93,7 @@ struct WeeklyRecapView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .combine)
-                    .accessibilityHint("Shows the match below")
+                    .accessibilityHint(openMatches.contains(s.fixtureId) ? "The match is open below" : "Opens the match below")
                 }
             }
         }
@@ -144,7 +150,7 @@ struct WeeklyRecapView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Say this:").font(.jakarta(13, weight: .bold))
                         Text(say)
-                            .font(.jakarta(14, weight: .mediumItalic))
+                            .font(.jakarta(14, weight: .medium))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .foregroundColor(.warmWhite)
@@ -154,6 +160,21 @@ struct WeeklyRecapView: View {
                     .cornerRadius(12)
                     .accessibilityElement(children: .combine)
                 }
+                // Everything the article view had (all three lines to say, the
+                // info cards) is one tap away: nothing she had before is lost.
+                NavigationLink {
+                    ContentDetailView(contentId: brief.id, preloadedItem: brief)
+                } label: {
+                    HStack(spacing: 6) {
+                        Text("Read the brief").font(.jakarta(15, weight: .bold))
+                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .bold)).accessibilityHidden(true)
+                    }
+                    .foregroundColor(.hotRose)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the whole Monday brief")
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)

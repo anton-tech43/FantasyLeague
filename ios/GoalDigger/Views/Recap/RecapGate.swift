@@ -50,9 +50,22 @@ struct RecapGate: View {
         var item = dest.preloadedItem
         if item == nil { item = try? await APIClient.shared.fetchItem(id: dest.contentId) }
         guard let brief = item, brief.type == .sundayBrief,
-              let recap = try? await APIClient.shared.fetchWeeklyRecap(weekOf: WeeklyRecap.weekKey(for: brief.publishedAt)),
+              let recap = await recapWithin(seconds: 3, weekOf: WeeklyRecap.weekKey(for: brief.publishedAt)),
               !recap.facts.matches.isEmpty
         else { phase = .article(item); return }
         phase = .recap(recap, brief)
+    }
+
+    /// The recap, or nil after `seconds`: the article opened at once before
+    /// this page existed, so a slow network must not hold it behind a spinner
+    /// for the request's 15-second timeout.
+    private func recapWithin(seconds: Double, weekOf: String) async -> WeeklyRecap? {
+        await withTaskGroup(of: WeeklyRecap??.self) { group in
+            group.addTask { .some(try? await APIClient.shared.fetchWeeklyRecap(weekOf: weekOf)) }
+            group.addTask { try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)); return .none }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first ?? nil
+        }
     }
 }

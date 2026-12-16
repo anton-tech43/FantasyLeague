@@ -23,7 +23,7 @@ struct RecapMatchRow: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Say this:").font(.jakarta(13, weight: .bold))
                             Text(line)
-                                .font(.jakarta(14, weight: .mediumItalic))
+                                .font(.jakarta(14, weight: .medium))
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .foregroundColor(.warmWhite)
@@ -42,7 +42,7 @@ struct RecapMatchRow: View {
         } label: {
             closedLabel
         }
-        .tint(.hotRose)
+        .disclosureGroupStyle(RecapDisclosureStyle())
         .padding(14)
         .recapCard()
     }
@@ -61,9 +61,11 @@ struct RecapMatchRow: View {
             } else {
                 HStack(spacing: 8) {
                     TeamCrestView(url: match.home.team?.crestURL, size: 24)
-                    Text(match.home.name).frame(maxWidth: .infinity, alignment: .leading)
-                    centre.layoutPriority(1)
-                    Text(match.away.name).frame(maxWidth: .infinity, alignment: .trailing).multilineTextAlignment(.trailing)
+                    Text(match.home.name).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .leading)
+                    // Fixed and centred, so the scores line up down the list
+                    // whatever the length of the names either side.
+                    centre.frame(width: 64)
+                    Text(match.away.name).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, alignment: .trailing)
                     TeamCrestView(url: match.away.team?.crestURL, size: 24)
                 }
                 .font(.jakarta(15, weight: .bold))
@@ -147,9 +149,50 @@ struct RecapMatchRow: View {
     }
 
     private func kickoffText(long: Bool) -> String {
+        switch match.status {
+        case "PST": return "Postponed"
+        case "CANC", "ABD": return "Called off"
+        default: break
+        }
         guard let d = match.kickoffDate else { return match.status }
+        return (long ? Self.longFmt : Self.shortFmt).string(from: d)
+    }
+
+    /// The club page's locale: English names, her own 12/24-hour clock.
+    private static func fmt(_ template: String) -> DateFormatter {
         let f = DateFormatter()
-        f.dateFormat = long ? "EEEE d MMM, HH:mm" : "EEE HH:mm"
-        return f.string(from: d)
+        f.locale = TeamPageView.copyLocale
+        f.setLocalizedDateFormatFromTemplate(template)
+        f.amSymbol = "am"; f.pmSymbol = "pm"
+        return f
+    }
+    private static let longFmt = fmt("EEEE d MMM jm")
+    private static let shortFmt = fmt("EEE jm")
+}
+
+/// The disclosure with a hotRose chevron, as on the surprise rows and the
+/// history page (the system one draws it white here), and its state said to
+/// VoiceOver.
+private struct RecapDisclosureStyle: DisclosureGroupStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                withAnimation(.spring(duration: 0.3)) { configuration.isExpanded.toggle() }
+            } label: {
+                HStack(spacing: 8) {
+                    configuration.label
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundColor(.hotRose)
+                        .rotationEffect(.degrees(configuration.isExpanded ? 90 : 0))
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
+            .accessibilityHint(configuration.isExpanded ? "Closes the match" : "Opens the scorers")
+            if configuration.isExpanded { configuration.content }
+        }
     }
 }
