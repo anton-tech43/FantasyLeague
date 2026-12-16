@@ -13,13 +13,14 @@
 --   * seed_watch_fixtures(): pg_cron 10 6-22/2, ten minutes after data-fetcher
 --     wrote the champions_league fixture feed. No API calls.
 --   * device_tokens.watch_fixture_ids + save_watch_fixtures(): the bell. At
---     most 6, live or upcoming fixtures only, shares 169's per-token counter.
+--     most 6; unknown or finished ids are dropped; shares 169's counter.
 --     register_device_token's upsert does not name the column, so a
 --     re-register keeps her bells.
---   * claim_watch_marker(), release_watch_fixture(): match-watcher's
---     once-only claims, and the bell cleared at a terminal status. Service only.
---   * purge_stale_rows(): live body (pg_get_functiondef, 2026-12-16) plus one
---     DELETE of watch rows older than 7 days.
+--   * claim_watch_marker(), merge_watch_markers(), release_watch_fixture():
+--     match-watcher's once-only claims, its marker merge (never a whole-array
+--     write), and the bell cleared at a terminal status. Service only.
+--   * purge_stale_rows(): live body (pg_get_functiondef, 2026-12-16) plus the
+--     DELETE of watch rows older than 7 days and their ids off every phone.
 --
 -- Checks after applying (each must say what the comment says):
 --   SELECT has_table_privilege('anon', 'public.watch_fixtures', 'SELECT');                -- f (columns only)
@@ -31,6 +32,7 @@
 --   SELECT has_function_privilege('anon', 'public.seed_watch_fixtures(timestamptz)', 'EXECUTE');      -- f
 --   SELECT has_function_privilege('anon', 'public.claim_watch_marker(integer,text)', 'EXECUTE');       -- f
 --   SELECT has_function_privilege('anon', 'public.release_watch_fixture(integer)', 'EXECUTE');         -- f
+--   SELECT has_function_privilege('anon', 'public.merge_watch_markers(integer,text[],text[])', 'EXECUTE'); -- f
 --   SELECT has_function_privilege('anon', 'public.purge_stale_rows()', 'EXECUTE');                     -- f
 --   SELECT public.seed_watch_fixtures();  -- a number; 0 on a night with no CL match within 48 h
 
@@ -156,6 +158,30 @@ $function$;
 REVOKE EXECUTE ON FUNCTION public.claim_watch_marker(integer, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.claim_watch_marker(integer, text) TO service_role;
 
+-- merge_watch_markers: merge_fixture_markers for watch rows ------------------
+-- match-watcher never writes the whole markers array (a claim made since its
+-- read would be lost): it adds and removes, like the live merge_fixture_markers.
+CREATE OR REPLACE FUNCTION public.merge_watch_markers(p_fixture_id integer, p_add text[], p_remove text[] DEFAULT '{}'::text[])
+ RETURNS void
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  UPDATE public.watch_fixtures
+     SET markers = (
+       SELECT COALESCE(jsonb_agg(DISTINCT m), '[]'::jsonb)
+       FROM (
+         SELECT jsonb_array_elements_text(COALESCE(markers, '[]'::jsonb)) AS m
+         UNION
+         SELECT unnest(p_add)
+       ) x
+       WHERE m <> ALL (p_remove)
+     )
+   WHERE fixture_id = p_fixture_id;
+$function$;
+REVOKE EXECUTE ON FUNCTION public.merge_watch_markers(integer, text[], text[]) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.merge_watch_markers(integer, text[], text[]) TO service_role;
+
 -- release_watch_fixture: a finished match leaves every phone's bells ----------
 CREATE OR REPLACE FUNCTION public.release_watch_fixture(p_fixture_id integer)
  RETURNS integer
@@ -179,8 +205,10 @@ GRANT EXECUTE ON FUNCTION public.release_watch_fixture(integer) TO service_role;
 -- save_watch_fixtures: the app's bell -----------------------------------------
 -- Replaces the whole set. Modelled on save_match_calls (169): same token check,
 -- same "unknown device", same per-token counter (skip identical at 100,
--- refuse at 300). Every id must be a live or upcoming watch fixture, so the
--- column can never hold a number match-watcher would not recognise.
+-- refuse at 300). Only live or upcoming watch fixtures are kept: an unknown or
+-- finished id is dropped, not refused, so a phone sending a stale list (a bell
+-- on a match that just ended) still saves the new bell, and the column never
+-- holds a number match-watcher would not recognise.
 CREATE OR REPLACE FUNCTION public.save_watch_fixtures(p_apns_token text, p_fixture_ids integer[])
  RETURNS void
  LANGUAGE plpgsql
@@ -208,17 +236,12 @@ BEGIN
   -- Stored sorted and distinct, so "identical" below means the same set.
   SELECT COALESCE(array_agg(DISTINCT x ORDER BY x), ARRAY[]::integer[])
     INTO v_ids
-    FROM unnest(COALESCE(p_fixture_ids, ARRAY[]::integer[])) AS x;
-  IF EXISTS (
-    SELECT 1 FROM unnest(v_ids) AS x
-     WHERE NOT EXISTS (
-       SELECT 1 FROM public.watch_fixtures w
-        WHERE w.fixture_id = x
-          AND w.status NOT IN ('FT','AET','PEN','PST','CANC','ABD','AWD','WO')
-     )
-  ) THEN
-    RAISE EXCEPTION 'unknown or finished fixture';
-  END IF;
+    FROM unnest(COALESCE(p_fixture_ids, ARRAY[]::integer[])) AS x
+   WHERE EXISTS (
+     SELECT 1 FROM public.watch_fixtures w
+      WHERE w.fixture_id = x
+        AND w.status NOT IN ('FT','AET','PEN','PST','CANC','ABD','AWD','WO')
+   );
 
   SELECT CASE WHEN dt.rpc_window_start > now() - interval '1 hour' THEN dt.rpc_calls ELSE 0 END,
          dt.watch_fixture_ids = v_ids
@@ -258,6 +281,7 @@ DECLARE
   n_errors      bigint;
   n_matches     bigint;
   n_watch       bigint;
+  n_bells       bigint;
 BEGIN
   DELETE FROM public.live_activity_tokens
    WHERE kind = 'update' AND updated_at < now() - interval '3 days';
@@ -286,13 +310,25 @@ BEGIN
    WHERE kickoff_time < now() - interval '7 days';
   GET DIAGNOSTICS n_watch = ROW_COUNT;
 
+  -- ...and a bell on a fixture that no longer has a row comes off the phone.
+  UPDATE public.device_tokens dt
+     SET watch_fixture_ids = ARRAY(
+           SELECT x FROM unnest(dt.watch_fixture_ids) AS x
+            WHERE EXISTS (SELECT 1 FROM public.watch_fixtures w WHERE w.fixture_id = x)
+            ORDER BY x)
+   WHERE EXISTS (
+     SELECT 1 FROM unnest(dt.watch_fixture_ids) AS x
+      WHERE NOT EXISTS (SELECT 1 FROM public.watch_fixtures w WHERE w.fixture_id = x));
+  GET DIAGNOSTICS n_bells = ROW_COUNT;
+
   RETURN jsonb_build_object(
     'la_update',          n_la_update,
     'la_push_to_start',   n_la_pts,
     'device_tokens_dead', n_dt_inactive,
     'client_errors',      n_errors,
     'match_status_state', n_matches,
-    'watch_fixtures',     n_watch
+    'watch_fixtures',     n_watch,
+    'watch_bells',        n_bells
   );
 END;
 $function$;

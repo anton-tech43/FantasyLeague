@@ -7,7 +7,7 @@ import { ALL_TEMPLATES, type TakeMoment } from "../_shared/match-take.ts";
 import { renderWatchPush } from "../_shared/watch-push.ts";
 import type { ApiFixture } from "./feed.ts";
 import { MAX_STAT_FETCHES, neutralLine, pickStatFetches, standingsLine } from "./watch-line.ts";
-import { type BellDevice, deliver, POLLED, receivesBell, stepWatch, type WatchRow, watchPushMode } from "./watch-night.ts";
+import { type BellDevice, deliver, POLLED, receivesBell, scorerFor, stepWatch, type WatchRow, watchPushMode } from "./watch-night.ts";
 
 const KICKOFF = "2026-12-16T20:00:00+00:00";
 const NOW = new Date("2026-12-16T21:50:00Z"); // 21:50 London: a result is still news
@@ -29,7 +29,8 @@ Deno.test("first observation is silent: no row, or the seed's row never polled",
   assertEquals(events(row("NS", null, null, []), fx("1H", 1, 0, 12)), []);
   const s = stepWatch(row("NS", null, null, []), fx("1H", 1, 0, 31), NOW);
   assertEquals(s.moment, null, "no take moment on a first poll either");
-  assert((s.row.markers as string[]).includes(POLLED), "the first poll marks the row as seen");
+  assert(s.markersAdd.includes(POLLED), "the first poll marks the row as seen");
+  assertEquals("markers" in s.row, false, "markers are merged by add/remove, never upserted whole");
 });
 
 Deno.test("transitions: kickoff, goal, half time, full time, each once", () => {
@@ -50,11 +51,12 @@ Deno.test("full time after 23:30 London is corrected silently", () => {
 Deno.test("a goal ruled out: two polls, then WATCH_VAR, and the goal can push again", () => {
   const first = stepWatch(row("2H", 1, 0, [POLLED, "WATCH_GOAL:1-0"]), fx("2H", 0, 0, 70), NOW);
   assertEquals(first.pushes, [], "the first poll below a pushed goal only waits");
-  const markers = first.row.markers as string[];
+  const markers = first.markers;
+  assertEquals(first.markersRemove, [], "the goal marker is kept one poll longer");
   assert(markers.some((m) => m.startsWith("VAR_WAIT:1-0")), markers.join(","));
   const second = stepWatch(row("2H", 0, 0, markers), fx("2H", 0, 0, 71), NOW);
   assertEquals(second.pushes.map((p) => p.marker), ["WATCH_VAR:1-0"]);
-  assert(!(second.row.markers as string[]).includes("WATCH_GOAL:1-0"), "a new 1-0 must be able to push");
+  assert(second.markersRemove.includes("WATCH_GOAL:1-0"), "a new 1-0 must be able to push");
   const blip = stepWatch(row("2H", 0, 0, markers), fx("2H", 1, 0, 71), NOW);
   assertEquals(blip.pushes, [], "a score back up cancels the wait and does not re-push the goal");
 });
@@ -63,7 +65,7 @@ Deno.test("terminal statuses release the bells; a level final is held, not finis
   assertEquals(stepWatch(row("2H", 1, 0), fx("FT", 1, 0, 90), NOW).terminal, true);
   assertEquals(stepWatch(row("NS", null, null), fx("PST", null, null), NOW).terminal, true);
   assertEquals(stepWatch(row("1H", 0, 0), fx("HT", 0, 0, 45), NOW).terminal, false);
-  assertEquals(stepWatch(row("FT", 1, 0), fx("FT", 1, 0, 90), NOW).terminal, false, "released once, not every tick");
+  assertEquals(stepWatch(row("FT", 1, 0), fx("FT", 1, 0, 90), NOW).terminal, true, "released every tick it is over (idempotent)");
   const final = stepWatch(row("ET", 1, 1), fx("FT", 1, 1, 120, "Final"), NOW);
   assertEquals([final.status, final.terminal, final.pushes.length], ["BT", false, 0]);
 });
@@ -129,4 +131,26 @@ Deno.test("before kickoff: the two league-phase places, else nothing", () => {
   const fresh = { response: [{ league: { standings: [[{ rank: 1, team: { id: 505 }, all: { played: 0 } }, { rank: 2, team: { id: 541 }, all: { played: 0 } }]] } }] };
   assertEquals(standingsLine(fresh, "League Stage - 1", 505, 541), null, "nobody has played");
   assertEquals(standingsLine(null, "League Stage - 6", 505, 541), null);
+});
+
+Deno.test("kickoff only on the whistle: a 1H first seen past 5' sends no Kick-off", () => {
+  assertEquals(events(row("NS", null, null), fx("1H", 0, 0, 5)), ["WATCH_KICK"]);
+  assertEquals(events(row("NS", null, null), fx("1H", 0, 0, 12)), []);
+});
+
+Deno.test("the line clears on entering half time or the end; not on a later poll", () => {
+  assertEquals(stepWatch(row("1H", 1, 0), fx("HT", 1, 0, 45), NOW).clearLine, true);
+  assertEquals(stepWatch(row("2H", 1, 1), fx("FT", 1, 1, 90), NOW).clearLine, true);
+  assertEquals(stepWatch(row("ET", 2, 2), fx("PEN", 2, 2, 120, "Final"), NOW).clearLine, true, "extra time: no ft take, still cleared");
+  assertEquals(stepWatch(row("HT", 1, 0), fx("HT", 1, 0, 45), NOW).clearLine, false);
+  assertEquals(stepWatch(row("1H", 1, 0), fx("1H", 1, 0, 33), NOW).clearLine, false);
+});
+
+Deno.test("scorer named only when that side's list matches its score", () => {
+  const ev = (teamApiId: number, playerName: string, minute: number) =>
+    ({ teamApiId, playerName, minute, extra: null, isOwnGoal: false, isPenalty: false });
+  assertEquals(scorerFor([ev(505, "Lautaro", 23)], "home", fx("1H", 1, 0, 24)), "Lautaro 23'.");
+  assertEquals(scorerFor([ev(505, "Lautaro", 23)], "home", fx("2H", 2, 0, 60)), null, "lagging list: the previous scorer would be named");
+  assertEquals(scorerFor([ev(505, "Lautaro", 23), ev(541, "Mbappé", 50)], "both", fx("2H", 1, 1, 51)), null);
+  assertEquals(renderWatchPush("goal", { home: "Inter", away: "Real Madrid", homeGoals: 2, awayGoals: 0, scorer: null, scoredBy: "Inter" }).body, "Inter score.");
 });

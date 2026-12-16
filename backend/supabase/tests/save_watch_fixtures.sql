@@ -38,9 +38,6 @@ SELECT public.save_watch_fixtures(repeat('ab', 32), ARRAY[990000003, 990000001, 
 SELECT pg_temp.refused(repeat('ab', 32), ARRAY[990000001, 990000002, 990000003, 990000004, 990000005, 990000006, 990000007], 'at most 6 fixture_ids');
 SELECT pg_temp.refused(repeat('ab', 32), ARRAY[990000001, NULL], 'fixture_ids may not contain null');
 SELECT pg_temp.refused(repeat('ab', 32), ARRAY[[990000001], [990000002]], 'at most 6 fixture_ids');
--- An id that is not a watch fixture, or one already over.
-SELECT pg_temp.refused(repeat('ab', 32), ARRAY[990000001, 123], 'unknown or finished fixture');
-SELECT pg_temp.refused(repeat('ab', 32), ARRAY[990000099], 'unknown or finished fixture');
 -- Wrong or unknown token.
 SELECT pg_temp.refused('not-a-token', ARRAY[990000001], 'invalid apns_token');
 SELECT pg_temp.refused(NULL, ARRAY[990000001], 'invalid apns_token');
@@ -55,12 +52,23 @@ BEGIN
   SELECT watch_fixture_ids INTO v FROM public.device_tokens WHERE apns_token = repeat('ab', 32);
   ASSERT v = ARRAY[990000001, 990000002, 990000003, 990000004, 990000005],
     format('expected the five distinct ids sorted, got %s', v);
+  ASSERT NOT has_function_privilege('anon', 'public.merge_watch_markers(integer,text[],text[])', 'EXECUTE'), 'anon can merge markers';
   ASSERT NOT has_column_privilege('anon', 'public.watch_fixtures', 'markers', 'SELECT'), 'anon can read markers';
   ASSERT NOT has_table_privilege('anon', 'public.watch_fixtures', 'INSERT'), 'anon can insert watch rows';
   ASSERT NOT has_function_privilege('authenticated', 'public.save_watch_fixtures(text,integer[])', 'EXECUTE'),
     'authenticated can call save_watch_fixtures';
   ASSERT NOT has_function_privilege('anon', 'public.claim_watch_marker(integer,text)', 'EXECUTE'), 'anon can claim markers';
   ASSERT NOT has_function_privilege('anon', 'public.release_watch_fixture(integer)', 'EXECUTE'), 'anon can release bells';
+END $$;
+
+-- An unknown id and a finished one are dropped, the new bell is kept (a stale
+-- list on the phone must not lose the bell she just set).
+SET LOCAL ROLE anon;
+SELECT public.save_watch_fixtures(repeat('ab', 32), ARRAY[990000099, 123, 990000006]);
+RESET ROLE;
+DO $$ BEGIN
+  ASSERT (SELECT watch_fixture_ids FROM public.device_tokens WHERE apns_token = repeat('ab', 32)) = ARRAY[990000006],
+    'unknown or finished ids were not dropped, or the new bell was lost';
 END $$;
 
 -- An empty set clears the bells.
@@ -93,6 +101,24 @@ DO $$ BEGIN
   ASSERT public.release_watch_fixture(990000001) = 1, 'release touched the wrong number of devices';
   ASSERT (SELECT watch_fixture_ids FROM public.device_tokens WHERE apns_token = repeat('ab', 32)) = ARRAY[990000002],
     'release did not remove the fixture';
+END $$;
+
+-- merge_watch_markers adds and removes without touching anything else.
+UPDATE public.watch_fixtures SET markers = '["POLLED","WATCH_GOAL:1-0"]' WHERE fixture_id = 990000002;
+SELECT public.merge_watch_markers(990000002, ARRAY['VAR_WAIT:1-0:home:X'], ARRAY['WATCH_GOAL:1-0']);
+DO $$ BEGIN
+  ASSERT (SELECT markers FROM public.watch_fixtures WHERE fixture_id = 990000002) @> '["POLLED","VAR_WAIT:1-0:home:X"]'
+     AND NOT (SELECT markers FROM public.watch_fixtures WHERE fixture_id = 990000002) @> '["WATCH_GOAL:1-0"]',
+    'merge_watch_markers did not add and remove';
+END $$;
+
+-- purge_stale_rows takes a purged fixture's id off every phone.
+UPDATE public.watch_fixtures SET kickoff_time = now() - interval '8 days' WHERE fixture_id = 990000002;
+UPDATE public.device_tokens SET watch_fixture_ids = ARRAY[990000002, 990000003] WHERE apns_token = repeat('ab', 32);
+SELECT public.purge_stale_rows();
+DO $$ BEGIN
+  ASSERT (SELECT watch_fixture_ids FROM public.device_tokens WHERE apns_token = repeat('ab', 32)) = ARRAY[990000003],
+    'the purge left a bell on a deleted fixture';
 END $$;
 
 SELECT 'save_watch_fixtures: all checks passed' AS result;

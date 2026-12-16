@@ -100,12 +100,13 @@ export async function writePreLines(supabase: Supabase, steps: readonly LineStep
 }
 
 /// One take moment: claim, one statistics call, the neutral line (or silence).
-export async function writeWatchTake(supabase: Supabase, s: LineStep, apiKey: string): Promise<void> {
+/// True when the line was written (a take or a silent moment's clear).
+export async function writeWatchTake(supabase: Supabase, s: LineStep, apiKey: string): Promise<boolean> {
   const { fx, moment } = s;
   const id = fx.fixture.id;
   // Claimed before the call: two overlapping ticks cannot both buy the stats.
   const { data: claimed, error } = await supabase.rpc("claim_watch_marker", { p_fixture_id: id, p_marker: takeMarker(moment!) });
-  if (error || claimed === false) return;
+  if (error || claimed === false) return false;
   const stats = await fetchFixtureStats(id, apiKey, STATS_TIMEOUT_MS);
   const ht = fx.score?.halftime;
   const home = { apiId: fx.teams.home.id, name: fx.teams.home.name, goals: fx.goals.home ?? 0 };
@@ -119,7 +120,7 @@ export async function writeWatchTake(supabase: Supabase, s: LineStep, apiKey: st
   );
   const snap = { home: stats.get(home.apiId) ?? null, away: stats.get(away.apiId) ?? null, elapsed: fx.fixture.status.elapsed, at: new Date().toISOString() };
   // A silent moment clears the line: a 30' "pushing" is not true at 70'.
-  await supabase.from("watch_fixtures").update({ line, line_moment: moment, stat_snapshots: { ...snaps, [moment!]: snap } }).eq("fixture_id", id);
+  const { error: upErr } = await supabase.from("watch_fixtures").update({ line, line_moment: moment, stat_snapshots: { ...snaps, [moment!]: snap } }).eq("fixture_id", id);
   const { error: logErr } = await supabase.from("pipeline_health").insert({
     stage: "live_take",
     status: line ? "success" : "skipped",
@@ -127,4 +128,5 @@ export async function writeWatchTake(supabase: Supabase, s: LineStep, apiKey: st
     message: line ?? `silent | ${silenceReason(stats.get(home.apiId) ?? {}, stats.get(away.apiId) ?? {})}`,
   });
   if (logErr) console.warn("watch: pipeline_health insert failed:", logErr.message);
+  return !upErr;
 }

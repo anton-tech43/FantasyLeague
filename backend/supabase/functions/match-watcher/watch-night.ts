@@ -80,11 +80,19 @@ export interface WatchPush {
 }
 
 export interface WatchStep {
+  /// The state to upsert; never `markers` (merged by add/remove instead).
   row: Record<string, unknown>;
   status: string;
+  /// The markers this poll leaves, and the change from the prior row.
+  markers: string[];
+  markersAdd: string[];
+  markersRemove: string[];
+  /// Entering a break or the end: the in-play line is no longer true.
+  clearLine: boolean;
   pushes: WatchPush[];
   moment: TakeMoment | null;
-  /// Over: the bells come off every phone after this tick's pushes.
+  /// Over: the bells come off every phone after this tick's pushes (every
+  /// tick the row is terminal; the release is idempotent).
   terminal: boolean;
 }
 
@@ -107,7 +115,9 @@ export function stepWatch(prior: WatchRow | null, fx: ApiFixture, now: Date = ne
 
   const pushes: WatchPush[] = [];
   if (was) {
-    if ((was === "NS" || was === "TBD") && status === "1H") pushes.push({ event: "kickoff", marker: "WATCH_KICK" });
+    // On the whistle only: a kickoff seen at 20' is not news.
+    const early = (fx.fixture.status.elapsed ?? 0) <= 5;
+    if ((was === "NS" || was === "TBD") && status === "1H" && early) pushes.push({ event: "kickoff", marker: "WATCH_KICK" });
     const up = (n: number | null, p: number | null | undefined) => n != null && n > (p ?? 0);
     const hu = up(h, prior!.home_goals), au = up(a, prior!.away_goals);
     if (PLAYING.has(status) && (hu || au)) {
@@ -134,14 +144,34 @@ export function stepWatch(prior: WatchRow | null, fx: ApiFixture, now: Date = ne
       away_name: fx.teams.away.name,
       home_goals: h,
       away_goals: a,
-      markers: next,
       updated_at: now.toISOString(),
     },
     status,
+    markers: next,
+    markersAdd: next.filter((m) => !markers.includes(m)),
+    markersRemove: markers.filter((m) => !next.includes(m)),
+    clearLine: (status === "HT" && prior?.status !== "HT") ||
+      (FINISHED_STATUSES.has(status) && !FINISHED_STATUSES.has(prior?.status ?? "")),
     pushes: pushes.filter((p) => !markers.includes(p.marker)),
     moment: takeMomentFor(status, fx.fixture.status.elapsed, was, markers),
-    terminal: WATCH_TERMINAL.has(status) && !(was && WATCH_TERMINAL.has(was)),
+    terminal: WATCH_TERMINAL.has(status),
   };
+}
+
+/// The scorer and minute for a goal push, only when the feed's list for that
+/// side holds exactly as many goals as its score (as var-correction.ts's
+/// whoScored): a lagging list would name the previous scorer. Null otherwise,
+/// and for two goals in one poll.
+export function scorerFor(
+  events: readonly GoalEvent[] | null | undefined,
+  side: "home" | "away" | "both" | undefined,
+  fx: ApiFixture,
+): string | null {
+  if (!Array.isArray(events) || (side !== "home" && side !== "away")) return null;
+  const teamId = side === "home" ? fx.teams.home.id : fx.teams.away.id;
+  const goals = side === "home" ? fx.goals.home : fx.goals.away;
+  if (events.filter((e) => e.teamApiId === teamId).length !== goals) return null;
+  return formatScorerLine(pickLatestGoalForTeam(events, teamId));
 }
 
 export interface BellDevice {
@@ -209,10 +239,20 @@ export async function watchNight(
   const steps = fxs.map((fx) => ({ fx, prior: prior.get(fx.fixture.id) ?? null, ...stepWatch(prior.get(fx.fixture.id) ?? null, fx) }));
   const { error: upErr } = await supabase.from("watch_fixtures").upsert(steps.map((s) => s.row), { onConflict: "fixture_id" });
   if (upErr) return console.warn("watch: state upsert failed, nothing sent:", upErr.message);
+  // Markers by add/remove, never a whole-array write: a claim since our read survives.
+  const merged = new Set<number>();
+  for (const s of steps) {
+    if (s.markersAdd.length === 0 && s.markersRemove.length === 0) { merged.add(s.fx.fixture.id); continue; }
+    const { error: mErr } = await supabase.rpc("merge_watch_markers", {
+      p_fixture_id: s.fx.fixture.id, p_add: s.markersAdd, p_remove: s.markersRemove,
+    });
+    if (mErr) console.warn(`watch: marker merge failed for ${s.fx.fixture.id}, no bells this tick:`, mErr.message);
+    else merged.add(s.fx.fixture.id);
+  }
 
   // ── Bells ──
   const mode = watchPushMode();
-  const withPushes = steps.filter((s) => s.pushes.length > 0);
+  const withPushes = steps.filter((s) => s.pushes.length > 0 && merged.has(s.fx.fixture.id));
   let devices: BellDevice[] = [];
   if (withPushes.length > 0) {
     try {
@@ -239,13 +279,19 @@ export async function watchNight(
   }
 
   // ── Stat line ──
+  const taken = new Set<number>();
   await mapWithConcurrency(pickStatFetches(steps), MAX_STAT_FETCHES, async (s) => {
     try {
-      await writeWatchTake(supabase, s, apiKey);
+      if (await writeWatchTake(supabase, s, apiKey)) taken.add(s.fx.fixture.id);
     } catch (e) {
       console.warn(`watch: take for fixture ${s.fx.fixture.id} failed:`, e instanceof Error ? e.message : String(e));
     }
   });
+  // A break or the end with no take written (over the cap, extra time, a
+  // failed call): the in-play line is cleared rather than left standing.
+  for (const s of steps.filter((x) => x.clearLine && !taken.has(x.fx.fixture.id))) {
+    await supabase.from("watch_fixtures").update({ line: null, line_moment: s.status }).eq("fixture_id", s.fx.fixture.id);
+  }
   await writePreLines(supabase, steps);
 
   // ── Over: the bells come off ──
@@ -279,11 +325,7 @@ async function sendBells(
     let scorer: string | null = null;
     if (p.event === "goal") {
       goalEvents ??= await fetchGoalEvents(id, apiKey);
-      const latest = [p.side !== "away" ? pickLatestGoalForTeam(goalEvents, fx.teams.home.id) : null,
-        p.side !== "home" ? pickLatestGoalForTeam(goalEvents, fx.teams.away.id) : null]
-        .filter((e): e is GoalEvent => !!e)
-        .sort((x, y) => (y.minute ?? 0) - (x.minute ?? 0) || (y.extra ?? 0) - (x.extra ?? 0))[0];
-      scorer = formatScorerLine(latest);
+      scorer = scorerFor(goalEvents, p.side, fx);
       // Kept so a goal ruled out can name him (stepVar reads goal_events).
       const stored = reconcileGoalEvents(toStoredGoalEvents(goalEvents, fx.teams.home.id, fx.teams.away.id), fx.goals.home ?? 0, fx.goals.away ?? 0);
       await supabase.from("watch_fixtures").update({ goal_events: stored }).eq("fixture_id", id);

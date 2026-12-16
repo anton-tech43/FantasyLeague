@@ -52,7 +52,10 @@ call there never delays a club push: the club pushes are flushed inside the loop
   The templates carry no we/our/your (checked by a test).
 - Before kickoff: league-phase positions from the cached `api_football_standings` for
   `champions_league` ("3rd v 21st"), else nothing. Knockout rounds get nothing.
-- Full time: the full-time take, or silence. A silent moment clears the line.
+- Full time: the full-time take, or silence. A silent moment clears the line, and so does
+  entering half time or a finished status (FT, AET, PEN) with no take written that tick
+  (over the cap of four, e.g. 27 Jan 2027 when every league-phase match kicks off at
+  20:00; extra time, which has no take moment).
 
 ## 4. The bell
 
@@ -60,19 +63,23 @@ call there never delays a club push: the club pushes are flushed inside the loop
   `register_device_token` does not name the column, so a re-register keeps it.
 - RPC `save_watch_fixtures(p_apns_token text, p_fixture_ids integer[]) RETURNS void`,
   SECURITY DEFINER, `search_path ''`, replaces the whole set. Token regex and "unknown
-  device" as `save_match_calls`; at most 6 ids, each must exist in `watch_fixtures` with a
-  non-terminal status, else it raises; shares migration 169's `rpc_calls` counter (skip
+  device" as `save_match_calls`; at most 6 ids (more, a null or a 2-D array raises); an id
+  that is unknown or already over is dropped, not refused, so a stale list on the phone
+  never loses the bell she just set (gd-reviewer, 2026-12-16); shares migration 169's `rpc_calls` counter (skip
   identical at 100, refuse at 300). `REVOKE EXECUTE … FROM PUBLIC, anon, authenticated;
   GRANT … TO anon, service_role`. On the db-health §7 allowlist (six RPCs).
 - On a terminal status the watch path removes that fixture from every device
-  (`release_watch_fixture`, service role only), after the full-time push.
+  (`release_watch_fixture`, service role only), after the full-time push, on every tick
+  the row is terminal (idempotent). `purge_stale_rows()` also strips ids of purged
+  fixtures from every phone.
 
 Recipients: `device_tokens` whose `watch_fixture_ids` contain the fixture, `is_active`,
 paged. **Dedupe**: a device that follows a side and whose tier gets that event from the
 club path (`tierReceives(tier, minTierForLiveEvent(event, 2, round))`) is skipped; the
 club push wins. A Light follower still gets kickoff and half time from the bell.
 
-Markers (in `watch_fixtures.markers`): `WATCH_KICK`, `WATCH_GOAL:<score>`, `WATCH_HT`,
+Markers (in `watch_fixtures.markers`, never written whole: `merge_watch_markers` adds and
+removes, so a claim made since the tick's read survives): `WATCH_KICK`, `WATCH_GOAL:<score>`, `WATCH_HT`,
 `WATCH_FT`, `WATCH_VAR:<score>`, each claimed before the send. No push on the first
 polled observation (`POLLED` marks a row the watcher has seen). The goal ruled out reuses
 `stepVar` (`match-watcher/var-correction.ts`) for the two-poll confirmation. Same APNs
@@ -82,8 +89,8 @@ Copy, home side always first, competition in the subtitle (`pushSubtitle(2, roun
 
 | Event | Title | Body |
 |---|---|---|
-| Kickoff | `Kick-off: Inter v Real Madrid` | `Under way.` |
-| Goal | `GOAL: Inter 1-0 Real Madrid` | scorer and minute (`Lautaro Martínez 23'.`), `Own goal 23'.`, else `Inter score.` |
+| Kickoff | `Kick-off: Inter v Real Madrid` (only when first seen at 5' or earlier) | `Under way.` |
+| Goal | `GOAL: Inter 1-0 Real Madrid` | scorer and minute (`Lautaro Martínez 23'.`), `Own goal 23'.`, only when the feed's list for that side holds as many goals as its score; else `Inter score.` (`Goal.` for two in one poll) |
 | Goal ruled out | `No goal: Inter 0-0 Real Madrid` | `varLine` (`Lautaro Martínez's goal was ruled out by VAR.`) |
 | Half time | `Inter 1-0 Real Madrid` | `Half time.` |
 | Full time | `Inter 1-1 Real Madrid` (`(4-3 on pens)` after a shootout) | `Full time.` |
@@ -114,6 +121,15 @@ that set the bell, every tier). `./scripts/verify-push-rules.sh` checks that
 
 `match-watcher/tick.ts` is at its size baseline and may not grow: the cup-opponent
 registration moved to `match-watcher/cup-opponent.ts` as a pure move to make room.
+
+## Operational notes
+
+- **League 2 includes the July/August qualifiers** (qualifying rounds and their play-offs).
+  The seed takes every league-2 fixture in the cached feed; the cached round names on
+  2026-12-16 only showed "League Stage - N", so no round filter was added. If the
+  qualifiers should not appear, filter the seed on their round names once seen.
+- **Deploys are refused 17:15-23:00 on CL nights once 176 is applied**: `deploy-fn.sh`
+  refuses while `poll_leagues()` has rows, and branch E makes every CL evening count.
 
 ## Open (not verified)
 
