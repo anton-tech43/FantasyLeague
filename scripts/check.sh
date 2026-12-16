@@ -63,6 +63,7 @@ check deno-test         deno test -A backend/supabase/functions/
 check deno-check        deno_check
 check push-rules        ./scripts/verify-push-rules.sh
 check tracking-plan     ./scripts/verify-tracking-plan.sh
+check club-history      python3 tools/myturn/validate_club_history.py
 check arch-map          ./scripts/verify-arch-map.sh
 [ -x scripts/verify-maps.sh ] && check folder-maps ./scripts/verify-maps.sh
 check file-size         ./scripts/verify-file-size.sh

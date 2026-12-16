@@ -47,6 +47,7 @@ struct ClubHistoryBox: View {
 /// The club's history page: story, eras, moments, legends, honours and where
 /// they finished, in that order (docs/PLAN_2026-12-16.md D).
 struct ClubHistoryView: View {
+    @Environment(AppState.self) private var appState
     let history: ClubHistory
     @State private var openMoments: Set<Int> = []
     @State private var openLegends: Set<Int> = []
@@ -296,10 +297,10 @@ struct ClubHistoryView: View {
         .card()
     }
 
-    /// "Ask him" and "Then ask": the two questions that get him telling it.
+    /// "Ask him" (or "them") and "Then ask": the two questions that get him telling it.
     private func askBox(ask: String, followUp: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            ForEach([("Ask him", ask), ("Then ask", followUp)], id: \.0) { title, question in
+            ForEach([("Ask \(appState.pObject)", ask), ("Then ask", followUp)], id: \.0) { title, question in
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.jakarta(13, weight: .bold))

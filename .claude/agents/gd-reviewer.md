@@ -15,7 +15,7 @@ Check each, with `path:line` evidence:
 2. **One source per logic.** Grep for an existing function that already does what new code does; a second copy is a finding. Match-ending facts come from `classifyFinish` in `_shared/finish.ts`.
 3. **Pushes.** Any change that can reach a lock screen matches `PUSH_RULES.md`, tiers decided in code (`_shared/push-tiers.ts`), and `./scripts/verify-push-rules.sh` passes.
 4. **Facts.** Anything she sees rests on a field `DATA_SOURCES.md` trusts; untrusted feeds (`/coachs`, shirt numbers, transfers) are not read.
-5. **Voice.** User-facing lines give her a sharp line she says; no "Ask him", "Give him a minute", lines about his mood, or present-tense superlatives.
+5. **Voice.** User-facing lines give her a sharp line she says; no "Ask him" (except the club history page, where a question for him is what Anton asked for on 2026-12-16), "Give him a minute", lines about his mood, or present-tense superlatives.
 6. **Database.** Every `CREATE FUNCTION` has `REVOKE … FROM PUBLIC, anon, authenticated`; JSONB null checks use `jsonb_typeof`; no loop over teams calling a paid API (`BACKFILL_RULES.md`).
 7. **Secrets.** No key shapes (`eyJ`, `sb_secret_`, `sk-ant-`, `postgres://`, `BEGIN PRIVATE`) in the diff.
 8. **Done means green.** `./scripts/check.sh` passes; new non-trivial logic has one runnable check.

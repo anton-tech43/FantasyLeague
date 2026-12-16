@@ -388,6 +388,14 @@ grep -rn "hideAfter\|WCSeason" ios/GoalDigger/Models/FeedContext.swift
 
 `WCSeason.hideAfter` is a hardcoded date that hides the World Championship surfaces. Any date, country list or club list compiled into the app needs a build and a release, so raise it as its own task with the lead time called out.
 
+### 10a. Club history pages
+
+```bash
+ls ios/GoalDigger/Resources/ClubHistory/ && python3 tools/myturn/validate_club_history.py
+```
+
+Each `<club>.json` is bundled and hand-verified (`verified_at`). After a season ends: add the finish, any honour (count and year), and the manager's era line; after a manager change: close the era's years. Lines that rank a person ("more than anyone else", "top of the club's scoring list") rot when a record falls, so re-check them against the club's own records page. The validator checks shape only, never a fact.
+
 ## Reporting
 
 Write the result into `SJALVRANNSAKAN_2026-09.md` (or the current audit report) as a numbered finding: the evidence with the query that produced it, what a customer would have seen, what you changed, and what is left. Update `MEMORY.md` if a routine, trigger id or table changed.
