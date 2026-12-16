@@ -30,6 +30,8 @@ enum AnalyticsEvent: String, CaseIterable {
     /// Everything she does on Matchday between opening it and finishing a
     /// card (`MatchdayLog`, migration 171).
     case matchdayAction = "matchday_action"
+    /// The club's history page opened from the Info tab (migration 172).
+    case clubHistoryOpened = "club_history_opened"
     /// Written by the server (`delete_app_events`, migration 148), never by
     /// `log()`; still in the RPC's allow-list for older builds.
     case dataDeleted = "data_deleted"
