@@ -43,30 +43,35 @@ export const GOAL_SCORED: Record<GoalState, readonly string[]> = {
 export const GOAL_CONCEDED: Record<GoalState, readonly string[]> = {
   ahead: ["{opp} pull one back. Still in front.", "{opp} score. Still ahead."],
   level: ["{opp} equalise.", "{opp} level it."],
-  behind: ["{opp} score. Behind now.", "Goal for {opp}. They lead."],
+  behind: ["{opp} score. Behind.", "Goal for {opp}. They lead."],
 };
 
-/// Both sides scored between two polls: the gap is what it was.
+/// Both sides scored between two polls. The gap may have changed (0-0 to
+/// 2-1), so no "still".
 export const GOAL_BOTH: Record<GoalState, readonly string[]> = {
-  ahead: ["Goals at both ends. Still in front."],
-  level: ["Goals at both ends. Still level."],
-  behind: ["Goals at both ends. Still behind."],
+  ahead: ["Goals at both ends. {team} lead."],
+  level: ["Goals at both ends. All level."],
+  behind: ["Goals at both ends. {team} trail."],
 };
 
 // ============================================================
 // 25-MINUTES-TO-KICKOFF pool. {team} = follower's team, at most.
 // T−25 since 2026-11-03 (was T−30), so the lineup is in before it fires.
-// The title is the fixture, so no line names both sides (2026-12-16), and
-// none is about him. The "it's about to start" nudge.
+// The title is the fixture, so no line names both sides (2026-12-16).
+// The "it's about to start" nudge.
 // ============================================================
 
 export const KICKOFF_SOON: readonly string[] = [
   "Kicks off in 25 minutes. Time to get comfy.",
   "Almost time. 25 minutes to kickoff.",
+  "{team} kick off in 25. He'll be settling in.",
   "25 minutes to go. Last call for snacks.",
-  "Nearly kickoff. Telly on in 25 minutes.",
+  "Starts in 25 minutes. He's on the sofa already.",
+  "Nearly kickoff. {team} are 25 minutes away.",
   "{team} are about to start. 25 minutes to go.",
-  "Kickoff in 25. Settle in.",
+  "25 minutes to kickoff. Wish him luck.",
+  "Kickoff in 25. He'll have the telly on already.",
+  "Kickoff in 25. Settle in with him.",
   "{team} kick off in 25 minutes. Game face on.",
   "Not long now. Kickoff in 25 minutes.",
 ];
@@ -210,7 +215,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
   // A win by two or more when we cannot say when it was decided (the goal
   // list is incomplete, or it went to extra time): no "comfortably".
   win_plain: {
-    body: ["A win.", "{team} win."],
+    body: ["{team} win.", "A win for {team}."],
     say: [
       "Good win, that.",
       "Job done.",
@@ -329,7 +334,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
     ],
   },
   loss_big: {
-    body: ["Lost, and well beaten.", "Beaten. A tough one."],
+    body: ["Beaten. A tough one.", "A heavy defeat."],
     say: [
       "Nothing went right today.",
       "Need a proper reaction next game.",

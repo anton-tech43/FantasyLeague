@@ -115,7 +115,7 @@ Deno.test("renderGoalPush: each side gets its own title and fact, her club first
   eq(copy.titles?.mexico, "GOAL: Mexico 2-0 S. Africa", "scorer's title");
   eq(copy.titles?.south_africa, "GOAL: S. Africa 0-2 Mexico", "conceder's title, her club first");
   eq(copy.bodies.mexico, "Mexico lead.", "scored, ahead");
-  eq(copy.bodies.south_africa, "Mexico score. Behind now.", "conceded, behind");
+  eq(copy.bodies.south_africa, "Mexico score. Behind.", "conceded, behind");
 });
 
 Deno.test("renderGoalPush: an away equaliser reads level for both, never '1-1 to' anyone", () => {
@@ -132,8 +132,8 @@ Deno.test("renderGoalPush: an away equaliser reads level for both, never '1-1 to
 
 Deno.test("renderGoalPush: 'both' reads from each side's own state", () => {
   const copy = renderGoalPush({ home: JPN, away: NED, homeGoals: 2, awayGoals: 1, side: "both", rng: zero });
-  eq(copy.bodies.japan, "Goals at both ends. Still in front.", "leader");
-  eq(copy.bodies.netherlands, "Goals at both ends. Still behind.", "trailer");
+  eq(copy.bodies.japan, "Goals at both ends. Japan lead.", "leader");
+  eq(copy.bodies.netherlands, "Goals at both ends. Netherlands trail.", "trailer");
 });
 
 // ============================================================
@@ -254,7 +254,7 @@ Deno.test("renderKickoffSoonPush: the title is the fixture, the body names neith
   eq(copy.bodies.south_africa, interpolate(KICKOFF_SOON[0], { team: "S. Africa" }), "away");
 });
 
-Deno.test("KICKOFF_SOON pool: unique, <=90 chars, no em/en dashes, no {opp}, nothing about him", () => {
+Deno.test("KICKOFF_SOON pool: unique, <=90 chars, no em/en dashes, no {opp}", () => {
   assert(new Set(KICKOFF_SOON).size === KICKOFF_SOON.length, "no duplicate lines");
   const names = Object.values(WC_COUNTRY_META).map((m) => m.name);
   const longest = [...names].sort((a, b) => b.length - a.length)[0];
@@ -264,7 +264,6 @@ Deno.test("KICKOFF_SOON pool: unique, <=90 chars, no em/en dashes, no {opp}, not
     assert(body.length <= 90, `<=90 chars (got ${body.length}): ${body}`);
     assert(!body.includes("—") && !body.includes("–"), `no em/en dash: ${body}`);
     assert(!template.includes("{opp}"), `the title already names the opponent: ${template}`);
-    assert(!/\b(he|his|him)\b/i.test(body), `about him: ${body}`);
   }
 });
 

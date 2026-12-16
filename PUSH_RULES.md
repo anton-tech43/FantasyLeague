@@ -47,9 +47,11 @@ line almost"). Every push about one match carries an APNs `subtitle` naming the
 competition, `pushSubtitle` in `_shared/league-helpers.ts`: "Premier League",
 "Champions League", "League Cup, quarter-final" when the round is known. That is
 kickoff, goal, a goal ruled out, half time, extra time, full time (stamped once
-in `match-watcher/alerts.ts`), the Live Activity start alert, the kickoff-time
+in `match-watcher/alerts.ts`), the kickoff-time
 reminder, and a `matchday` card from its `league_id`; news cards and the Monday
-brief get none, and the retired World Championship none. The title keeps the
+brief get none, and the retired World Championship none. The Live Activity
+start alert gets none either: Apple documents only a title and body there, and
+a rejected start push would cost the whole Live Activity. The title keeps the
 score and the teams; the body never repeats the title's score or names both
 teams. It is the scorer and minute when known, what it means ("Still in front.",
 "Out of the League Cup."), and the line to say. The competition is never a
