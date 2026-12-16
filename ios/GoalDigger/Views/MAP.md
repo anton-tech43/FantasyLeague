@@ -47,6 +47,7 @@ Every SwiftUI screen, grouped by subfolder. `ios/GoalDigger/App/GoalDiggerApp.sw
 ## Team
 - `Team/TeamPageView.swift`: page shell, tabs (Info, Calendar, Table), cache-first load; the other `TeamPageView+*` files extend it.
 - `Team/TeamPageView+Info.swift`: Info tab card list and the link to the last game.
+- `Team/ClubHistoryView.swift`: `ClubHistoryBox` ("The history" box under The basics, hidden without a file) and `ClubHistoryView`, the history page; reads `ios/GoalDigger/Models/ClubHistory.swift`. DEBUG `-gdClubHistory`, `-gdClubHistoryOpen`, `-gdClubHistoryScrollTo`.
 - `Team/TeamPageView+ComingUp.swift`: "Coming up" card and the opponent block.
 - `Team/TeamPageView+People.swift`: manager feature and the ones-to-know carousel.
 - `Team/TeamPageView+Calendar.swift`: Calendar tab.

@@ -64,6 +64,12 @@ extension TeamPageView {
             )
         }
 
+        // The history: its own page, opened from a box under The basics
+        // (docs/PLAN_2026-12-16.md D). No file for the club, no box.
+        if let history = ClubHistoryStore.history(for: teamId) {
+            ClubHistoryBox(history: history)
+        }
+
         // Card 2: The manager. Skip when the backend's "<UNKNOWN>" placeholder
         // landed in the data (team-page-generator's fallback for missing
         // API-Football coach data). Otherwise the card would render the

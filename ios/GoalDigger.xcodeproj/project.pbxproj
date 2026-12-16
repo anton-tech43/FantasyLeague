@@ -94,6 +94,9 @@
 		AA0009A2 /* TeamPageStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A2 /* TeamPageStates.swift */; };
 		AA0009A3 /* TeamPagePlayerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A3 /* TeamPagePlayerViews.swift */; };
 		AA0009A4 /* TeamPageView+Info.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A4 /* TeamPageView+Info.swift */; };
+		AA0009B0 /* ClubHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009B0 /* ClubHistoryView.swift */; };
+		AA0009B1 /* ClubHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009B1 /* ClubHistory.swift */; };
+		AA0009B2 /* ClubHistory in Resources */ = {isa = PBXBuildFile; fileRef = AB0009B2 /* ClubHistory */; };
 		AA0009A5 /* TeamPageView+ComingUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A5 /* TeamPageView+ComingUp.swift */; };
 		AA0009A6 /* TeamPageView+Calendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A6 /* TeamPageView+Calendar.swift */; };
 		AA0009A7 /* TeamPageView+Table.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A7 /* TeamPageView+Table.swift */; };
@@ -276,6 +279,9 @@
 		AB0009A2 /* TeamPageStates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageStates.swift; sourceTree = "<group>"; };
 		AB0009A3 /* TeamPagePlayerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPagePlayerViews.swift; sourceTree = "<group>"; };
 		AB0009A4 /* TeamPageView+Info.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+Info.swift"; sourceTree = "<group>"; };
+		AB0009B0 /* ClubHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubHistoryView.swift; sourceTree = "<group>"; };
+		AB0009B1 /* ClubHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubHistory.swift; sourceTree = "<group>"; };
+		AB0009B2 /* ClubHistory */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; path = ClubHistory; sourceTree = "<group>"; };
 		AB0009A5 /* TeamPageView+ComingUp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+ComingUp.swift"; sourceTree = "<group>"; };
 		AB0009A6 /* TeamPageView+Calendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+Calendar.swift"; sourceTree = "<group>"; };
 		AB0009A7 /* TeamPageView+Table.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+Table.swift"; sourceTree = "<group>"; };
@@ -522,6 +528,7 @@
 			isa = PBXGroup;
 			children = (
 				AB000003 /* Team.swift */,
+				AB0009B1 /* ClubHistory.swift */,
 				AB000305 /* Country.swift */,
 				AB000004 /* ContentItem.swift */,
 				AB000005 /* AppState.swift */,
@@ -577,6 +584,7 @@
 				AC000022 /* Fonts */,
 				842AE9AEAF418CB78FA4589A /* glossary.json */,
 				61B2720C074D85BD2E44091E /* MyTurn */,
+				AB0009B2 /* ClubHistory */,
 				CA11ED10CA11ED10CA11ED10 /* call_vectors.json */,
 			);
 			path = Resources;
@@ -607,6 +615,7 @@
 				AB0009A7 /* TeamPageView+Table.swift */,
 				AB0009A8 /* TeamPageView+People.swift */,
 				AB0009A9 /* TeamPageView+Dates.swift */,
+				AB0009B0 /* ClubHistoryView.swift */,
 			);
 			path = Team;
 			sourceTree = "<group>";
@@ -814,6 +823,7 @@
 				AA0F0002 /* LeagueSpartan-Bold.ttf in Resources */,
 				52553E77A05FC21AFD39FE05 /* glossary.json in Resources */,
 				3D33C7639937879D8C8E619F /* MyTurn in Resources */,
+				AA0009B2 /* ClubHistory in Resources */,
 				CA11ED11CA11ED11CA11ED11 /* call_vectors.json in Resources */,
 				F66BF3BE03B77544F8B495DE /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -904,6 +914,8 @@
 				AA0009A2 /* TeamPageStates.swift in Sources */,
 				AA0009A3 /* TeamPagePlayerViews.swift in Sources */,
 				AA0009A4 /* TeamPageView+Info.swift in Sources */,
+				AA0009B0 /* ClubHistoryView.swift in Sources */,
+				AA0009B1 /* ClubHistory.swift in Sources */,
 				AA0009A5 /* TeamPageView+ComingUp.swift in Sources */,
 				AA0009A6 /* TeamPageView+Calendar.swift in Sources */,
 				AA0009A7 /* TeamPageView+Table.swift in Sources */,
