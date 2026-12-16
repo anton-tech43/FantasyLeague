@@ -196,7 +196,7 @@ export async function watchNight(
   activeTeamIds: ReadonlySet<string>,
 ): Promise<void> {
   const fxs = fixtures.filter((f, i) =>
-    f?.league?.id === WATCH_LEAGUE && f.fixture?.id && f.teams?.home && f.teams?.away &&
+    f?.league?.id === WATCH_LEAGUE && f.fixture?.id && f.fixture.date && f.teams?.home?.name && f.teams?.away?.name &&
     fixtures.findIndex((g) => g?.fixture?.id === f.fixture.id) === i
   );
   if (fxs.length === 0) return;
