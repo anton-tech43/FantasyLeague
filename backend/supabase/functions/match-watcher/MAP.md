@@ -20,6 +20,9 @@ The every-minute Edge Function behind every live push, Live Activity and full-ti
 - `lineup.ts`: `lineupDryRun`, `LINEUP_WINDOW_MIN`, `LINEUP_PUSH_ENABLED` (env read at import).
 - `feed.ts`: `ApiFixture`, `parseGoalEvents`, `fetchGoalEvents(OrNull)`, `enrichPhotos`, `resolveScorers`, `resolveHt`, `fetchFixtureStats`.
 - `observability.ts`: `logFire`, `logLaChannelOp`, `logLaSend`, `logWatchRow` (best-effort `pipeline_health` rows).
+- `cup-opponent.ts`: `registerCupOpponent`, a covered cup tie's unknown opponent registered as an inactive `teams` row (moved out of `tick.ts`).
+- `watch-night.ts`: `watchNight`, the Champions League night watch list (docs/CL_NIGHT_DESIGN.md): every league-2 fixture's row in `watch_fixtures` (never `match_status_state`), and the bell pushes to the phones in `device_tokens.watch_fixture_ids`, a dry run until `WATCH_PUSH_ENABLED=1`. Called once after the fixture loop, never on `?date=`. Test beside it (`watch-night.test.ts`).
+- `watch-line.ts`: the watch list's stat line (league-phase places before kickoff, the neutral take at 30', HT, 70', FT; at most four statistics calls a tick).
 - `constants.ts`: status sets, `API_FOOTBALL_BASE`, timeouts, Live Activity constants (`LA_CHANNELS` / `LA_CHANNEL_TOKENS` read at import).
 - `secrets.test.ts`: the deno test (see below).
 

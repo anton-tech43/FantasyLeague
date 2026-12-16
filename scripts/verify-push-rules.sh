@@ -78,6 +78,14 @@ check_row "a tournament card" "$tn" '| \*\*A tournament card\*\*'
 check_row "big news (significance 2)" "$big" '| \*\*A news card\*\*' "significance 2: $(phrase_for "$big")"
 check_row "other news" "$rest" '| \*\*A news card\*\*' "anything else: $(phrase_for "$rest")"
 
+# The Champions League bell reaches the phones that set one, not a club's
+# followers: it must select on watch_fixture_ids and never fan out by team.
+WN="$FN/match-watcher/watch-night.ts"
+if ! grep -q 'overlaps("watch_fixture_ids"' "$WN"; then bad "watch-night.ts no longer selects its recipients on watch_fixture_ids"
+elif grep -qE 'team_ids\.ov|team_id\.in|overlaps\("team_ids"|country_ids\.ov' "$WN"; then bad "watch-night.ts fans out by team_ids: the bell is for the phone that set it"
+elif ! grep -qF '| **A match she put a bell on** |' "$DOC"; then bad "no row for the bell in PUSH_RULES.md §1"
+else ok "the bell selects on watch_fixture_ids, no team fan-out, and §1 has its row"; fi
+
 echo
 echo "── 3. EVERY DOWNGRADE IS EXPLAINED ───────────────────────"
 # The literal force_reason strings are what appears in the run log, so the page

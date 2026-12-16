@@ -19,6 +19,7 @@ import {
 import { pushSubtitle } from "./league-helpers.ts";
 import { renderMatchdayReminder } from "./matchday-reminder-copy.ts";
 import { renderVarPush } from "./var-push.ts";
+import { renderWatchPush } from "./watch-push.ts";
 
 const ARS = { id: "arsenal", name: "Arsenal", flag: "" };
 const BOU = { id: "bournemouth", name: "Bournemouth", flag: "" };
@@ -54,6 +55,19 @@ Deno.test("say it once: no body repeats its title's score or both teams, whateve
       cupBySide: { arsenal: "through", bournemouth: "out" },
       competitionBySide: { arsenal: knockoutOutcome(48, "Quarter-finals", true), bournemouth: knockoutOutcome(48, "Quarter-finals", false) },
     }), ARS, BOU);
+  }
+});
+
+Deno.test("say it once: the Champions League bell (watch-push.ts) never repeats its title in the body", () => {
+  const home = { id: "home", name: "Inter" }, away = { id: "away", name: "Real Madrid" };
+  for (const [hg, ag] of [[0, 0], [1, 0], [0, 1], [2, 1], [3, 3]]) {
+    for (const ev of ["kickoff", "goal", "var", "ht", "ft"] as const) {
+      for (const extra of [{ scorer: "L. Martínez 23'." }, { scorer: null, scoredBy: "Inter" }, { who: "own" }, { pens: { home: 4, away: 3 } }]) {
+        const c = renderWatchPush(ev, { home: home.name, away: away.name, homeGoals: hg, awayGoals: ag, ...extra });
+        assertEquals(c.title.startsWith(ev === "ht" || ev === "ft" ? "Inter" : ev === "kickoff" ? "Kick-off: Inter" : ev === "goal" ? "GOAL: Inter" : "No goal: Inter"), true, `home first: ${c.title}`);
+        saysItOnce(`watch ${ev}`, { title: c.title, bodies: { home: c.body } }, home, away);
+      }
+    }
   }
 });
 

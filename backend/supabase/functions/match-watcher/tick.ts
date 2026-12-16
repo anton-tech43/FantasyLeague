@@ -69,6 +69,7 @@ import { queueAlerts } from "./alerts.ts";
 import { stepVar } from "./var-correction.ts";
 import { fireMatchday } from "./matchday-fire.ts";
 import { registerCupOpponent } from "./cup-opponent.ts";
+import { watchNight } from "./watch-night.ts";
 
 export async function handleRequest(req: Request): Promise<Response> {
   const tickStartedMs = Date.now();
@@ -1163,6 +1164,9 @@ export async function handleRequest(req: Request): Promise<Response> {
       }
     }
   }
+
+  // Champions League night (watch-night.ts): after every club push, never on a ?date= replay.
+  if (!dateOverride) await watchNight(supabase, fixtures, apiFootballKey, teamIdMap, activeTeamIds).catch((e) => console.warn("watch night failed (non-fatal):", e));
 
   const summary = {
     fixtures_seen: fixtures.length,
