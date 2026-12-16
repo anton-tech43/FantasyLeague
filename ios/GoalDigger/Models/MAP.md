@@ -6,7 +6,7 @@ Plain value types and the one central store: the decoded shapes of what Supabase
 
 ## Files
 - `AppState.swift`: `AppState` (follows, names, tier, flags, `activeContext`, `persistNow()`), plus `AppTab` and `MatchdaySection`. Read by every tab, `ios/GoalDigger/App/AppDelegate.swift` and the notification service.
-- `ClubHistory.swift`: `ClubHistory` (story, eras, moments, legends, honours, finishes) and `ClubHistoryStore`, which loads `Resources/ClubHistory/<club>.json` from the bundle once per launch. Checked by `tools/myturn/validate_club_history.py`; a later `my_turn_content` module `club_history` overrides it (ponytail in the file).
+- `ClubHistory.swift`: `ClubHistory` (story, eras, moments, legends, honours, finishes) and `ClubHistoryStore`, which loads `ios/GoalDigger/Resources/ClubHistory/arsenal.json` (one file per club) from the bundle once per launch. Checked by `tools/myturn/validate_club_history.py`; a later `my_turn_content` module `club_history` overrides it (ponytail in the file).
 - `Competition.swift`: `Competition`, the competitions covered, keyed by API-Football league id. Mirrors `backend/supabase/functions/_shared/league-helpers.ts`.
 - `ContentItem.swift`: `ContentItem` (feed article), `InfoCard`, `PlayerCard`, `TeamPageContent` and every `TeamPageCards` card struct, `StandingsCard`, `TeamPageCache` (UserDefaults, per team). Decoded in `ios/GoalDigger/Services/APIClient.swift`, rendered in `Views/Team` and `Views/Feed`.
 - `Country.swift`: `Country` and the `CountryFollowing` on/off gate (off; countries are inactive).
