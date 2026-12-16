@@ -97,6 +97,12 @@
 		AA0009B0 /* ClubHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009B0 /* ClubHistoryView.swift */; };
 		AA0009B1 /* ClubHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009B1 /* ClubHistory.swift */; };
 		AA0009B2 /* ClubHistory in Resources */ = {isa = PBXBuildFile; fileRef = AB0009B2 /* ClubHistory */; };
+		AA0009C0 /* WeeklyRecap.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009C0 /* WeeklyRecap.swift */; };
+		AA0009C1 /* WeeklyRecap+DebugSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009C1 /* WeeklyRecap+DebugSample.swift */; };
+		AA0009C2 /* APIClient+Recap.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009C2 /* APIClient+Recap.swift */; };
+		AA0009C3 /* RecapGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009C3 /* RecapGate.swift */; };
+		AA0009C4 /* WeeklyRecapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009C4 /* WeeklyRecapView.swift */; };
+		AA0009C5 /* RecapMatchRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009C5 /* RecapMatchRow.swift */; };
 		AA0009A5 /* TeamPageView+ComingUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A5 /* TeamPageView+ComingUp.swift */; };
 		AA0009A6 /* TeamPageView+Calendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A6 /* TeamPageView+Calendar.swift */; };
 		AA0009A7 /* TeamPageView+Table.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A7 /* TeamPageView+Table.swift */; };
@@ -282,6 +288,12 @@
 		AB0009B0 /* ClubHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubHistoryView.swift; sourceTree = "<group>"; };
 		AB0009B1 /* ClubHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubHistory.swift; sourceTree = "<group>"; };
 		AB0009B2 /* ClubHistory */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; path = ClubHistory; sourceTree = "<group>"; };
+		AB0009C0 /* WeeklyRecap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyRecap.swift; sourceTree = "<group>"; };
+		AB0009C1 /* WeeklyRecap+DebugSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WeeklyRecap+DebugSample.swift"; sourceTree = "<group>"; };
+		AB0009C2 /* APIClient+Recap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Recap.swift"; sourceTree = "<group>"; };
+		AB0009C3 /* RecapGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapGate.swift; sourceTree = "<group>"; };
+		AB0009C4 /* WeeklyRecapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyRecapView.swift; sourceTree = "<group>"; };
+		AB0009C5 /* RecapMatchRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapMatchRow.swift; sourceTree = "<group>"; };
 		AB0009A5 /* TeamPageView+ComingUp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+ComingUp.swift"; sourceTree = "<group>"; };
 		AB0009A6 /* TeamPageView+Calendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+Calendar.swift"; sourceTree = "<group>"; };
 		AB0009A7 /* TeamPageView+Table.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+Table.swift"; sourceTree = "<group>"; };
@@ -483,6 +495,7 @@
 				AC000014 /* Team */,
 				AC000015 /* Player */,
 				AC000016 /* Matchday */,
+				AC000023 /* Recap */,
 				430BEFCC585335D42A45315D /* MyTurn */,
 			);
 			path = Views;
@@ -543,6 +556,8 @@
 				AB91EC2191E8FD9D6A9BE93E /* LastMatchCard.swift */,
 				ABA1901E032F14A712D52479 /* LingoCall.swift */,
 				87C6A674DCE8CC6E44C5136A /* Competition.swift */,
+				AB0009C0 /* WeeklyRecap.swift */,
+				AB0009C1 /* WeeklyRecap+DebugSample.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -551,6 +566,7 @@
 			isa = PBXGroup;
 			children = (
 				AB000017 /* APIClient.swift */,
+				AB0009C2 /* APIClient+Recap.swift */,
 				AB000018 /* CacheService.swift */,
 				AB000019 /* NotificationService.swift */,
 				AB000061 /* UnreadTracker.swift */,
@@ -618,6 +634,16 @@
 				AB0009B0 /* ClubHistoryView.swift */,
 			);
 			path = Team;
+			sourceTree = "<group>";
+		};
+		AC000023 /* Recap */ = {
+			isa = PBXGroup;
+			children = (
+				AB0009C3 /* RecapGate.swift */,
+				AB0009C4 /* WeeklyRecapView.swift */,
+				AB0009C5 /* RecapMatchRow.swift */,
+			);
+			path = Recap;
 			sourceTree = "<group>";
 		};
 		AC000015 /* Player */ = {
@@ -916,6 +942,12 @@
 				AA0009A4 /* TeamPageView+Info.swift in Sources */,
 				AA0009B0 /* ClubHistoryView.swift in Sources */,
 				AA0009B1 /* ClubHistory.swift in Sources */,
+				AA0009C0 /* WeeklyRecap.swift in Sources */,
+				AA0009C1 /* WeeklyRecap+DebugSample.swift in Sources */,
+				AA0009C2 /* APIClient+Recap.swift in Sources */,
+				AA0009C3 /* RecapGate.swift in Sources */,
+				AA0009C4 /* WeeklyRecapView.swift in Sources */,
+				AA0009C5 /* RecapMatchRow.swift in Sources */,
 				AA0009A5 /* TeamPageView+ComingUp.swift in Sources */,
 				AA0009A6 /* TeamPageView+Calendar.swift in Sources */,
 				AA0009A7 /* TeamPageView+Table.swift in Sources */,

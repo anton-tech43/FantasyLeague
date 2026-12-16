@@ -6,6 +6,7 @@ Everything that talks to the backend, the OS or UserDefaults, plus the pure buil
 
 ## Files
 - `APIClient.swift`: `APIClient` (feed, team page, player cards, insider, live brief reads; `register_device_token`, `register_la_token`, `save_match_calls`, `log_events` RPCs) and `APIError`. Credentials come from the build config via Info.plist.
+- `APIClient+Recap.swift`: `fetchWeeklyRecap(weekOf:)`, the `weekly_recaps` row for a week (via `rawGET`).
 - `Analytics.swift`: `AnalyticsEvent` and `Analytics`: queues events in UserDefaults, sends batches to `log_events`, rotates the install id on Delete My Data.
 - `AttributionService.swift`: `Attribution`, the ATT prompt and the one Meta custom event, `activated`.
 - `AudioPlayerService.swift`: `AudioPlayerService`, system speech for reading news aloud.

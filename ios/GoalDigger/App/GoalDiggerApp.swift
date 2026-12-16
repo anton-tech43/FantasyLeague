@@ -327,14 +327,8 @@ struct MainTabView: View {
             // Tab 1: Feed
             NavigationStack(path: $feedPath) {
                 FeedView()
-                    .navigationDestination(for: ContentDetailDestination.self) { dest in
-                        ContentDetailView(
-                            contentId: dest.contentId,
-                            scrollToTalkingPoints: dest.scrollToTalkingPoints,
-                            isEveryoneContext: dest.isEveryoneContext,
-                            preloadedItem: dest.preloadedItem
-                        )
-                    }
+                    // A Monday brief with a recap row opens the recap page; anything else, the article.
+                    .navigationDestination(for: ContentDetailDestination.self) { dest in RecapGate(dest: dest) }
             }
             .tabItem {
                 Label("Feed", systemImage: "house")

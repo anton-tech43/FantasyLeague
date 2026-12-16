@@ -21,6 +21,8 @@ Plain value types and the one central store: the decoded shapes of what Supabase
 - `Team.swift`: `Team`, the 20 selectable Premier League clubs for the season.
 - `TeamSeasonState.swift`: `TeamSeasonState`, the `team_season_state` row behind the Season Primer.
 - `TierGating.swift`: `TierGating.isAvailable(_:tier:)`; gated features are absent, never locked.
+- `WeeklyRecap.swift`: `WeeklyRecap`, the `weekly_recaps` row (facts from `backend/supabase/functions/_shared/recap-facts.ts`, optional prose) and `weekKey(for:)`, the London Monday a brief belongs to; fetched by `ios/GoalDigger/Services/APIClient+Recap.swift`.
+- `WeeklyRecap+DebugSample.swift`: DEBUG only, the recap of 12-14 Dec 2026 behind `-gdRecap`.
 
 ## Never change without
 - Old app builds still decode what is on the server. `ContentItem` and the `TeamPageCards` structs decode tolerantly (`decodeIfPresent`, `try?`, the `Lossy` wrapper). Add fields as optional; never make an existing key required or rename it.

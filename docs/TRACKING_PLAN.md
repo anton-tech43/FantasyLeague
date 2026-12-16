@@ -362,6 +362,7 @@ app's own rawValues wherever one exists.
 | `line_shared` | `surface` (article, talking_point, quiz, copy; `feed` until 2.4 — the card share button was removed 2026-10-30) | the `ShareLink`s and `CopyButton` |
 | `line_saved` | `source` (slip, say_this) | slip "Save for the game", Say This star |
 | `club_history_opened` | `club` (the page's club, which may be her second) | `ClubHistoryView` appears, from the "The history" box on the club page's Info tab (`Views/Team/ClubHistoryView.swift`). Migration 172. |
+| `recap_opened` | `source` (push, feed), `club` (the brief's club) | `WeeklyRecapView` appears, from a Monday brief (`sunday_brief`) tapped in the feed or from its push, when that week has a `weekly_recaps` row (`Views/Recap/RecapGate.swift`). Without a row the brief opens as an article and nothing is logged. Migration 173. |
 
 ### C. My Turn, corrected to the app
 

@@ -42,6 +42,10 @@ Every SwiftUI screen, grouped by subfolder. `ios/GoalDigger/App/GoalDiggerApp.sw
 - `Onboarding/SeasonPrimerView.swift`: one-beat primer from `team_season_state`; only after a Delete-My-Data re-onboard.
 ## Player
 - `Player/PlayerCardView.swift`: `PlayerCardModal`, the player sheet opened from the club page, quiz and detail view.
+## Recap
+- `Recap/RecapGate.swift`: the Feed tab's destination for an article: a Monday brief with a `weekly_recaps` row opens `WeeklyRecapView`, anything else (or any error) `Detail/ContentDetailView.swift` as before. DEBUG `-gdRecap` (with `-gdOpenItem <uuid>`) loads the sample in `ios/GoalDigger/Models/WeeklyRecap+DebugSample.swift`.
+- `Recap/WeeklyRecapView.swift`: the recap page (three lines, surprises, his club's week from the brief, table movers, every match); logs `recap_opened`. DEBUG `-gdRecapOpen <fixture_id,...>`, `-gdRecapScrollTo lines|surprises|club|table|matches|match-<id>`.
+- `Recap/RecapMatchRow.swift`: one match as a row that opens (scorers, how it went, a line to say).
 ## Settings
 - `Settings/SettingsView.swift`: settings plus `TeamPickerSheet`, `CountryPickerSheet`, `TierPickerSheet` and the `SettingsButton` modifier used by Feed and the club page.
 ## Team
