@@ -139,7 +139,14 @@ Goal: nothing user-visible states something out of date going into the weekend.
    value; push anything ambiguous.
 5. **The World Championship is retired** (merged in d1e43e9; the countries have been
    inactive since migration 079). A World Championship surface that still shows is a
-   bug to report, not data to refresh.
+   bug to report, not data to refresh. **"Prefer removal over refresh" means the
+   surface** (a WC card or tab a user could still see) — it does **not** mean deleting
+   the backing rows (`team_season_state`, `team_pages`, `v_wc_page_freshness`, etc.) for
+   the inactive countries. `ios/GoalDigger/Models/Country.swift`'s own doc comment is
+   explicit that this data is kept on purpose for a possible future `isEnabled = true`
+   flip, not dead weight — confirmed still true 2026-12-18. Check `CountryFollowing
+   .isEnabled` and its call sites instead; stale country rows with no live reader are
+   expected and correct, not a finding.
 
 ---
 
