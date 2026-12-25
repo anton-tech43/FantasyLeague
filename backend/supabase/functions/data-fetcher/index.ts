@@ -1,6 +1,6 @@
 // data-fetcher/index.ts
 // Goal Digger — Fetches RSS feeds + API-Football data, stores in raw_fetch_logs
-// Schedule: Every 30 min, 08:00-23:00 GMT via pg_cron
+// Schedule: every two hours, 06:00-22:00 UTC (pg_cron goaldigger-daily-pipeline)
 
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { requireServiceAuth } from "../_shared/require-service-auth.ts";

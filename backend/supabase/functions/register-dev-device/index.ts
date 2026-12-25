@@ -2,10 +2,8 @@
 // Goal Digger — Auto-register a developer's APNs token to receive
 // error-monitoring push alerts.
 //
-// Called by the iOS app in DEBUG builds only (the call site is
-// compile-time gated with #if DEBUG, so App Store / TestFlight
-// builds never call this). DEBUG builds = builds you run from
-// Xcode onto your own device or simulator.
+// Nothing in the app calls this any more: it takes a service or cron key
+// (requireServiceAuth), so a developer's token is registered by hand.
 //
 // Idempotent — calling repeatedly with the same token is fine.
 

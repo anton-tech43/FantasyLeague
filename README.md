@@ -14,6 +14,7 @@ Then, by task:
 
 | You are about to | Read first |
 |---|---|
+| find or change anything she sees, a push or a job | [WHERE.md](./WHERE.md), then the `MAP.md` in that folder |
 | trust a number from an upstream feed | [DATA_SOURCES.md](./DATA_SOURCES.md) |
 | run anything over more than one team | [BACKFILL_RULES.md](./BACKFILL_RULES.md) |
 | fix "the app looks broken" | `./scripts/db-health.sh`, then [RUNBOOK.md](./RUNBOOK.md) and [DB_BASICS.md](./DB_BASICS.md) |
@@ -38,8 +39,8 @@ Then, by task:
 │       ├── Resources/MyTurn/  bundled quiz, lingo, saythis, hype JSON
 │       └── Design/            Theme.swift + components
 ├── backend/supabase/
-│   ├── migrations/            001..129, applied by hand (see below)
-│   └── functions/             20 Deno Edge Functions + _shared/
+│   ├── migrations/            numbered SQL, applied by hand (see below)
+│   └── functions/             Deno Edge Functions + _shared/ (MAP.md)
 ├── scripts/                   db-health.sh, verify-cron-auth.sh, rotate-cron-key.sh, ...
 ├── tools/                     myturn/ (content + validator), audit/, portraits, ...
 ├── docs/, ops/, audit/        privacy policy draft, ops notes, audit snapshots
@@ -57,6 +58,7 @@ The claude.ai routines that write the content live in a **separate repo**, [`ant
 |---|---|
 | **STATUS.md** | What is true now. One page. |
 | **ARCHITECTURE.md** | How it works. The source of truth. |
+| **WHERE.md** and the `MAP.md` in each code folder | Which file does what. Checked by `scripts/verify-maps.sh`. |
 | **CLAUDE.md** | Working rules and operational notes. |
 | **DATA_SOURCES.md** | Which feed fields we trust, field by field. |
 | **BACKFILL_RULES.md** | SQL, then routine, then (never in a loop) a paid Edge call. |
@@ -86,8 +88,8 @@ docs/archive/PRD.md, docs/archive/AGENT_CONTRACTS.md, docs/archive/PROMPTS.md, d
 
 1. **Backend access:**
    - `backend/.env` is gitignored and must exist exactly once, in the root checkout. Get a copy from another contributor (it holds `SUPABASE_URL`, the cron key as `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`, `API_FOOTBALL_KEY`, `SUPABASE_DB_URL`).
-   - DB: `set -a && source backend/.env && set +a && /opt/homebrew/opt/libpq/bin/psql "$SUPABASE_DB_URL"` (`brew install libpq`).
-   - Edge Function deploy: `cd backend && supabase functions deploy <name> --project-ref cwgpsmbunrocrofziqad --no-verify-jwt`.
+   - DB: `./scripts/sql.sh` (`brew install libpq`).
+   - Edge Function deploy: `./scripts/deploy-fn.sh <name>`; it refuses during a match.
 
 2. **iOS:**
    - Open `ios/GoalDigger.xcodeproj` in Xcode (26+).
@@ -113,6 +115,6 @@ docs/archive/PRD.md, docs/archive/AGENT_CONTRACTS.md, docs/archive/PROMPTS.md, d
 ## How to push something live
 
 1. Schema change: write a numbered migration in `backend/supabase/migrations/` and apply it with psql. `supabase db push` does not work here (duplicate numbers, history recorded only to 017). Every new function needs `REVOKE ... FROM PUBLIC, anon, authenticated` (CLAUDE.md).
-2. Edge Function change: deploy with `--project-ref cwgpsmbunrocrofziqad --no-verify-jwt`.
+2. Edge Function change: `./scripts/deploy-fn.sh <name>`.
 3. Routine change: push to `goaldigger-routines`; schedules live at claude.ai.
 4. iOS change: bump the build number, Archive, Distribute to TestFlight. What is live and what is waiting: STATUS.md.

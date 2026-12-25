@@ -1,11 +1,12 @@
 // client-error-alert/index.ts
-// Goal Digger — Receives error reports from the iOS client, logs them,
+// Goal Digger — Receives error reports (from the database heartbeat and
+// notification-sender; the app no longer calls it), logs them,
 // and pushes alerts to registered developer devices.
 //
 // Throttling: same error_type fires at most once per 30 minutes. Prevents
 // a flapping endpoint from spamming the dev's lock screen 100 times.
 //
-// Auth: iOS POSTs with the anon key (same as any other edge call). The
+// Auth: a service or cron key (requireServiceAuth), never the app's. The
 // function uses the service role internally to write to the protected
 // client_errors and dev_alert_devices tables.
 //

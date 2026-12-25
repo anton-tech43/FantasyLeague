@@ -11,6 +11,7 @@
 #      backend/supabase/functions only has to name each function folder;
 #   3. every backticked path in the map that names a file exists (relative to
 #      the folder or the repo root).
+# And every path in WHERE.md, the feature index, must exist.
 # Behaviour lives in ARCHITECTURE.md; a map links to it rather than repeat it.
 #
 # Read-only. No network, no database. Exit = number of failures.
@@ -59,6 +60,10 @@ for dir in $MAPPED; do
     [ -e "$dir/$p" ] || [ -e "$p" ] || echo "  FAIL  $map names \`$p\`, which does not exist"
   done
 done > "${TMPDIR:-/tmp}/verify-maps.$$"
+# WHERE.md (feature -> files): every path with a slash must exist.
+grep -oE '`[A-Za-z][^` ]*/[^` ]*`' WHERE.md | tr -d '`' | sort -u | while IFS= read -r p; do
+  [ -e "$p" ] || echo "  FAIL  WHERE.md names \`$p\`, which does not exist"
+done >> "${TMPDIR:-/tmp}/verify-maps.$$"
 fails=$((fails + $(grep -c FAIL "${TMPDIR:-/tmp}/verify-maps.$$")))
 cat "${TMPDIR:-/tmp}/verify-maps.$$"; rm -f "${TMPDIR:-/tmp}/verify-maps.$$"
 

@@ -23,7 +23,7 @@ RESOURCE_FOLDERS = ['GoalDigger/Resources/MyTurn']
 # PrivacyInfo.xcprivacy must sit at the bundle root for App Store review.
 RESOURCE_FILES = ['GoalDigger/PrivacyInfo.xcprivacy']
 # Directories whose sources belong to another target (or none).
-SKIP_DIRS = ['GoalDigger/LiveActivity']
+SKIP_DIRS = ['GoalDigger/LiveActivity', 'GoalDigger/NotificationService']
 
 project = Xcodeproj::Project.open(PROJECT)
 target  = project.targets.find { |t| t.name == TARGET } or abort("target #{TARGET} not found")
