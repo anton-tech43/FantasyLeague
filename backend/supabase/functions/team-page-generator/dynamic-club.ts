@@ -10,6 +10,7 @@ import { knockoutOutcome } from "../_shared/goal-push.ts";
 import { clubPreMatchVerdict, verdictSide } from "../_shared/matchup-verdict.ts";
 import { injuryList } from "../_shared/featured-players.ts";
 import { loadOpponentCardInfo, loadMatchupCard } from "./cards.ts";
+import { latestFixtures } from "./in-progress.ts";
 import { preMatchSay } from "./pre-say.ts";
 import { updateWcDynamicFields } from "./dynamic-wc.ts";
 import {
@@ -103,22 +104,8 @@ export async function updateDynamicFields(
     team.api_football_id,
   );
 
-  // Fetch latest fixtures_next. Newest-GOOD-wins, like the standings above:
-  // one empty payload from API-Football's nightly cache refresh used to blank
-  // the next fixture, the calendar and (via detectEuropeanCompetition) the
-  // whole europe_standings card for two hours. `.limit(1).single()` had no way
-  // to walk past it.
-  const { data: fixturesLogs } = await supabase
-    .from("raw_fetch_logs")
-    .select("data")
-    .eq("team_id", team.id)
-    .eq("source", "api_football_fixtures_next")
-    .order("fetched_at", { ascending: false })
-    .limit(5);
-  const fixturesLog = (fixturesLogs ?? []).find((l) => {
-    const r = (l.data as { response?: unknown[] })?.response;
-    return Array.isArray(r) && r.length > 0;
-  }) ?? null;
+  // The newest non-empty fixture list, with a match in play kept on the front.
+  const fixturesLog = await latestFixtures(supabase, team);
 
   // Recent results, for three things: the authoritative played-fixture set the
   // calendar filters against, the recent_results card ("Show last games", which

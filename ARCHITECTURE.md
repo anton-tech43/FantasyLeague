@@ -183,7 +183,8 @@ There is **no** content → review → send chain in production for pushes. The 
   priority-10 update only on a goal or status change; minute-only updates, still needed
   by 2.2/2.3's fixed minute, go at priority 5, which iOS does not count against the
   update budget (2026-10-29).
-  `live-match-current` / `live-brief-current` serve the in-app live box; score, minute and
+  `live-match-current` / `live-brief-current` serve the in-app live box (the latter also its
+  `detail`: the timeline and possession, passes and shots on target for the match page behind the card); score, minute and
   scorers are always deterministic from `match_status_state`, and the routine only
   supplies prose.
 - **Cron auth:** every cron `net.http_post` sends `Bearer get_cron_service_key()` (a

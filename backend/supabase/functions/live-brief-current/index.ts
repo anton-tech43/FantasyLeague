@@ -18,6 +18,7 @@ import { getSupabaseClient } from "../_shared/supabase-client.ts";
 import { formatMinute, formatScorers, type StoredGoalEvent } from "../_shared/goal-push.ts";
 import { WC_LEAGUE_ID } from "../_shared/detect-consequences.ts";
 import { displayStatus } from "../_shared/league-helpers.ts";
+import { buildDetail, type MatchDetailInput } from "./detail.ts";
 
 const PRE_KICKOFF_BUFFER_MS = 10 * 60 * 1000;   // 10 min before kickoff
 // 200, not 130: extra time, penalties and a long stoppage run past 130, and
@@ -126,7 +127,7 @@ serve(async (req) => {
   const { data: stateRows, error: stateErr } = await supabase
     .from("match_status_state")
     .select(
-      "fixture_id, league_id, status, home_team_id, away_team_id, home_goals, away_goals, elapsed, goal_events",
+      "fixture_id, league_id, status, home_team_id, away_team_id, home_goals, away_goals, elapsed, goal_events, live_detail",
     )
     .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
     .gte("kickoff_time", windowStartIso)
@@ -184,6 +185,8 @@ serve(async (req) => {
   // Live-box scorers: who scored and when, chronological. Best-effort off the
   // stored goal_events (068); empty/missing → null (card omits the section).
   const scorers = buildScorers(state, nameOf);
+  // The match page behind the card (2026-12-25). Older builds ignore the key.
+  const detail = buildDetail(state, nameOf);
 
   // No standings in the live box. They were added 2026-06-16 for a four-row
   // World Cup group (a591cb8), read off the team page's standings card — and
@@ -221,6 +224,7 @@ serve(async (req) => {
         minute: state.status === "HT" ? (brief.minute ?? null) : (state.elapsed ?? null),
         standings,
         scorers,
+        detail,
       }),
       { headers },
     );
@@ -245,6 +249,7 @@ serve(async (req) => {
       trigger_label: liveLabel,
       standings,
       scorers,
+      detail,
       generated_at: new Date(now).toISOString(),
     }),
     { headers },
@@ -260,6 +265,7 @@ interface MatchState {
   away_goals: number | null;
   elapsed: number | null;
   goal_events: StoredGoalEvent[] | null;
+  live_detail?: MatchDetailInput["live_detail"];
 }
 
 type NameLookup = (id: string) => string;

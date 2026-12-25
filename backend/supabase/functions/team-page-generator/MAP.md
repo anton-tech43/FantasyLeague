@@ -10,6 +10,7 @@ The Edge Function that builds and refreshes the `team_pages.content` JSON behind
 - `full-page.ts`: `generateFullPage`, the only path that calls `callClaude()`; builds the prompt from `raw_fetch_logs`, checks the result and upserts `team_pages`. Called by `index.ts`.
 - `prompt.ts`: `TEAM_PAGE_SYSTEM_PROMPT` and `TEAM_PAGE_TOOL` (the tool schema), used by `full-page.ts`.
 - `dynamic-club.ts`: `updateDynamicFields`, the no-model refresh for a club: fixtures, results, form, position, matchup, manager card. Called by `index.ts`; hands WC countries to `dynamic-wc.ts`.
+- `in-progress.ts`: `latestFixtures`, the newest non-empty fixture list with a match in play put back on the front (the feed drops it at kick-off), so the page stays on it until the whistle; used by `dynamic-club.ts`. Test beside it (`in-progress.test.ts`).
 - `dynamic-wc.ts`: `updateWcDynamicFields`, the same refresh for a World Cup country (group table, stakes). Called by `dynamic-club.ts`.
 - `parsers.ts`: parsers over API-Football payloads (`parseUpcomingFixtures`, `parseRecentResults`, `extractNextFixture`, `plSeasonLabel`, `WC_LEAGUE_ID`); used by the dynamic modules and `full-page.ts`.
 - `standings.ts`: `buildStandingsCard` (mechanical table, no model), `detectEuropeanCompetition`, `recentEuropeanCompetition`; used by `full-page.ts` and `dynamic-wc.ts`.

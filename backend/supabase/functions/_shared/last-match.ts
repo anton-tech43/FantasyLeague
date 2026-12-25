@@ -18,7 +18,7 @@ export interface SideStats {
   shots?: number;
   onTarget?: number;
   possession?: number; // percent, 0-100
-  xg?: number;
+  xg?: number; passes?: number; // passes: attempted, for the in-app match page
   /// Counts for live takes (match-take.ts). The feed lists a count it has
   /// with a null value for none, so a listed null is 0 here; a type that is
   /// not listed at all stays missing.
@@ -56,7 +56,7 @@ export function parseFixtureStats(raw: unknown): Map<number, SideStats> {
       if (type === "Total Shots") s.shots = v;
       else if (type === "Shots on Goal") s.onTarget = v;
       else if (type === "Ball Possession") s.possession = v;
-      else if (type === "expected_goals") s.xg = v;
+      else if (type === "expected_goals") s.xg = v; else if (type === "Total passes") s.passes = v;
     }
     out.set(id, s);
   }

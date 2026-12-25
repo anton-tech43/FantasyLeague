@@ -16,6 +16,8 @@
 
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { requireServiceAuth } from "../_shared/require-service-auth.ts";
+import { getSupabaseClient } from "../_shared/supabase-client.ts";
+import { refreshLiveDetails } from "./live-detail.ts";
 import { handleRequest } from "./tick.ts";
 
 serve(async (req) => {
@@ -25,7 +27,13 @@ serve(async (req) => {
   const denied = requireServiceAuth(req);
   if (denied) return denied;
   try {
-    return await handleRequest(req);
+    const res = await handleRequest(req);
+    // The in-app match page, after every push. Never on ?date= or ?sweep=.
+    const apiKey = Deno.env.get("API_FOOTBALL_KEY");
+    if (res.ok && apiKey && new URL(req.url).search === "") {
+      await refreshLiveDetails(getSupabaseClient(), apiKey);
+    }
+    return res;
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     const stack = e instanceof Error ? e.stack : undefined;

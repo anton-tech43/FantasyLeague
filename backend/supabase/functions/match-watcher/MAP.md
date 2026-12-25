@@ -17,6 +17,7 @@ The every-minute Edge Function behind every live push, Live Activity and full-ti
 - `post-match.ts`: `writeTeamPostMatch`, `sayContexts`, `writeLastMatch` (team_pages cards).
 - `live-activity.ts`: `retireChannel` and `sweepLiveActivities`.
 - `live-take.ts`: `liveTake`, the take at 30', HT, 70' and FT (`LIVE_TAKES_MODE`).
+- `live-detail.ts`: `refreshLiveDetails`, cards, missed penalties, ruled-out goals, the shootout and the match numbers for the in-app match page, into `match_status_state.live_detail`; one `/fixtures?ids=` call about every two minutes for every match in play. Called by `index.ts` after the tick. Test beside it (`live-detail.test.ts`).
 - `lineup.ts`: `lineupDryRun`, `LINEUP_WINDOW_MIN`, `LINEUP_PUSH_ENABLED` (env read at import).
 - `feed.ts`: `ApiFixture`, `parseGoalEvents`, `fetchGoalEvents(OrNull)`, `enrichPhotos`, `resolveScorers`, `resolveHt`, `fetchFixtureStats`.
 - `observability.ts`: `logFire`, `logLaChannelOp`, `logLaSend`, `logWatchRow` (best-effort `pipeline_health` rows).
