@@ -29,7 +29,7 @@ for a in "$@"; do
     *) names+=("$a") ;;
   esac
 done
-[ ${#names[@]} -gt 0 ] || { echo "usage: $0 [--during-match] <function> [function...]" >&2; exit 2; }
+[ ${#names[@]} -gt 0 ] || { echo "usage: $0 [--during-match] [--uncommitted] <function> [function...]" >&2; exit 2; }
 
 for n in "${names[@]}"; do
   [ -f "backend/supabase/functions/$n/index.ts" ] || { echo "no such function: backend/supabase/functions/$n" >&2; exit 2; }

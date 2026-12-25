@@ -32,8 +32,8 @@ Read `PUSH_RULES.md` first. The default is silence.
 |---|---|---|---|
 | Kick-off, goal, half-time, full time | `backend/supabase/functions/_shared/push-tiers.ts` | `backend/supabase/functions/_shared/goal-push-copy.ts` | `backend/supabase/functions/match-watcher/alerts.ts`, `backend/supabase/functions/match-watcher/full-time.ts` |
 | Goal ruled out | same | `backend/supabase/functions/_shared/var-push.ts` | `backend/supabase/functions/match-watcher/var-correction.ts` |
-| Match day morning | same | `backend/supabase/functions/_shared/matchday-reminder-copy.ts` | `backend/supabase/functions/matchday-reminder/index.ts` |
-| News, Monday brief | same | written by the routine | `backend/supabase/functions/notification-sender/index.ts` |
+| Match day morning | every follower, no tier filter | `backend/supabase/functions/_shared/matchday-reminder-copy.ts` | `backend/supabase/functions/matchday-reminder/index.ts` |
+| News, Monday brief | `minTierFor` in `backend/supabase/functions/notification-sender/index.ts` | written by the routine | `backend/supabase/functions/notification-sender/index.ts` |
 | Champions League bell | the phone's own bells | `backend/supabase/functions/_shared/watch-push.ts` | `backend/supabase/functions/match-watcher/watch-night.ts` |
 
 ## Change this, and that must follow
@@ -47,8 +47,8 @@ Read `PUSH_RULES.md` first. The default is silence.
 | An analytics event or property | `docs/TRACKING_PLAN.md`; a new event name also needs `log_events` (a migration) |
 | Who gets a push, or when | `PUSH_RULES.md` in the same commit |
 | A fact read from a feed | `DATA_SOURCES.md` in the same commit |
-| `next_fixture` or `upcoming_fixtures` | `ios/GoalDigger/Services/LingoDeck.swift` (`MatchContext`) decides which game Matchday is about |
-| A saved sayings slip | `tools/myturn/call_vectors.json` is read by both `ios/GoalDigger/Services/LingoCalls.swift` and `backend/supabase/functions/_shared/match-calls.ts` |
+| `next_fixture` or `upcoming_fixtures` | `ios/GoalDigger/Services/LingoDeck.swift` (`MatchContext`) and `ios/GoalDigger/Services/MatchContext+Live.swift` decide which game Matchday is about; `ios/GoalDigger/Services/LiveClubPack.swift` (refetch) and `ios/GoalDigger/Models/LiveMatchBrief.swift` (poll pace, result fetch) read its kick-off |
+| A saved sayings slip | `tools/myturn/call_vectors.json` is read by both `ios/GoalDigger/Services/LingoCalls.swift` and `backend/supabase/functions/_shared/match-calls.test.ts` |
 
 ## Runs by itself
 

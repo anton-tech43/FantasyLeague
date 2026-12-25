@@ -34,7 +34,7 @@ struct RecapMatchRow: View {
                         .accessibilityElement(children: .combine)
                     }
                 } else {
-                    labelled(played ? "Played" : "Still to come", kickoffText(long: true))
+                    labelled(isPast ? "Not in this recap" : "Still to come", kickoffText(long: true))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -148,9 +148,9 @@ struct RecapMatchRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Monday night's game is over by Tuesday, but the recap is written before
-    /// it: its score is in next week's.
-    private var played: Bool {
+    /// Monday night's game is over by Tuesday, but the recap was written before
+    /// it (its score is in next week's), so it is no longer "still to come".
+    private var isPast: Bool {
         guard !["PST", "CANC", "ABD"].contains(match.status), let d = match.kickoffDate else { return false }
         return d.addingTimeInterval(2.25 * 3600) < Date()
     }
@@ -162,7 +162,6 @@ struct RecapMatchRow: View {
         default: break
         }
         guard let d = match.kickoffDate else { return match.status }
-        if played { return long ? "\(Self.dayFmt.string(from: d)). The score is in next week's recap." : "Played" }
         return (long ? Self.longFmt : Self.shortFmt).string(from: d)
     }
 
@@ -176,7 +175,6 @@ struct RecapMatchRow: View {
     }
     private static let longFmt = fmt("EEEE d MMM jm")
     private static let shortFmt = fmt("EEE jm")
-    private static let dayFmt = fmt("EEEE d MMM")
 }
 
 /// The disclosure with a hotRose chevron, as on the surprise rows and the

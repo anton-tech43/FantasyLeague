@@ -5,7 +5,7 @@ Run from the repo root. "Prod read" reads the live database or services; "prod W
 ## Everyday
 - `check.sh`: every offline check, plus the iOS build when `ios/` changed (`--ios`, `--routines`, `--live` for prod reads). Run before calling work done. No writes.
 - `sql.sh`: psql against production; arguments pass through. Can WRITE: wrap reads in `BEGIN READ ONLY; ...; ROLLBACK;`.
-- `deploy-fn.sh`: deploy Edge Functions; refuses while a match is polled (`--during-match` overrides). Prod WRITE.
+- `deploy-fn.sh`: deploy Edge Functions; refuses while a match is polled (`--during-match` overrides). Prod WRITE. Refuses uncommitted function code too (`--uncommitted` overrides).
 
 ## Git hooks and repo checks (local, read the tree only)
 - `pre-commit.sh`: the git hook: secrets, then file sizes, on what is staged.
