@@ -18,6 +18,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         #if DEBUG
         Attribution.selfCheck()
         assert(LiveMatchDetail.selfCheck(), "the match page tells the wrong score or an unknown event")
+        assert(MatchContext.liveSelfCheck(), "Matchday loses the match being played, or shows it as the next one")
         assert(MatchdaySection.selfCheck(), "Matchday opens on the wrong section")
         assert(NamedPlayer.selfCheck(), "Who's who matches the wrong players")
         assert(SharedAnalytics.pushKind("live-goal-123") == "goal" && SharedAnalytics.pushKind("myturn-prep-arsenal-9") == "prep"

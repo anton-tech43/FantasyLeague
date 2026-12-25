@@ -19,6 +19,7 @@ Everything that talks to the backend, the OS or UserDefaults, plus the pure buil
 - `MatchdayActivity.swift`: `MatchdayLog`, the `matchday_action` event (element + action), and `MatchdayActivityObserver`, which logs each answer in the Pre-game quiz from the store.
 - `LingoCallTemplates.swift`: `LingoCalls.personalised`, which fills a call's `lineTemplate` (`{opp}`, `{us}`, `{oppStar}`) for the fixture, and `MatchCalls.applying`. Pure.
 - `LingoDeck.swift`: `LingoCalendar` (hand-kept transfer-window dates), `MatchContext`, `LingoFixtures`, and the deck's self-check. Reads the fixture's context.
+- `MatchContext+Live.swift`: the two games Matchday shows while his match is on: `playing` (the live one, however long it runs) and `upNext`. DEBUG `-gdLingoContext live` with `-gdLiveMatch`.
 - `LingoWeekendDeck.swift`: `LingoWeekendDeck` (the seven: which words, in what order, the two options) and `lingoLeadSelfCheck`.
 - `LiveClubPack.swift`: `LiveClubPack` (builder for "His club, right now") and `LiveClubPackService` (fetches `team_pages` and caches).
 - `LiveSquadPack.swift`: `LiveSquadPack` and `LiveSquadService`: the "His squad" and league big-names packs from the `players` table.

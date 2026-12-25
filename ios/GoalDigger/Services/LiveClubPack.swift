@@ -1042,6 +1042,7 @@ final class LiveClubPackService {
 
     func refreshOpponent(_ opponent: Team?, mine: Team?, lastMeeting: MatchContext.LastMeeting? = nil,
                          watch: [TopPlayer] = [], competition: Int = 39) async {
+        if opponentId != opponent?.rawValue { opponentPack = nil }  // never one club's quiz under another's name
         opponentId = opponent?.rawValue
         guard let opponent else { opponentPack = nil; return }
         var cached = TeamPageCache.load(teamId: opponent.rawValue)

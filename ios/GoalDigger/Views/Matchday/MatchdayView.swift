@@ -3,6 +3,10 @@ import SwiftUI
 /// The Matchday tab (2026-10-07): "After {opponent}", the game just played,
 /// and "Before {next}", which is Pre-game: "Get to know {next}".
 ///
+/// While his game is on the live card comes first, then "Ongoing", which is Get to
+/// know the side he is playing, and "Before {next}" (Anton, 2026-12-25). After
+/// waits for the whistle.
+///
 /// It opens on After for a day after the whistle, unless the next game is
 /// inside that day too; otherwise on Before. Both sections stay mounted
 /// (opacity-switched, as My Turn does) so a round in progress survives a look
@@ -36,7 +40,7 @@ struct MatchdayView: View {
                         .padding(.horizontal, MatchdayCard.edge).padding(.top, 8)
                 }
                 ChampionsNightSection()  // Champions League nights only; nothing otherwise
-                if lastMatch != nil {
+                if playing != nil ? upNext != nil : lastMatch != nil {
                     segments
                         .padding(.horizontal, Layout.screenPadding)
                         .padding(.top, 8)
@@ -64,9 +68,10 @@ struct MatchdayView: View {
                             .accessibilityHidden(section != .after)
                     }
                     OpponentPrepView(store: store, team: appState.contextTeam, page: beforePage, context: nextContext)
-                        .opacity(section == .before ? 1 : 0)
-                        .allowsHitTesting(section == .before)
-                        .accessibilityHidden(section != .before)
+                        .id(nextContext.fixtureKey)
+                        .opacity(section != .after ? 1 : 0)
+                        .allowsHitTesting(section != .after)
+                        .accessibilityHidden(section == .after)
                     HypeStreakOverlay(store: store)
                     MatchdayActivityObserver()
                 }
@@ -79,12 +84,13 @@ struct MatchdayView: View {
         .toolbarBackground(.visible, for: .navigationBar)
         // A new game starts from its own default.
         .onChange(of: lastMatch?.fixtureId) { _, _ in picked = nil }
+        .onChange(of: playing?.matchId) { _, _ in picked = nil }
         .onAppear { logSection() }
         .onChange(of: section) { _, _ in logSection() }
         .onChange(of: appState.requestedMatchdaySection, initial: true) { _, wanted in
             guard let wanted else { return }
             entry = "link"
-            picked = wanted
+            picked = playing == nil ? wanted : nil  // a link during the game is about the game
             appState.requestedMatchdaySection = nil
         }
         #if DEBUG
@@ -106,8 +112,8 @@ struct MatchdayView: View {
         lastLogged = (section, Date())
         defer { entry = "tab" }
         switch section {
-        case .before:
-            var props: [String: Any] = ["entry": entry, "phase": "before"]
+        case .before, .now:
+            var props: [String: Any] = ["entry": entry, "phase": section == .now ? "live" : "before"]
             if let id = nextContext.fixtureId { props["fixture_id"] = id }
             Analytics.shared.log(.pregameOpened, props)
         case .after:
@@ -129,8 +135,21 @@ struct MatchdayView: View {
     /// The club page Before reads, or the harness's.
     private var beforePage: TeamPageContent? { .debugBefore ?? live.page }
 
+    /// The game the prep is about.
     private var nextContext: MatchContext {
-        MatchContext(page: beforePage, team: appState.contextTeam, now: .gdNow, preferBefore: true)
+        (section == .now ? nowContext : upNext)
+            ?? MatchContext(page: beforePage, team: appState.contextTeam, now: .gdNow, preferBefore: true)
+    }
+
+    /// The match being played; nil once its result is in.
+    private var playing: LiveMatchBrief? {
+        liveBrief.flatMap { $0.matchId == lastMatch.map { String($0.fixtureId) } ? nil : $0 }
+    }
+    private var nowContext: MatchContext? {
+        playing.flatMap { .playing($0, page: beforePage, team: appState.contextTeam, now: .gdNow) }
+    }
+    private var upNext: MatchContext? {
+        playing.flatMap { .upNext(after: $0, page: beforePage, team: appState.contextTeam, now: .gdNow) }
     }
 
     /// The club's live brief, when the poll is on this club.
@@ -164,7 +183,8 @@ struct MatchdayView: View {
     }
 
     private var section: MatchdaySection {
-        lastMatch == nil ? .before : (picked ?? opening)
+        if playing != nil { return picked == .before && upNext != nil ? .before : .now }
+        return lastMatch == nil ? .before : (picked ?? opening)
     }
 
     // MARK: Segments
@@ -172,7 +192,7 @@ struct MatchdayView: View {
     private var afterLabel: String { "After \(Self.short(lastMatch?.opponent ?? ""))" }
 
     private var beforeLabel: String {
-        if case .before(let opponent, _) = nextContext.phase { return "Before \(Self.short(opponent))" }
+        if case .before(let opponent, _) = (upNext ?? nextContext).phase { return "Before \(Self.short(opponent))" }
         return "Pre-game"
     }
 
@@ -185,7 +205,11 @@ struct MatchdayView: View {
     /// Same language as My Turn's control: the selected half is a rose pill.
     private var segments: some View {
         HStack(spacing: 4) {
-            segment(.after, afterLabel, dot: opening == .after && section != .after)
+            if playing != nil {
+                segment(.now, "Ongoing", dot: false)
+            } else {
+                segment(.after, afterLabel, dot: opening == .after && section != .after)
+            }
             segment(.before, beforeLabel, dot: false)
         }
     }

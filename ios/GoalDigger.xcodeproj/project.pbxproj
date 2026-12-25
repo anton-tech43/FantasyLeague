@@ -109,6 +109,7 @@
 		AA0009F2 /* LiveMatchSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009F2 /* LiveMatchSheet.swift */; };
 		AA0009D2 /* WatchBells.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009D2 /* WatchBells.swift */; };
 		AA0009D1 /* APIClient+Watch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009D1 /* APIClient+Watch.swift */; };
+		AA0009F3 /* MatchContext+Live.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009F3 /* MatchContext+Live.swift */; };
 		AA0009D0 /* WatchFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009D0 /* WatchFixture.swift */; };
 		AA0009F1 /* LiveMatchDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009F1 /* LiveMatchDetail.swift */; };
 		AA0009A5 /* TeamPageView+ComingUp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0009A5 /* TeamPageView+ComingUp.swift */; };
@@ -307,6 +308,7 @@
 		AB0009F2 /* LiveMatchSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveMatchSheet.swift; sourceTree = "<group>"; };
 		AB0009D2 /* WatchBells.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchBells.swift; sourceTree = "<group>"; };
 		AB0009D1 /* APIClient+Watch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "APIClient+Watch.swift"; sourceTree = "<group>"; };
+		AB0009F3 /* MatchContext+Live.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MatchContext+Live.swift"; sourceTree = "<group>"; };
 		AB0009D0 /* WatchFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchFixture.swift; sourceTree = "<group>"; };
 		AB0009F1 /* LiveMatchDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveMatchDetail.swift; sourceTree = "<group>"; };
 		AB0009A5 /* TeamPageView+ComingUp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TeamPageView+ComingUp.swift"; sourceTree = "<group>"; };
@@ -583,6 +585,7 @@
 				AB000017 /* APIClient.swift */,
 				AB0009C2 /* APIClient+Recap.swift */,
 				AB0009D1 /* APIClient+Watch.swift */,
+				AB0009F3 /* MatchContext+Live.swift */,
 				AB000018 /* CacheService.swift */,
 				AB000019 /* NotificationService.swift */,
 				AB000061 /* UnreadTracker.swift */,
@@ -975,6 +978,7 @@
 				AA0009F2 /* LiveMatchSheet.swift in Sources */,
 				AA0009D2 /* WatchBells.swift in Sources */,
 				AA0009D1 /* APIClient+Watch.swift in Sources */,
+				AA0009F3 /* MatchContext+Live.swift in Sources */,
 				AA0009D0 /* WatchFixture.swift in Sources */,
 				AA0009F1 /* LiveMatchDetail.swift in Sources */,
 				AA0009A5 /* TeamPageView+ComingUp.swift in Sources */,

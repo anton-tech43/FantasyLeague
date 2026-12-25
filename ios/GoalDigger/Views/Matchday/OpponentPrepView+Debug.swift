@@ -12,6 +12,8 @@ extension TeamPageContent {
         let args = ProcessInfo.processInfo.arguments
         guard let i = args.firstIndex(of: "-gdLingoContext"), i + 1 < args.count else { return nil }
         let name = args[i + 1]
+        // The two games of `-gdLiveMatch`.
+        if name == "live" { return MatchContext.livePage(kickoff: .gdNow - 86 * 60, now: .gdNow) }
         guard ["napoli", "napoli-bare", "none"].contains(name) else { return LingoFixtures.page(name, now: .gdNow) }
         let date = ISO8601DateFormatter().string(
             from: Calendar.current.startOfDay(for: .gdNow).addingTimeInterval(3 * 86_400 + 20 * 3600))

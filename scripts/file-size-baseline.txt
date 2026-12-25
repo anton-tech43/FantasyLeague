@@ -16,7 +16,7 @@
 613 backend/supabase/functions/notification-sender/index.ts
 723 backend/supabase/functions/routine-ingest/ingest.ts  # +2 on 2026-11-10: manager_question in, talking_point dropped
 405 backend/supabase/functions/team-season-state-generator/index.ts
-519 ios/GoalDigger/App/GoalDiggerApp.swift  # +1 on 2026-12-25: the match page sheet, which must outlive the live card
+521 ios/GoalDigger/App/GoalDiggerApp.swift  # +1 on 2026-12-25: the match page sheet, which must outlive the live card; +2: a tapped push closes it
 401 ios/GoalDigger/Design/Components/ImmersiveCard.swift
 434 ios/GoalDigger/Models/AppState.swift
 1075 ios/GoalDigger/Models/ContentItem.swift
@@ -24,13 +24,13 @@
 645 ios/GoalDigger/Services/APIClient.swift
 839 ios/GoalDigger/Services/LingoCalls.swift
 1327 ios/GoalDigger/Services/LingoDeck.swift
-1159 ios/GoalDigger/Services/LiveClubPack.swift
+1160 ios/GoalDigger/Services/LiveClubPack.swift  # +1 on 2026-12-25: no quiz under another club's name
 700 ios/GoalDigger/Services/LiveSquadPack.swift
 912 ios/GoalDigger/Services/MyTurnStore.swift  # +2 on 2026-11-10: the shared tap gate for a round (bug hunt double-tap-next)
 484 ios/GoalDigger/Services/PlayerSlots.swift
 806 ios/GoalDigger/Views/Detail/ContentDetailView.swift
 825 ios/GoalDigger/Views/Feed/FeedView.swift
-762 ios/GoalDigger/Views/Matchday/MatchdayView.swift  # +1 on 2026-11-10: matchday_action observer; +10: the favourite chip on Before
+786 ios/GoalDigger/Views/Matchday/MatchdayView.swift  # +1 on 2026-11-10: matchday_action observer; +10: the favourite chip on Before; +24 on 2026-12-25: Ongoing and Before {next} during a match
 472 ios/GoalDigger/Views/MyTurn/LingoView.swift
 530 ios/GoalDigger/Views/MyTurn/QuizView.swift  # +1 on 2026-11-10: matchday_action hook (review)
 944 ios/GoalDigger/Views/Settings/SettingsView.swift

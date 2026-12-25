@@ -430,5 +430,5 @@ enum AppTab: Hashable {
 
 /// The two halves of the Matchday tab.
 enum MatchdaySection: Hashable {
-    case after, before
+    case after, before, now  // now: only while his game is on, in place of after
 }

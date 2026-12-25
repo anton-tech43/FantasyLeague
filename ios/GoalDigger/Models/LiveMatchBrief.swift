@@ -93,7 +93,10 @@ struct LiveMatchBrief: Codable, Identifiable, Equatable {
     #if DEBUG
     /// `-gdLiveMatch`: a match in play on whatever club the poll is about.
     static func debugSample(teamId: String) -> LiveMatchBrief? {
-        guard ProcessInfo.processInfo.arguments.contains("-gdLiveMatch") else { return nil }
+        ProcessInfo.processInfo.arguments.contains("-gdLiveMatch") ? sample(teamId: teamId) : nil
+    }
+
+    static func sample(teamId: String) -> LiveMatchBrief? {
         let d = LiveMatchDetail.sample
         return LiveMatchBrief(
             id: UUID(), teamId: teamId, matchId: "9000001", headline: "Arsenal 2-1 Leeds",
@@ -114,6 +117,26 @@ struct LiveMatchBrief: Codable, Identifiable, Equatable {
         case "75":  return "75 MIN"
         default:    return label.uppercased()
         }
+    }
+}
+
+extension LiveMatchBrief {
+    /// The match page is an extra: a `detail` this build cannot read must not
+    /// take the score down with it. In an extension, so the memberwise init stays.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try c.decode(UUID.self, forKey: .id),
+            teamId: try c.decode(String.self, forKey: .teamId),
+            matchId: try c.decode(String.self, forKey: .matchId),
+            headline: try c.decode(String.self, forKey: .headline),
+            body: try c.decode(String.self, forKey: .body),
+            minute: try c.decodeIfPresent(Int.self, forKey: .minute),
+            triggerLabel: try c.decodeIfPresent(String.self, forKey: .triggerLabel),
+            generatedAt: try c.decode(Date.self, forKey: .generatedAt),
+            standings: try c.decodeIfPresent(LiveStandings.self, forKey: .standings),
+            scorers: try c.decodeIfPresent([Scorer].self, forKey: .scorers),
+            detail: try? c.decodeIfPresent(LiveMatchDetail.self, forKey: .detail))
     }
 }
 
@@ -160,7 +183,8 @@ final class LiveBriefPoller {
                 // outage the card would have shown a frozen 1-0 with the
                 // clock running past 100'.
                 let silent = Date().timeIntervalSince(lastAt)
-                if silent > 600 { brief = nil } else if silent > 180 { isPaused = true }
+                if silent > 180 { isPaused = true }
+                if silent > 600 { brief = nil }
                 #if DEBUG
                 print("⚠️ live brief poll error: \(error)")
                 #endif

@@ -99,6 +99,9 @@ struct OpponentPrepView: View {
                 opponentCard(pack, club: club)
             } else if opponentTeam == nil || settled == buildKey {
                 talk(MatchdayView.short(opponent))
+            } else {
+                // The only thing on the screen: say it is coming.
+                ProgressView().tint(.hotRose).frame(maxWidth: .infinity).padding(.top, 60)
             }
         } else if page != nil {
             MyTurnEmptyText(text: "No game coming up just yet.")

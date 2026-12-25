@@ -402,6 +402,8 @@ struct MainTabView: View {
         }
         .tint(.hotRose)
         .sheet(item: Bindable(LiveBriefPoller.shared).openMatch) { LiveMatchSheet(opened: $0) }
+        // A tapped push navigates underneath: get out of its way, as Settings does.
+        .onChange(of: appState.pushTapTick) { LiveBriefPoller.shared.openMatch = nil }
         // Tab 1 can disappear (see teamPageEntityId). A selection pointing at
         // a tag no tab carries leaves the TabView showing nothing at all, so
         // send her to the feed instead.

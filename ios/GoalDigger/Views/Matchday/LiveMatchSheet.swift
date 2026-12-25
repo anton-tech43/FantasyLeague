@@ -14,7 +14,10 @@ struct LiveMatchSheet: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var brief: LiveMatchBrief { last ?? opened }
-    private var isOver: Bool { live.brief?.matchId != opened.matchId }
+    /// The server says so: silence (`isPaused`) or a look at her other club is not the end.
+    private var isOver: Bool {
+        live.entityId == opened.teamId && !live.isPaused && live.brief?.matchId != opened.matchId
+    }
 
     var body: some View {
         NavigationStack {
@@ -46,7 +49,7 @@ struct LiveMatchSheet: View {
         }
         .preferredColorScheme(.dark)
         .onChange(of: live.brief, initial: true) { _, new in
-            if let new, new.matchId == opened.matchId { last = new }
+            if let new, new.matchId == opened.matchId, new.detail != nil { last = new }
         }
     }
 
@@ -56,7 +59,7 @@ struct LiveMatchSheet: View {
         VStack(spacing: 14) {
             Group {
                 if isOver {
-                    Text("Not live any more. How it ended is on Matchday.")
+                    Text("Not live any more.")
                 } else {
                     LiveStatusLine(brief: brief, isPaused: live.isPaused)
                 }

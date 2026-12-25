@@ -285,7 +285,7 @@ struct MatchContext: Equatable {
     }
 
     /// Before: the fixture, the table, the shape of the season.
-    private init(beforeOpponent opponent: String, kickoff: Date, venue: String?,
+    init(beforeOpponent opponent: String, kickoff: Date, venue: String?,
                  competition: String?, leagueId: Int?, round: String?,
                  cards: TeamPageCards?, team: Team?, now: Date) {
         let opp = Self.shortName(opponent)
