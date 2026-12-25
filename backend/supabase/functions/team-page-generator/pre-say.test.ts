@@ -4,7 +4,7 @@
 // api_football_fixtures_last payloads as read on 2026-11-10.
 
 import { pickPreSay, renderPreSayLine } from "../_shared/pre-say-lines.ts";
-import { buildPreSayContext, type PreSayInput } from "./pre-say.ts";
+import { buildPreSayContext, preMatchSay, type PreSayInput } from "./pre-say.ts";
 
 function eq<T>(a: T, b: T, m: string): void {
   if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m}: ${JSON.stringify(a)} !== ${JSON.stringify(b)}`);
@@ -132,4 +132,16 @@ Deno.test("a cup tie between two league sides never claims league points", () =>
   const cup = { ...SPURS, fixture: { ...SPURS.fixture, league_id: 48 } };
   const line = renderPreSayLine(build(cup), GENERIC);
   ok(!/puts .* (above|clear|level)/.test(line), `no table claim in a cup tie: ${line}`);
+});
+
+Deno.test("say_facts: today's before kickoff, frozen after it, never another fixture's", async () => {
+  // A cup fixture reads no scorer, so no database.
+  // deno-lint-ignore no-explicit-any
+  const a: any = { ...SPURS, fixture: { ...SPURS.fixture, league_id: 48 }, fallback: GENERIC };
+  const ko = Date.parse(a.fixture.date), seed = build(a).seed;
+  // deno-lint-ignore no-explicit-any
+  const run = (prevFacts: unknown, now: number) => preMatchSay(null as any, { ...a, prevFacts }, now);
+  eq((await run({ seed, team: "old" }, ko - 1)).say_facts?.team, "Spurs", "refreshed before kickoff");
+  eq((await run({ seed, team: "old" }, ko + 1)).say_facts?.team, "old", "frozen once it has kicked off");
+  eq((await run({ seed: "1:spurs", team: "old" }, ko + 1)).say_facts, undefined, "another fixture's facts are dropped");
 });

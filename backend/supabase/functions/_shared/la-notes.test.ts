@@ -104,6 +104,16 @@ Deno.test("a note that is cleared by silence reaches that side without the note"
   assertEquals(p!.sends[0].opts.contentState.note, undefined);
 });
 
+Deno.test("the match line reaches a neutral device, and only when it changes", () => {
+  const all = { ...notes, neutral: "Level in a derby. Nobody wants to blink first." };
+  const p = plan({ notes: all, laNoteSig: noteSig(notes) });
+  assertEquals(received(p, ["arsenal", "liverpool"]), all.neutral);
+  assertEquals(received(p, ["arsenal"]), "-");
+  assertEquals(p!.priority, 5);
+  assertEquals(parseNoteSig(noteSig(all)), all);
+  assertEquals(plan({ notes: all, laNoteSig: noteSig(all) }), null);
+});
+
 Deno.test("nothing changed, nothing sent; the same note is not sent twice", () => {
   assertEquals(plan({ laNoteSig: noteSig(notes) }), null);
   assertEquals(plan({ notes: {}, laNoteSig: null }), null);
@@ -142,6 +152,7 @@ Deno.test("the end and the shootout never carry a take note", () => {
   const shootout = { ...base, statusLabel: "Penalties", note: "Shootout: 3-2" };
   assertEquals(stateFor(shootout, notes, "home").note, "Shootout: 3-2");
   assertEquals(stateFor(base, notes, "neutral").note, undefined);
+  assertEquals(stateFor(shootout, { neutral: "A line" }, "neutral").note, "Shootout: 3-2");
 });
 
 Deno.test("la_takes and la_note_sig round-trip; junk and over-long lines are dropped", () => {

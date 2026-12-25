@@ -23,6 +23,7 @@ One row per thing she sees or that runs by itself, straight to the files. Start 
 | Onboarding | `ios/GoalDigger/Views/Onboarding/OnboardingFlow.swift` | `register_device_token` | |
 | Settings, tier, Delete My Data | `ios/GoalDigger/Views/Settings/SettingsView.swift`, `ios/GoalDigger/Models/TierGating.swift` | `backend/supabase/functions/delete-my-data/index.ts` | |
 | Lock screen score (Live Activity) | `ios/GoalDigger/LiveActivity/` | `backend/supabase/functions/match-watcher/live-activity.ts`, `backend/supabase/functions/_shared/apns-client.ts` | |
+| The line under that score | `ios/GoalDigger/LiveActivity/MatchLiveActivity.swift` | the take: `backend/supabase/functions/_shared/match-take.ts`; without one: `backend/supabase/functions/_shared/match-line.ts`, wired in `backend/supabase/functions/match-watcher/match-notes.ts`, facts from `backend/supabase/functions/team-page-generator/pre-say.ts` | |
 
 ## Pushes
 

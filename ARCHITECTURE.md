@@ -148,7 +148,8 @@ There is **no** content → review → send chain in production for pushes. The 
   back (`var-correction.ts`: the score must stay below the pushed goal for two polls); kickoff and half-time need tier 2; early
   League Cup and FA Cup rounds get no kickoff or half-time push; semi-finals and finals
   go to everyone. Half-time and full-time pushes end with a line to say. It also fills
-  goal scorers (`goal_events`), drives Live Activity start/update/end, and fires
+  goal scorers (`goal_events`), drives Live Activity start/update/end (always with a line
+  under the score: the live take, else `_shared/match-line.ts`), and fires
   `gd-matchday` / `gd-live-brief`. Idempotency = `briefs_fired` markers, claimed before
   sending, plus score advancement in the end-of-tick upsert. Every send writes an
   `apns_send` row to `pipeline_health`.

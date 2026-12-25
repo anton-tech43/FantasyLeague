@@ -209,6 +209,18 @@ HT saying and today's verdict.
     FROM match_status_state WHERE status IN ('1H', 'HT', '2H');
   ```
 
+**The match line, 2026-12-25** (`_shared/match-line.ts`, `match-watcher/match-notes.ts`)
+Anton: always a line during the match, never a generic one. The takes were
+silent for 96% of sides at 30', 66% at half-time and 52% at 70', and a goal
+cleared them. So "silence whenever nothing stands out" no longer holds for the
+Live Activity: where there is no take, a line is built from the score, the
+scorers, red cards and the facts the club page froze at kickoff
+(`next_fixture.say_facts`: table, last meetings, form, derby, cup tie). A take
+still wins. The line changes on a goal or a red card and otherwise about every
+twelve minutes, silently at priority 5. Neutral devices get the home side's
+match line, never a take. The activity starts with a line. The end still
+carries none. Line ≤ 75 (`MAX_NOTE`); takes keep to 60.
+
 **Phase 2: HT push + live card + After (backend + one app build)**
 - HT: `renderHalfTimePush` takes an optional take per side. When present it
   replaces the `HT_SAY_*` pick.

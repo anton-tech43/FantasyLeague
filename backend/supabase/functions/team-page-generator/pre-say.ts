@@ -114,17 +114,23 @@ async function leadingScorer(
 const genericLine = (a: PreSayInput, ctx: Pick<PreSayContext, "team" | "opp">) =>
   renderClubPreMatch({ ...a.preMatch, teamName: ctx.team, opponentName: ctx.opp }).talking_point;
 
-/// next_fixture.talking_point: the specific line, or the generic one. Never throws.
+/// next_fixture's talking_point (the specific line, or the generic one) and
+/// say_facts: what the line was read from, which match-watcher's match line
+/// uses while the game is on. Frozen at kickoff, so a refresh during the match
+/// can never fold its own result into "before". Never throws.
 export async function preMatchSay(
   supabase: ReturnType<typeof getSupabaseClient>,
-  a: Omit<PreSayInput, "scorer"> & { opponentTeamId?: string | null; fallback: string },
-): Promise<string> {
+  a: Omit<PreSayInput, "scorer"> & { opponentTeamId?: string | null; fallback: string; prevFacts?: unknown },
+  now = Date.now(),
+): Promise<{ talking_point: string; say_facts?: PreSayContext }> {
   try {
     const scorer = a.fixture.league_id === 39 && a.opponentTeamId ? await leadingScorer(supabase, a.opponentTeamId) : null;
     const ctx = buildPreSayContext({ ...a, scorer });
-    return renderPreSayLine(ctx, genericLine({ ...a, scorer }, ctx));
+    const prev = a.prevFacts as PreSayContext | undefined;
+    const say_facts = now < Date.parse(a.fixture.date) ? ctx : prev?.seed === ctx.seed ? prev : undefined;
+    return { talking_point: renderPreSayLine(ctx, genericLine({ ...a, scorer }, ctx)), ...(say_facts ? { say_facts } : {}) };
   } catch (e) {
     console.warn(`pre-say failed for ${a.team.id} (non-fatal):`, e instanceof Error ? e.message : String(e));
-    return a.fallback;
+    return { talking_point: a.fallback };
   }
 }

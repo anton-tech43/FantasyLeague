@@ -20,7 +20,8 @@ Match end and After card (match-watcher unless noted)
 - `match-calls.ts`: "Called it", her pre-kickoff picks matched to the result.
 - `call-outcomes.ts`: the finished match as `Outcome`s (every goal, half-time, full time) for the `last_match` card's `call_outcomes`; match-watcher.
 - `match-take.ts`: live take per moment (30', HT, 70', FT); dry run only.
-- `la-notes.ts`: the take as the note line on the Live Activity.
+- `la-notes.ts`: the take, or the match line, as the note on the Live Activity, per audience.
+- `match-line.ts`: the line when there is no take, so the Live Activity always has one (score, scorers, red cards, `next_fixture.say_facts`).
 - `lineup-notable.ts`: is a lineup worth a line to her (dry run).
 - `matchup-verdict.ts`: who is favoured and "as expected" or "upset" framing; also matchday-reminder, team-page-generator.
 - `page-refresh.ts`: plan a team-page refresh at full time.

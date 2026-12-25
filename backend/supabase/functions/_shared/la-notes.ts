@@ -5,7 +5,10 @@
 // a test (la-notes.test.ts), and match-watcher only wires it up.
 //
 // - Trap 1/9: "they" needs an owner. A device following exactly one side of
-//   the match gets that side's note; both sides or neither gets none.
+//   the match gets that side's note; both sides or neither gets no take, only
+//   the match line.
+// - Where there is no take, the match line (_shared/match-line.ts) fills in
+//   (match-watcher/match-notes.ts), so the note is never empty in play.
 // - Trap 2: every update replaces the whole content-state, so the note per
 //   side is stored (match_status_state.la_takes) and carried in every update
 //   until a score change, the change to HT, or anything but 1H/HT/2H up to
@@ -24,11 +27,13 @@ export const LA_AUDIENCES: readonly LaAudience[] = ["home", "away", "neutral"];
 export interface TakeNotes {
   home?: string;
   away?: string;
+  /// Follows both sides or neither: the match line (match-line.ts), never a take.
+  neutral?: string;
 }
 
 /// Which side's note a device gets: the one side of this match it follows.
 /// Following both (a derby between her two clubs) or neither (a WC-era row,
-/// a knockout start for everyone) is neutral, which never gets a note.
+/// a knockout start for everyone) is neutral, which never gets a take.
 export function audienceFor(
   teamIds: readonly string[] | null | undefined,
   home: string,
@@ -51,15 +56,15 @@ export interface TickScore {
   elapsed?: number | null;
 }
 
-/// Two lines at 12 pt on a narrow phone (trap 10). decideTake already keeps
-/// to it; this is the last check before a phone.
-export const MAX_NOTE = 60;
+/// Two lines at 12 pt on a narrow phone (trap 10). decideTake (60) and
+/// matchLine (75) keep to their own; this is the last check before a phone.
+export const MAX_NOTE = 75;
 
 /// Read la_takes off the row: non-empty strings within MAX_NOTE only.
 export function parseTakeNotes(raw: unknown): TakeNotes {
   const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const out: TakeNotes = {};
-  for (const s of ["home", "away"] as const) {
+  for (const s of LA_AUDIENCES) {
     const v = o[s];
     if (typeof v === "string" && v.length > 0 && v.length <= MAX_NOTE) out[s] = v;
   }
@@ -99,28 +104,29 @@ export function carryNotes(stored: unknown, prev: TickScore | null, now: TickSco
 /// la_note_sig for a set of notes; null when there is none, so a row that
 /// never had a note compares equal. JSON, so a line may hold any character.
 export function noteSig(notes: TakeNotes): string | null {
-  return notes.home || notes.away ? JSON.stringify([notes.home ?? null, notes.away ?? null]) : null;
+  if (!notes.home && !notes.away && !notes.neutral) return null;
+  return JSON.stringify([notes.home ?? null, notes.away ?? null, ...(notes.neutral ? [notes.neutral] : [])]);
 }
 
 /// The notes a la_note_sig says were last sent.
 export function parseNoteSig(sig: string | null | undefined): TakeNotes {
   if (!sig) return {};
   try {
-    const [home, away] = JSON.parse(sig);
-    return parseTakeNotes({ home, away });
+    const [home, away, neutral] = JSON.parse(sig);
+    return parseTakeNotes({ home, away, neutral });
   } catch {
     return {};
   }
 }
 
 /// The content-state one audience gets. A note already in the state (the
-/// shootout score) is never replaced; neutral gets the state as it is.
+/// shootout score) is never replaced.
 export function stateFor(
   base: LiveActivityContentState,
   notes: TakeNotes,
   audience: LaAudience,
 ): LiveActivityContentState {
-  if (base.note || audience === "neutral") return base;
+  if (base.note) return base;
   const note = notes[audience];
   return note ? { ...base, note } : base;
 }
@@ -154,7 +160,7 @@ export function planUpdate(a: {
 }): UpdatePlan | null {
   const sigChanged = a.sig !== a.laSig;
   const sent = parseNoteSig(a.laNoteSig);
-  const changed = (["home", "away"] as const).filter((s) => (a.notes[s] ?? null) !== (sent[s] ?? null));
+  const changed = LA_AUDIENCES.filter((s) => (a.notes[s] ?? null) !== (sent[s] ?? null));
   if (!sigChanged && changed.length === 0) return null;
   const minuteOnly = a.laSig !== null && a.laSig.replace(/-[^-]*$/, "") === a.sigCore;
   const priority = !sigChanged || minuteOnly || a.status === "P" ? 5 : 10;

@@ -42,6 +42,7 @@ import {
   noteSig,
   parseTakeNotes,
   planUpdate,
+  stateFor,
   type TakeNotes,
 } from "../_shared/la-notes.ts";
 import { WC_COUNTRY_META, wcStatusLabel } from "../_shared/wc-countries.ts";
@@ -62,6 +63,7 @@ import {
 import { type ApiFixture, resolveHt } from "./feed.ts";
 import { sweepLiveActivities } from "./live-activity.ts";
 import { LIVE_TAKES_MODE, liveTake } from "./live-take.ts";
+import { matchNotes } from "./match-notes.ts";
 import { logFire, logLaChannelOp, logLaSend, logWatchRow } from "./observability.ts";
 import { sendPlayingTeamPush } from "./push.ts";
 import { type FixtureCtx, type TickCtx } from "./context.ts";
@@ -370,7 +372,7 @@ export async function handleRequest(req: Request): Promise<Response> {
 
       const { data: prior, error: priorErr } = await supabase
         .from("match_status_state")
-        .select("status, home_goals, away_goals, fired_finished_at, briefs_fired, matchday_fire_capped, la_started, la_sig, la_ended, la_note, la_takes, la_note_sig, la_channels, goal_events, ht_home, ht_away, stat_snapshots")
+        .select("status, home_goals, away_goals, fired_finished_at, briefs_fired, matchday_fire_capped, la_started, la_sig, la_ended, la_note, la_takes, la_note_sig, la_channels, goal_events, ht_home, ht_away, stat_snapshots, live_detail")
         .eq("fixture_id", fixtureId)
         .maybeSingle();
       if (priorErr) {
@@ -730,6 +732,13 @@ export async function handleRequest(req: Request): Promise<Response> {
             (note ? `-${note}` : "");
           const sig = `${sigCore}-${minuteBucket}`;
           const matchFinished = FINISHED_STATUSES.has(status);
+          // What each audience reads under the score: the take, else the match line.
+          const laNotes = matchFinished ? laTakes : await matchNotes(supabase, laTakes, {
+            fixtureId, leagueId: fixtureLeagueId, round: fx.league?.round, status, elapsed: elapsed ?? null,
+            home: { id: homeTeamId, name: homeMeta.name, goals: homeGoals ?? 0 },
+            away: { id: awayTeamId, name: awayMeta.name, goals: awayGoals ?? 0 },
+            events: prior?.goal_events, detail: prior?.live_detail,
+          });
 
           // Active Live Activity tokens matching `filter`, every page (QA-04).
           // A read error degrades to "nobody" as the unpaged read did, but now
@@ -862,6 +871,7 @@ export async function handleRequest(req: Request): Promise<Response> {
               alert: { title: `${homeMeta.name} v ${awayMeta.name}`, body: "It's kicked off." },
               staleSeconds: LA_STALE_SECONDS,
             };
+            const startFor = (audience: LaAudience) => ({ ...startOpts, contentState: stateFor(contentState, laNotes, audience) });
             // Each channel phone joins its audience's channel (trap 1): the
             // side it follows, or neutral if it follows both or neither.
             // Channels are created only for an audience that has a phone.
@@ -906,14 +916,17 @@ export async function handleRequest(req: Request): Promise<Response> {
                       }
                     }
                   }
-                  if (channelId) await sendAll(rows, { ...startOpts, inputPushChannel: channelId }, `channel:${audience}`);
+                  if (channelId) await sendAll(rows, { ...startFor(audience), inputPushChannel: channelId }, `channel:${audience}`);
                   else fallback.push(...rows);
                 }
               }
-              await sendAll([...tokenRows, ...fallback], startOpts);
+              for (const audience of LA_AUDIENCES) {
+                await sendAll([...tokenRows, ...fallback].filter((r) => audienceFor(r.team_ids, homeTeamId, awayTeamId) === audience), startFor(audience));
+              }
             });
             laStarted = true;
             laSig = sig;
+            laNoteSig = noteSig(laNotes);
           } else if ((isLive || PAUSED_LA.has(status)) && laStarted) {
             // UPDATE — goal or period change (priority 10), or only the minute
             // moved (priority 5, for the builds without a running clock). A
@@ -926,7 +939,7 @@ export async function handleRequest(req: Request): Promise<Response> {
             // carries an alert.
             const plan = planUpdate({
               contentState,
-              notes: laTakes,
+              notes: laNotes,
               status,
               sig,
               sigCore,
@@ -944,7 +957,7 @@ export async function handleRequest(req: Request): Promise<Response> {
               }
               await broadcastAll((aud) => plan.sends.find((x) => x.audiences.includes(aud))?.opts ?? null);
               laSig = sig;
-              laNoteSig = noteSig(laTakes);
+              laNoteSig = noteSig(laNotes);
             }
           }
         }
