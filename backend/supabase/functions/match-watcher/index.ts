@@ -30,7 +30,9 @@ serve(async (req) => {
     const res = await handleRequest(req);
     // The in-app match page, after every push. Never on ?date= or ?sweep=.
     const apiKey = Deno.env.get("API_FOOTBALL_KEY");
-    if (res.ok && apiKey && new URL(req.url).search === "") {
+    // Nor on a tick the minute lease turned away: eight queued ticks would
+    // each buy the same reading.
+    if (res.ok && apiKey && new URL(req.url).search === "" && !(await res.clone().json()).skipped) {
       await refreshLiveDetails(getSupabaseClient(), apiKey);
     }
     return res;

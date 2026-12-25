@@ -46,3 +46,19 @@ Deno.test("live detail: an empty poll keeps the last reading", () => {
   assertEquals(blip.stats, first.stats);
   assertEquals(parseLiveDetail(null, null, now), { at: now.toISOString(), api: null, events: [], stats: null });
 });
+
+Deno.test("live detail: a card taken back leaves the page", () => {
+  const card = (detail: string, type = "Card") => ev(63, type, detail, "Ampadu", 20);
+  const { teams } = item;
+  const booked = parseLiveDetail({ teams, events: [card("Yellow Card")] }, null, now);
+  assertEquals(booked.events.length, 1);
+  // Withdrawn by the feed, which still lists the goal: not a blip.
+  assertEquals(parseLiveDetail({ teams, events: [ev(42, "Goal", "Normal Goal", "Saka", 12)] }, booked, now).events, []);
+  assertEquals(parseLiveDetail({ teams, events: [card("Red Card"), card("Red card cancelled", "Var")] }, null, now).events, []);
+});
+
+Deno.test("live detail: no shot on target is 0, an unlisted type stays missing", () => {
+  const stats = (id: number, v: unknown) => ({ team: { id }, statistics: [{ type: "Ball Possession", value: "50%" }, { type: "Shots on Goal", value: v }] });
+  const d = parseLiveDetail({ teams: item.teams, statistics: [stats(42, 5), stats(63, null)] }, null, now);
+  assertEquals(d.stats, { home: { possession: 50, onTarget: 5 }, away: { possession: 50, onTarget: 0 } });
+});

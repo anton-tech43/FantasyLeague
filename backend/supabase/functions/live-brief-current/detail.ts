@@ -43,7 +43,7 @@ export function buildDetail(state: MatchDetailInput, nameOf: (id: string) => str
   const events = [...goals, ...(Array.isArray(stored?.events) ? stored.events : [])]
     .map((e, i) => ({ e, i }))
     .sort((a, b) => clock(a.e) - clock(b.e) || a.i - b.i)
-    .map(({ e }) => ({ side: e.side, kind: e.kind, player: e.player, minute: formatMinute(e.minute, e.extra) }));
+    .map(({ e }) => ({ side: e.side, kind: e.kind, player: e.player, minute: e.kind.startsWith("shootout") ? "" : formatMinute(e.minute, e.extra) }));
 
   const h = stored?.stats?.home, a = stored?.stats?.away;
   // Both sides or nothing: a bar with one number on it says nothing.

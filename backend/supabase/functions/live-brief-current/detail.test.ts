@@ -24,7 +24,7 @@ Deno.test("detail: one timeline in match order, goals from the held list, an own
   }, nameOf);
   assertEquals(d.events.map((e) => `${e.minute} ${e.side} ${e.kind} ${e.player}`), [
     "12' home goal Rice", "45+1' away yellow Ampadu", "45+2' home penalty Saka",
-    "60' away own_goal null", "1' home shootout_scored Saka",
+    "60' away own_goal null", " home shootout_scored Saka",
   ]);
   assertEquals(d.possession, { home: 61, away: 39 });
   assertEquals(d.passes, { home: 402, away: 210 });
