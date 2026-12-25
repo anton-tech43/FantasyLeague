@@ -514,22 +514,22 @@ struct SectionHeaderView: View {
 struct TalkingPointCard: View {
     let text: String
 
-    /// Pink with black text: the lines she says stand apart from the facts
-    /// above them (Anton, 2026-10-03).
+    /// The app's sharp box: mauve, a rose frame, white text (Anton, 2026-12-25).
+    /// Same frame as MatchdayView, MyTurnPopup and OpponentLessonView.
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(text)
                 .font(.talkingPointText)
-                .foregroundColor(.charcoal)
+                .foregroundColor(.white)
 
             HStack(spacing: 4) {
                 Spacer()
-                CopyButton(text: text, tint: .charcoal)
+                CopyButton(text: text, tint: .white)
                 ShareLink(item: text, preview: SharePreview("From GoalDigger")) {
                     Image(systemName: "square.and.arrow.up")
                         .simultaneousGesture(TapGesture().onEnded { Analytics.shared.log(.lineShared, ["surface": "talking_point"]) })
                         .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(.charcoal)
+                        .foregroundColor(.white)
                         .frame(width: 32, height: 32)
                         .contentShape(Rectangle())
                 }
@@ -538,8 +538,8 @@ struct TalkingPointCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.hotRose)
-        .cornerRadius(12)
+        .background(Color.deepMauve)
+        .overlay(Rectangle().strokeBorder(Color.hotRose, lineWidth: 4))
     }
 }
 
