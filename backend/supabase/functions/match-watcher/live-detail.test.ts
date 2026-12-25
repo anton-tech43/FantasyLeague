@@ -41,10 +41,11 @@ Deno.test("live detail: cards, missed penalties, VAR and the shootout; goals and
 
 Deno.test("live detail: an empty poll keeps the last reading", () => {
   const first = parseLiveDetail(item, null, now);
-  const blip = parseLiveDetail({ teams: item.teams, events: [], statistics: [] }, first, now);
+  const blip = parseLiveDetail({ teams: item.teams, events: [], statistics: [] }, first, new Date(now.getTime() + 600_000));
+  assertEquals(blip.stats_at, now.toISOString(), "old numbers keep their own age");
   assertEquals(blip.events, first.events);
   assertEquals(blip.stats, first.stats);
-  assertEquals(parseLiveDetail(null, null, now), { at: now.toISOString(), api: null, events: [], stats: null });
+  assertEquals(parseLiveDetail(null, null, now), { at: now.toISOString(), api: null, events: [], stats: null, stats_at: null });
 });
 
 Deno.test("live detail: a card taken back leaves the page", () => {
