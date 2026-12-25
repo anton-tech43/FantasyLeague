@@ -6,7 +6,6 @@ import {
   detectGoal,
   formatScorerLine,
   type GoalEvent,
-  pickLatestGoalForTeam,
   renderGoalPush,
   seededRng,
   renderExtraTimePush,
@@ -20,7 +19,7 @@ import {
 import { minTierForLiveEvent } from "../_shared/push-tiers.ts";
 import { type Outcome, type ScorerRole } from "../_shared/match-calls.ts";
 import { FINISHED_STATUSES } from "./constants.ts";
-import { fetchGoalEvents, enrichPhotos, resolveScorers } from "./feed.ts";
+import { fetchGoalEvents, enrichPhotos, newestGoal, resolveScorers } from "./feed.ts";
 import { LINEUP_WINDOW_MIN, LINEUP_PUSH_ENABLED, lineupDryRun } from "./lineup.ts";
 import { sideState } from "./push.ts";
 import type { FixtureCtx, TickCtx } from "./context.ts";
@@ -130,7 +129,7 @@ export async function queueAlerts(ctx: TickCtx, fc: FixtureCtx): Promise<void> {
       const waitingSide = waiting?.split(":")[2] as "home" | "away" | undefined;
 
       const eventFor = (events: GoalEvent[], goalSide: "home" | "away") =>
-        pickLatestGoalForTeam(events, goalSide === "home" ? homeApiId : awayApiId);
+        goalSide === "home" ? newestGoal(events, homeApiId, homeGoals) : newestGoal(events, awayApiId, awayGoals);
       const scorerFor = (events: GoalEvent[], goalSide: "home" | "away" | "both") =>
         goalSide === "both" ? null : formatScorerLine(eventFor(events, goalSide));
       /// "Called it" outcome per playing side for the goal that just
@@ -235,7 +234,7 @@ export async function queueAlerts(ctx: TickCtx, fc: FixtureCtx): Promise<void> {
           // or minute, so no pick can honestly resolve against it.
           queueGoalPush(
             side,
-            scorerLine,
+            scorerFor(events.map(enriched.named), side),
             side === "both" ? undefined : goalOutcomes(side, eventFor(events, side), enriched.roleByApiId),
           );
         }
@@ -252,17 +251,18 @@ export async function queueAlerts(ctx: TickCtx, fc: FixtureCtx): Promise<void> {
         // with the scorer if the feed has caught up, without if not.
         const events = await fetchGoalEvents(fixtureId, apiFootballKey);
         let roles = new Map<number, ScorerRole | null>();
+        let named = (e: GoalEvent) => e;
         if (events.length > 0) {
           const enriched = await enrichPhotos(
             supabase,
             reconcileGoalEvents(toStoredGoalEvents(events, homeApiId, awayApiId), homeGoals ?? 0, awayGoals ?? 0),
           );
           fc.goalEventsStored = enriched.events;
-          roles = enriched.roleByApiId;
+          ({ roleByApiId: roles, named } = enriched);
         }
         queueGoalPush(
           waitingSide,
-          scorerFor(events, waitingSide),
+          scorerFor(events.map(named), waitingSide),
           goalOutcomes(waitingSide, eventFor(events, waitingSide), roles),
         );
       } else if (hasUnresolvedScorer(prior.goal_events, (homeGoals ?? 0) + (awayGoals ?? 0))) {

@@ -19,7 +19,7 @@ The every-minute Edge Function behind every live push, Live Activity and full-ti
 - `live-take.ts`: `liveTake`, the take at 30', HT, 70' and FT (`LIVE_TAKES_MODE`).
 - `live-detail.ts`: `refreshLiveDetails`, cards, missed penalties, ruled-out goals, the shootout and the match numbers for the in-app match page, into `match_status_state.live_detail`; one `/fixtures?ids=` call about every two minutes for every match in play. Called by `index.ts` after the tick. Test beside it (`live-detail.test.ts`).
 - `lineup.ts`: `lineupDryRun`, `LINEUP_WINDOW_MIN`, `LINEUP_PUSH_ENABLED` (env read at import).
-- `feed.ts`: `ApiFixture`, `parseGoalEvents`, `fetchGoalEvents(OrNull)`, `enrichPhotos`, `resolveScorers`, `resolveHt`, `fetchFixtureStats`.
+- `feed.ts`: `ApiFixture`, `parseGoalEvents`, `fetchGoalEvents(OrNull)`, `newestGoal` (never the previous scorer while the feed lags; `feed.test.ts`), `enrichPhotos` (photos and display names), `resolveScorers`, `resolveHt`, `fetchFixtureStats`.
 - `observability.ts`: `logFire`, `logLaChannelOp`, `logLaSend`, `logWatchRow` (best-effort `pipeline_health` rows).
 - `cup-opponent.ts`: `registerCupOpponent`, a covered cup tie's unknown opponent registered as an inactive `teams` row (moved out of `tick.ts`).
 - `watch-night.ts`: `watchNight`, the Champions League night watch list (docs/CL_NIGHT_DESIGN.md): every league-2 fixture's row in `watch_fixtures` (never `match_status_state`), and the bell pushes to the phones in `device_tokens.watch_fixture_ids`, a dry run until `WATCH_PUSH_ENABLED=1`. Called once after the fixture loop, never on `?date=`. Test beside it (`watch-night.test.ts`).

@@ -2,6 +2,7 @@
 
 import { getSupabaseClient } from "../_shared/supabase-client.ts";
 import {
+  pickLatestGoalForTeam,
   attachScorerPhotos,
   type GoalEvent,
   type StoredGoalEvent,
@@ -123,6 +124,15 @@ async function fetchGoalEventsOrNull(fixtureId: number, apiKey: string): Promise
   }
 }
 
+/// The goal that just landed for a side. Null while the feed holds fewer goals
+/// for it than the score: its latest one is then the PREVIOUS goal, and the push
+/// would name that scorer (bug hunt 2026-12-25: 126 of 126 later goals). The
+/// caller's retry and GOAL_WAIT take over.
+export function newestGoal(events: readonly GoalEvent[], teamApiId: number, goals: number | null): GoalEvent | null {
+  if (events.filter((e) => e.teamApiId === teamApiId).length < (goals ?? 0)) return null;
+  return pickLatestGoalForTeam(events, teamApiId);
+}
+
 /// The four values `players.position` holds. Anything else the feed invents is
 /// read as "unknown", which never satisfies a Called-it role trigger.
 const SCORER_ROLES = new Set<string>(["Goalkeeper", "Defender", "Midfielder", "Attacker"]);
@@ -153,21 +163,31 @@ export function resolveHt(
 export async function enrichPhotos(
   supabase: ReturnType<typeof getSupabaseClient>,
   stored: StoredGoalEvent[],
-): Promise<{ events: StoredGoalEvent[]; roleByApiId: Map<number, ScorerRole | null> }> {
+): Promise<{
+  events: StoredGoalEvent[];
+  roleByApiId: Map<number, ScorerRole | null>;
+  /// The feed's event under the league's own display name.
+  named: (e: GoalEvent) => GoalEvent;
+}> {
   const ids = [
     ...new Set(
       stored.map((e) => e.playerApiId).filter((id): id is number => typeof id === "number"),
     ),
   ];
   if (ids.length === 0) {
-    return { events: attachScorerPhotos(stored, new Map()), roleByApiId: new Map() };
+    return { events: attachScorerPhotos(stored, new Map()), roleByApiId: new Map(), named: (e) => e };
   }
   const { data } = await supabase
-    .from("players").select("api_player_id, photo_url, position").in("api_player_id", ids);
+    .from("players").select("api_player_id, photo_url, position, known_as").in("api_player_id", ids);
   const rows = data ?? [];
+  // "Estêvão", not "Estêvão Willian Almeida de Oliveira Gonçalves": the feed
+  // sends legal names, players.known_as is the Premier League's own (mig 136).
+  const known = new Map(rows.map((r) => [r.api_player_id as number, ((r.known_as as string | null) ?? "").trim()]));
+  const nameOf = (id: number | null | undefined, fallback: string | null) => (id != null && known.get(id)) || fallback;
   return {
+    named: (e) => ({ ...e, playerName: nameOf(e.playerApiId, e.playerName) }),
     events: attachScorerPhotos(
-      stored,
+      stored.map((e) => ({ ...e, player: nameOf(e.playerApiId, e.player) })),
       new Map(rows.map((r) => [r.api_player_id as number, (r.photo_url as string | null) ?? null])),
     ),
     roleByApiId: new Map(rows.map((r) => [r.api_player_id as number, toScorerRole(r.position)])),

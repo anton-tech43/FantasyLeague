@@ -236,7 +236,7 @@ export function renderVerdict(v: VerdictInput): string {
   }
   // loss_big, loss_two, loss_narrow
   if (gap !== null && gap >= SHOT_GAP) return `${v.teamName} had the chances, ${opp} had the goal${ga === 1 ? "" : "s"}.`;
-  if (f.situation === "loss_big") return `A night to forget. Best not to replay it this evening.`;
+  if (f.situation === "loss_big") return `One to forget. Best not to replay it this evening.`;
   // "Not much in it" on the shots: the score, not the game, went their way.
   if (gap !== null && gap > -SHOT_GAP) return `Not their day. ${opp} took their chances.`;
   return `Not their day. ${opp} were the better side.`;

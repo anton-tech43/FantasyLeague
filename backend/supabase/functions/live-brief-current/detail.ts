@@ -10,6 +10,7 @@ import { formatMinute, type StoredGoalEvent } from "../_shared/goal-push.ts";
 import type { SideStats } from "../_shared/last-match.ts";
 
 interface StoredDetail {
+  at?: string;
   api?: { home: number; away: number } | null;
   events?: Array<{ side: "home" | "away"; kind: string; player: string | null; minute: number | null; extra: number | null }>;
   stats?: { home?: SideStats; away?: SideStats } | null;
@@ -24,11 +25,15 @@ export interface MatchDetailInput {
   live_detail?: StoredDetail | null;
 }
 
+/// Past this a reading is not "now" any more: possession from 30' under an 85'
+/// clock is a wrong number, so the page shows none.
+const STATS_MAX_AGE_MS = 10 * 60_000;
+
 const clock = (e: { kind: string; minute: number | null; extra: number | null }) =>
   // The shootout is after everything, whatever minute the feed stamps on it.
   (e.kind.startsWith("shootout") ? 1e6 : 0) + (e.minute ?? 0) * 100 + (e.extra ?? 0);
 
-export function buildDetail(state: MatchDetailInput, nameOf: (id: string) => string) {
+export function buildDetail(state: MatchDetailInput, nameOf: (id: string) => string, now = new Date()) {
   const goals = (Array.isArray(state.goal_events) ? state.goal_events : [])
     .filter((g) => g.side === "home" || g.side === "away")
     .map((g) => ({
@@ -45,7 +50,8 @@ export function buildDetail(state: MatchDetailInput, nameOf: (id: string) => str
     .sort((a, b) => clock(a.e) - clock(b.e) || a.i - b.i)
     .map(({ e }) => ({ side: e.side, kind: e.kind, player: e.player, minute: e.kind.startsWith("shootout") ? "" : formatMinute(e.minute, e.extra) }));
 
-  const h = stored?.stats?.home, a = stored?.stats?.away;
+  const old = !!stored?.at && now.getTime() - Date.parse(stored.at) > STATS_MAX_AGE_MS;
+  const h = old ? null : stored?.stats?.home, a = old ? null : stored?.stats?.away;
   // Both sides or nothing: a bar with one number on it says nothing.
   const pair = (k: keyof SideStats) =>
     typeof h?.[k] === "number" && typeof a?.[k] === "number" ? { home: h[k] as number, away: a[k] as number } : null;

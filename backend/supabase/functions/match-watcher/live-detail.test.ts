@@ -62,3 +62,15 @@ Deno.test("live detail: no shot on target is 0, an unlisted type stays missing",
   const d = parseLiveDetail({ teams: item.teams, statistics: [stats(42, 5), stats(63, null)] }, null, now);
   assertEquals(d.stats, { home: { possession: 50, onTarget: 5 }, away: { possession: 50, onTarget: 0 } });
 });
+
+Deno.test("live detail: one dismissal or ruled-out goal sent twice is one row", () => {
+  const d = parseLiveDetail({
+    ...item,
+    events: [
+      ev(63, "Card", "Second Yellow card", "Ampadu", 44), ev(63, "Card", "Red Card", "Ampadu", 44),
+      ev(63, "Var", "Goal Disallowed - offside", "Piroe", 60), ev(63, "Var", "Goal cancelled", "Piroe", 61),
+      ev(63, "Var", "Goal cancelled", "Piroe", 80),
+    ],
+  }, null, now);
+  assertEquals(d.events.map((e) => [e.kind, e.minute]), [["red", 44], ["goal_cancelled", 60], ["goal_cancelled", 80]]);
+});

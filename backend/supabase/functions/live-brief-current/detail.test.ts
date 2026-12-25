@@ -37,3 +37,11 @@ Deno.test("detail: before the first reading there is still a score and the goals
   assertEquals(d.events, []);
   assertEquals(d.possession, null);
 });
+
+Deno.test("detail: numbers older than ten minutes are not shown", () => {
+  const stats = { home: { possession: 61 }, away: { possession: 39 } };
+  const at = "2026-12-26T13:00:00Z";
+  const seen = (now: string) => buildDetail({ ...base, live_detail: { at, stats } }, nameOf, new Date(now)).possession;
+  assertEquals(seen("2026-12-26T13:09:00Z"), { home: 61, away: 39 });
+  assertEquals(seen("2026-12-26T13:11:00Z"), null);
+});

@@ -10,6 +10,7 @@
 import type { getSupabaseClient } from "../_shared/supabase-client.ts";
 import { parseFixtureStats, type SideStats } from "../_shared/last-match.ts";
 import { API_FOOTBALL_BASE, LIVE_STATUSES } from "./constants.ts";
+import { logWatchRow } from "./observability.ts";
 
 /// Under two minutes, so a one-minute tick refreshes every second time.
 const STALE_MS = 100_000;
@@ -81,11 +82,17 @@ export function parseLiveDetail(item: unknown, prior: LiveDetail | null, now: Da
       if (i >= 0) events.splice(i, 1);
     }
     if (!side || !kind) continue;
+    const player = typeof e.player?.name === "string" && e.player.name.trim() ? e.player.name.trim() : null;
+    const minute = typeof e.time?.elapsed === "number" ? e.time.elapsed : null;
+    // One incident, one row, should the feed send it twice: "Second Yellow
+    // card" plus "Red Card", or "Goal Disallowed" plus "Goal cancelled".
+    if (player && events.some((x) => x.side === side && x.kind === kind && x.player === player &&
+      (kind === "red" || (kind === "goal_cancelled" && Math.abs((x.minute ?? 0) - (minute ?? 0)) <= 2)))) continue;
     events.push({
       side,
       kind,
-      player: typeof e.player?.name === "string" && e.player.name.trim() ? e.player.name.trim() : null,
-      minute: typeof e.time?.elapsed === "number" ? e.time.elapsed : null,
+      player,
+      minute,
       extra: typeof e.time?.extra === "number" ? e.time.extra : null,
     });
   }
@@ -133,6 +140,9 @@ export async function refreshLiveDetails(supabase: ReturnType<typeof getSupabase
       if (upErr) console.warn(`live detail: write failed fixture=${id}:`, upErr.message);
     }
   } catch (e) {
-    console.warn("live detail failed (non-fatal):", e instanceof Error ? e.message : String(e));
+    const reason = e instanceof Error ? e.message : String(e);
+    console.warn("live detail failed (non-fatal):", reason);
+    // A feed that stays down leaves a row in pipeline_health, six an hour at most.
+    if (now.getUTCMinutes() % 10 === 0) await logWatchRow(supabase, "failure", { live_detail: reason }, "live_detail");
   }
 }
