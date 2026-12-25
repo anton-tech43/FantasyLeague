@@ -104,7 +104,7 @@ struct OpponentPrepView: View {
                 ProgressView().tint(.hotRose).frame(maxWidth: .infinity).padding(.top, 60)
             }
         } else if page != nil {
-            MyTurnEmptyText(text: "No game coming up just yet.")
+            MyTurnEmptyText(text: LiveBriefPoller.shared.brief == nil ? "No game coming up just yet." : "The match is on.")
         } else if settled == buildKey {
             MyTurnEmptyText(text: "Couldn't load the next game. Check your connection and try again.")
         }

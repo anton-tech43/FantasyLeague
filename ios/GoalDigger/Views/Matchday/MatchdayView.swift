@@ -174,8 +174,9 @@ struct MatchdayView: View {
     }
 
     private var nextKickoff: Date? {
-        if case .before(_, let kickoff) = nextContext.phase { return kickoff }
-        return nil
+        // A page still on the game whose result is in has no next kick-off.
+        guard case .before(_, let kickoff) = nextContext.phase else { return nil }
+        return lastMatch.map { $0.fixtureId == nextContext.fixtureId } == true ? nil : kickoff
     }
 
     private var opening: MatchdaySection {

@@ -155,6 +155,9 @@ final class LiveBriefPoller {
     /// No successful poll for three minutes: the card's clock stops.
     private(set) var isPaused = false
     private var lastAt = Date()
+    /// The match last seen live, kept when silence takes the card down: the
+    /// first answer after an outage still has to fetch the result.
+    private var liveMatchId: String?
     /// The match page she has open (Anton, 2026-12-25); the tab view presents it.
     var openMatch: LiveMatchBrief?
 
@@ -165,8 +168,11 @@ final class LiveBriefPoller {
         for wait in [5, 90] {
             try? await Task.sleep(for: .seconds(wait))
             let app = AppState.shared, club = LiveClubPackService.shared
+            // Done when the result is in and the next game has moved on: the
+            // server writes them seconds apart.
+            let cards = club.page?.cards, id = Int(matchId)
             guard let team = app.contextTeam, team.rawValue == teamId,
-                  club.page?.cards.lastMatch.map({ String($0.fixtureId) }) != matchId else { return }
+                  cards?.lastMatch?.fixtureId != id || cards?.nextFixture?.fixtureId == id else { return }
             await club.refresh(team: team, personalise: app.personalise, force: true)
         }
     }
@@ -174,7 +180,7 @@ final class LiveBriefPoller {
     /// Polls live-brief-current until cancelled: every 60 s near a match,
     /// ten minutes otherwise.
     func poll(entityId: String?) async {
-        if entityId != self.entityId { brief = nil; isPaused = false }
+        if entityId != self.entityId { brief = nil; liveMatchId = nil; isPaused = false }
         self.entityId = entityId
         guard let teamId = entityId else { return }
         #if DEBUG
@@ -183,8 +189,9 @@ final class LiveBriefPoller {
 
         while !Task.isCancelled {
             do {
-                let ended = brief?.matchId
+                let ended = liveMatchId
                 brief = try await APIClient.shared.fetchCurrentLiveBrief(teamId: teamId)
+                liveMatchId = brief?.matchId
                 if let ended, brief == nil { Task { await Self.fetchResult(of: ended, teamId: teamId) } }
                 lastAt = Date()
                 isPaused = false

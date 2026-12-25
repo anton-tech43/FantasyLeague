@@ -1011,7 +1011,8 @@ final class LiveClubPackService {
 
         // Team page: the cache His Team already keeps, refreshed when stale.
         var cached = TeamPageCache.load(teamId: team.rawValue)
-        if force || cached == nil || cached!.isStale || !Self.fetchedThisLaunch.contains(team.rawValue) {
+        let kickoff = cached?.content.cards.nextFixture.flatMap { MatchContext.parseISO($0.date) }  // past: the page is behind
+        if force || cached == nil || cached!.isStale || kickoff.map({ $0 < Date() }) == true || !Self.fetchedThisLaunch.contains(team.rawValue) {
             if let fresh = try? await APIClient.shared.fetchTeamPage(teamId: team.rawValue) {
                 TeamPageCache.save(content: fresh, teamId: team.rawValue)
                 Self.fetchedThisLaunch.insert(team.rawValue)

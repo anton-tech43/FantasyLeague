@@ -56,7 +56,7 @@ export function parseFixtureStats(raw: unknown): Map<number, SideStats> {
       if (v === null) continue;
       if (type === "Total Shots") s.shots = v;
       else if (type === "Shots on Goal") s.onTarget = v;
-      else if (type === "Ball Possession") s.possession = v;
+      else if (type === "Ball Possession") s.possession = Math.round(v); // the app reads a whole number
       else if (type === "expected_goals") s.xg = v;
       else if (type === "Total passes") s.passes = v;
     }
