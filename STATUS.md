@@ -1,6 +1,6 @@
 # GoalDigger: status
 
-What is true on **2026-12-04**. How it works: [ARCHITECTURE.md](./ARCHITECTURE.md). Known issues: [AUDIT_FINDINGS.md](./AUDIT_FINDINGS.md). Rules for anyone working here, agents included: [CLAUDE.md](./CLAUDE.md). Keep this file to one page; history goes to git.
+What is true on **2026-12-25**. How it works: [ARCHITECTURE.md](./ARCHITECTURE.md). Known issues: [AUDIT_FINDINGS.md](./AUDIT_FINDINGS.md). Rules for anyone working here, agents included: [CLAUDE.md](./CLAUDE.md). Keep this file to one page; history goes to git.
 
 ## Before that: 2.2 (12)
 
@@ -78,6 +78,8 @@ and the notification extension in the archive.
 - **Routines main:** gd-sunday-brief writes a facts-only `weekly_recaps` row before the briefs push (step 0a2). The prose step is off until `recap_checks.py` is an allowlist. `routine-ingest` deployed 16 Dec.
 - **In the code, needs an app build:** club history page (Arsenal only, `Resources/ClubHistory/`), weekly recap page (`Views/Recap/`), Champions League night section and bells (`Views/Matchday/ChampionsNightSection.swift`).
 - **25 Dec, live on the server:** migration 177 (`match_status_state.live_detail`), and the club page stays on a match while it is played, so "Get to know" keeps the right opponent (every build). **Needs the app build:** the tab reads Study, Before is only "Get to know {opponent}", the live card opens a match page, and during a match Matchday shows "Ongoing" and "Before {next}" (After waits for the whistle). Before that build, compare `live_detail` from one real match with BBC (`DATA_SOURCES.md`, `/fixtures?ids=` is unverified live).
+- **25 Dec, bug hunt before the next build** (report local, `docs/bug-hunt/`). **Live:** migrations 178 and 179 (ages from birth dates, January movers start at zero, postponed Champions League games come back; Ipswich's caretaker, Arsenal as champions, Joshua King's age, six form lines). **Waiting for a deploy, before 11:55 UTC on 26 Dec if possible:** `match-watcher` and `live-brief-current`: a goal push never names the previous scorer when the feed lags. **Waiting for Anton's push:** goaldigger-routines branch `fix/hunt-2026-12-25`. App fixes ride in the next build.
+- **Finding code:** `WHERE.md` (feature to files) and a `MAP.md` in every code folder, both checked by `verify-maps.sh`.
 - **Before that build:** apply migration 176 (polls league 2 on nights with no English club; from then deploys are refused about 17:15–23:00 UTC on CL nights), run bug-hunt, the other 19 club histories, Codex job `2026-12-16-hist1` (19 stickers, not claimed yet).
 - **First real CL night:** 19 Jan 2027. Check `pipeline_health` for `watch_*` rows before setting the secret. Whether `/fixtures/statistics` fills mid-match for non-English games is unverified (DATA_SOURCES.md).
 - Design notes: `docs/PLAN_2026-12-16.md`, `docs/CL_NIGHT_DESIGN.md`, `docs/RECAP_DESIGN.md`.
@@ -108,7 +110,7 @@ and the notification extension in the archive.
 - **Uploaded** 2.4 (20) from e98f71f after the bug hunt (`docs/bug-hunt/BUG_HUNT_2026-11-10.md`, local) and its fixes: quiz Next double-tap gate, answer box scrolls at large text, "Le Fée", clean-sheet tag, plus everything in the 2026-11-10 evening section. gd-reviewer: SHIP.
 - **Uploaded** 2.4 (21) from b6dc396: build 20 plus the four re-rendered stickers (Edward, E. Martínez, D. Phillips, M. Ellborg; Codex PR #40). This is the one to submit.
 - **Live:** server fixes (one favourite per page, manager change nulls the question, scorer tie-break).
-- **Waiting on Anton:** `git push origin fix/hunt-2026-11-10:main` in goaldigger-routines (tenure shapes, position/form checks on team page prose, question guards, post_news enum + 900-char log, "white." rule; 327/327 guard tests). Deploy the VAR correction push: `./scripts/deploy-fn.sh match-watcher live-brief-current matchday-reminder team-page-generator` (all bundle `_shared/push-tiers.ts`/`goal-push.ts`). Title format open: keep "No goal:" first?
+- **Waiting on Anton:** `git push origin fix/hunt-2026-11-10:main` in goaldigger-routines (tenure shapes, position/form checks on team page prose, question guards, post_news enum + 900-char log, "white." rule; 327/327 guard tests). The VAR correction push is live (seen since 20 Nov); was: `./scripts/deploy-fn.sh match-watcher live-brief-current matchday-reminder team-page-generator` (all bundle `_shared/push-tiers.ts`/`goal-push.ts`). Title format open: keep "No goal:" first?
 - **Open for Anton:** remove worktree `distracted-hypatia-a88d73` (one untracked plan file). Stickers to re-render: Alysson Edward (Villa #47), Emiliano Martínez (Chelsea GK #1), D. Phillips (Hull GK #12), M. Ellborg (Sunderland GK #31).
 - **Low notes left:** a correction can follow a goal push whose send failed after its marker was claimed (rare, still true); iOS surname particles lack El/Dos/Del/Mc.
 - **Watch** 2026-11-21, the first match on the split match-watcher: the first `watch` row, `fixtureErrors`, FT push vs After card, `call_outcomes`, any VAR correction.

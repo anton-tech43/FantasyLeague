@@ -236,11 +236,14 @@ File by file: `ios/GoalDigger/Views/MAP.md`, `ios/GoalDigger/Services/MAP.md`, `
 - **Matchday** (`Views/Matchday/MatchdayView.swift`, 2.4): two sections. It opens on
   **After** for 24 hours after the whistle unless the next kickoff is inside that day,
   otherwise on **Before** (`MatchdaySection.opening`, a gold dot marks an unseen After).
+  While his match is on, the live card sits on top and the sections are **Ongoing** (the
+  opponent on the pitch) and **Before {next}** (`MatchContext+Live.swift`); After waits
+  for the whistle.
   - **After {opponent}** lays out `team_pages.content.cards.last_match`, written once per
     side at full time by match-watcher (`_shared/last-match.ts`: deterministic, no model,
     one `/fixtures/statistics` call per game, kept seven days). A rounded result card (rose
     for a win or a loss, blush for a draw; the score in League Spartan Bold, a
-    one-sentence verdict in Cormorant Garamond on two rows), then square rose-outlined
+    one-sentence verdict in Plus Jakarta Sans on two rows), then square rose-outlined
     boxes: "Say this now" (`_shared/say-lines.ts`: a catalogue of 54 situations,
     each a strict detector over the goals, half-time score, stats, when a red card is
     known to have happened, the club's results and the league table before kickoff, read
