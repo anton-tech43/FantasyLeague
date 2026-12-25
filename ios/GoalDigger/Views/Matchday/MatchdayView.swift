@@ -135,10 +135,10 @@ struct MatchdayView: View {
     /// The club page Before reads, or the harness's.
     private var beforePage: TeamPageContent? { .debugBefore ?? live.page }
 
-    /// The game the prep is about.
+    /// The game the prep is about. Never through `section`: that reads this.
     private var nextContext: MatchContext {
-        (section == .now ? nowContext : upNext)
-            ?? MatchContext(page: beforePage, team: appState.contextTeam, now: .gdNow, preferBefore: true)
+        if playing != nil { return (picked == .before ? upNext : nil) ?? nowContext ?? .unknown }
+        return MatchContext(page: beforePage, team: appState.contextTeam, now: .gdNow, preferBefore: true)
     }
 
     /// The match being played; nil once its result is in.

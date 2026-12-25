@@ -379,7 +379,7 @@ app's own rawValues wherever one exists.
 | Event | Properties | Hook |
 |---|---|---|
 | `my_turn_module_switched` | `from`, `to` (quiz, lingo, saythis) | `MyTurnView` segmented control |
-| `pregame_opened` | `entry` (tab, link), `phase` (before; live = "Ongoing", while his match is on), `fixture_id` | `MatchdayView` when Before shows |
+| `pregame_opened` | `entry` (tab, link), `phase` (before; live = "Ongoing", while his match is on; a quiz finished then still counts as `before` in `pregame_card_completed`), `fixture_id` | `MatchdayView` when Before shows |
 | `matchday_after_opened` | `entry` (tab, link), `hours_since_ft`, `fixture_id` | `MatchdayView` when After shows |
 | `pregame_card_completed` | `card` (opponent_quiz; seven_words and slip retired 2026-12-25), `score`, `of`, `phase`, `fixture_key` | `MyTurnStore.nextQuestion` finish with a fixture |
 | `practice_completed` | `module` (quiz), `pack`, `score`, `of` | `MyTurnStore.nextQuestion` finish without a fixture |

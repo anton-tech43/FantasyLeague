@@ -158,6 +158,19 @@ final class LiveBriefPoller {
     /// The match page she has open (Anton, 2026-12-25); the tab view presents it.
     var openMatch: LiveMatchBrief?
 
+    /// The whistle: fetch the club page, so After has this game and Before the
+    /// next one without her leaving the app. The result can land a minute
+    /// after the live card goes, hence the second go.
+    private static func fetchResult(of matchId: String, teamId: String) async {
+        for wait in [5, 90] {
+            try? await Task.sleep(for: .seconds(wait))
+            let app = AppState.shared, club = LiveClubPackService.shared
+            guard let team = app.contextTeam, team.rawValue == teamId,
+                  club.page?.cards.lastMatch.map({ String($0.fixtureId) }) != matchId else { return }
+            await club.refresh(team: team, personalise: app.personalise, force: true)
+        }
+    }
+
     /// Polls live-brief-current until cancelled: every 60 s near a match,
     /// ten minutes otherwise.
     func poll(entityId: String?) async {
@@ -170,7 +183,9 @@ final class LiveBriefPoller {
 
         while !Task.isCancelled {
             do {
+                let ended = brief?.matchId
                 brief = try await APIClient.shared.fetchCurrentLiveBrief(teamId: teamId)
+                if let ended, brief == nil { Task { await Self.fetchResult(of: ended, teamId: teamId) } }
                 lastAt = Date()
                 isPaused = false
             } catch {

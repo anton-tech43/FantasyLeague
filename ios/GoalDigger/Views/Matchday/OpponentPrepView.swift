@@ -124,11 +124,9 @@ struct OpponentPrepView: View {
     /// this opponent.
     private var opponentWatch: [TopPlayer] { PlayerSlots.opponentCurated(page: page, context: context) }
 
-    /// His page's Coming-up card, when it is this fixture.
-    private var opponentFixture: NextFixtureCard? {
-        guard let f = page?.cards.nextFixture, let opponent, MatchContext.sameClub(f.opponent, opponent) else { return nil }
-        return f
-    }
+    /// His page's Coming-up card when it is this fixture, else the calendar's
+    /// row for it: during a match Coming-up is the match, not the one after.
+    private var opponentFixture: NextFixtureCard? { opponent.flatMap { context.fixtureCard(page?.cards, opponent: $0) } }
 
     /// The last time the two met, off his page's matchup card for this fixture.
     private var lastMeeting: MatchContext.LastMeeting? {

@@ -32,6 +32,22 @@ extension MatchContext {
         }
     }
 
+    /// Live, and nothing says against whom: the live card stands alone.
+    static var unknown: MatchContext { MatchContext(page: nil, team: nil, now: .gdNow) }
+
+    /// Venue, competition and talk for this context's game.
+    func fixtureCard(_ cards: TeamPageCards?, opponent: String) -> NextFixtureCard? {
+        func isThis(_ name: String, _ id: Int?) -> Bool {
+            Self.sameClub(name, opponent) && (id == nil || fixtureId == nil || id == fixtureId)
+        }
+        if let f = cards?.nextFixture, isThis(f.opponent, f.fixtureId) { return f }
+        return cards?.upcomingFixtures?.first { isThis($0.opponent, $0.fixtureId) }.map {
+            NextFixtureCard(updatedAt: nil, opponent: $0.opponent, date: $0.date, venue: $0.venue, preview: nil,
+                            talkingPoint: nil, competition: nil, leagueId: $0.leagueId, round: nil,
+                            opponentApiId: $0.opponentApiId, fixtureId: $0.fixtureId, favorite: nil)
+        }
+    }
+
     #if DEBUG
     /// Three hours after kick-off (extra time), with the live match still in
     /// the calendar: now is Leeds and next is Crystal Palace.
@@ -45,6 +61,7 @@ extension MatchContext {
         return opponent(playing(brief, page: page, team: .arsenal, now: now)) == "Leeds"
             && opponent(playing(brief, page: nil, team: .arsenal, now: now)) == "Leeds"
             && opponent(upNext(after: brief, page: page, team: .arsenal, now: now)) == "Crystal Palace"
+            && upNext(after: brief, page: page, team: .arsenal, now: now)?.fixtureCard(page.cards, opponent: "Crystal Palace")?.venue == "home"
             && upNext(after: brief, page: nil, team: .arsenal, now: now) == nil
     }
 
