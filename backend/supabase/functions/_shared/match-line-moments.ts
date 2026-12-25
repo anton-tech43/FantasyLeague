@@ -123,9 +123,9 @@ export function goalLines(s: MatchNow, goals: readonly SideGoal[]): string[] {
     [lead === -1 && min >= 70 && one, `One goal, that's all ${team} need. Just get it in the box.`],
     [calm && (lead === 0 || lead === -1 || (lead === -2 && at < 25)), `Calm it down for five minutes. Don't let them get another.`],
     [lead < -1 && first && at >= 25, `Just get to half-time without another one. Then sort it out.`],
-    [lead === -2 && min > 45 && min <= 60 && one, `Two down. I'd make a change now, not on 70 minutes.`],
-    [lead === -2 && min > 45 && min < 80 && one, `Two down. Get one back and ${opp} will panic.`],
-    [lead < -2 && min > 45 && min < 60 && one, `I'd change three of them right now.`],
+    [lead === -2 && s.status === "2H" && min <= 60 && one, `Two down. I'd make a change now, not on 70 minutes.`],
+    [lead === -2 && s.status === "2H" && min < 80 && one, `Two down. Get one back and ${opp} will panic.`],
+    [lead < -2 && s.status === "2H" && min < 60 && one, `I'd change three of them right now.`],
     [lead < -2 && min >= 60 && min <= 80 && one, `This one's gone. Give some of the subs a proper run.`],
     [lead === 1 && one, `Don't start defending on the edge of your own box now.`],
     [lead > 1, `Sloppy, that. The manager won't like it.`],
@@ -183,7 +183,7 @@ export function specialLines(s: MatchNow): string[] | null {
     case "P":
       return [`Penalties. I can't watch.`];
     case "BT":
-      if (level) return [`This is where having subs left matters.`];
+      if (level) return [`Still level. I'm too nervous for this.`];
       break;
     case "ET":
       if (level) return [`Extra time. Everyone's tired, so one mistake decides it.`];

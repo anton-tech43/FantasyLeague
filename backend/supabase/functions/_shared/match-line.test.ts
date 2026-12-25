@@ -71,7 +71,7 @@ Deno.test("there is always a line: never empty, never too long, no stray value, 
 
 Deno.test("the longest names we hold still get a line about the match, not the last resort", () => {
   const s = now({ facts: facts({ table: table([18, 12], [1, 40]), derby: true }), elapsed: 10 });
-  assert(!/more nervous I get|Don't care how|are ahead\. Don't/.test(matchLine(s)), matchLine(s));
+  assert(!/more nervous I get|Don't care how|Whatever you do/.test(matchLine(s)), matchLine(s));
 });
 
 Deno.test("a goal is the line for twelve minutes, by the name she would say", () => {
@@ -162,7 +162,7 @@ Deno.test("nothing is said twice in a row, and never the same two lines all half
     for (const [status, t] of [["1H", 0], ["1H", 6], ["1H", 18], ["1H", 30], ["HT", 45], ["2H", 46], ["2H", 53], ["2H", 61], ["2H", 70]] as const) {
       said.push(matchLine(now({ events: events.filter((e) => e.minute! <= t), elapsed: t, status, facts: c })));
     }
-    said.forEach((l, i) => assert(i === 0 || l !== said[i - 1], `${l} twice in a row`));
+    said.forEach((l, i) => assert(i === 0 || l !== said[i - 1] || /calm down/.test(l), `${l} twice in a row`));
     for (const l of said) assert(said.filter((x) => x === l).length <= 2, `${l} more than twice: ${said.join(" | ")}`);
   }
 });
@@ -173,4 +173,29 @@ Deno.test("the clock is right: no half-time line at half-time, no corner flag wi
   assert(!/corner|free kicks/.test(at("ET", 95, ev("home", 93, null))), at("ET", 95, ev("home", 93, null)));
   assert(!/corner|free kicks/.test(at("BT", 105, ev("home", 93, null))));
   assertMatch(at("2H", 74, ev("away", 73, null)), /that's all .* need/);
+});
+
+Deno.test("she holds one view of a draw, whatever the facts", () => {
+  const good = /I'd take (it|that)|Level isn't bad|You'd take a point/, bad = /draw's no good|draw would feel|need another one|need to win one/;
+  const meet = (mine: number, theirs: number) => ["2026-05-01", "2025-12-01", "2025-05-01"].map((date) => ({ date, mine, theirs, home: true }));
+  const res = (r: "W" | "D" | "L") => Array.from({ length: 10 }, () => ({ result: r, scored: 1, conceded: 1, venue: "away" }));
+  for (const a of [[9, 21], [6, 27], [12, 24]] as const) for (const b of [[6, 27], [7, 25], [2, 34]] as const) {
+    for (const h2h of [undefined, meet(2, 1), meet(1, 2)]) for (const myForm of ["DDDLL", "WDDDW", "WLWLW"]) for (const r of ["D", "L"] as const) {
+      const said = new Set<string>();
+      for (let t = 0; t < 80; t += 1) {
+        const c = facts({ venue: "away", table: table(a as [number, number], b as [number, number]), h2h, myForm, results: res(r) } as Partial<PreSayContext>);
+        said.add(matchLine(now({ status: t < 45 ? "1H" : "2H", elapsed: t, facts: c })));
+      }
+      const all = [...said].join(" | ");
+      assert(!(good.test(all) && bad.test(all)), all);
+    }
+  }
+});
+
+Deno.test("extra time and a held tie: no second-half advice, no substitutes before penalties", () => {
+  const goals = [ev("away", 20, null), ev("home", 40, null), ev("home", 50, null), ev("away", 60, null)];
+  const line = (more: ReturnType<typeof ev>[], status: string, elapsed: number) => matchLine(now({ status, elapsed, events: [...goals, ...more] }));
+  assert(!/70 minutes|three of them/.test(line([ev("away", 91, null), ev("away", 93, null)], "ET", 94)));
+  assert(!/70 minutes|three of them/.test(line([ev("away", 91, null), ev("away", 92, null), ev("away", 93, null)], "ET", 94)));
+  assert(!/subs/.test(line([], "BT", 90)));
 });

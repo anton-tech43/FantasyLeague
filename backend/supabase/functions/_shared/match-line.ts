@@ -50,6 +50,12 @@ function factLines(s: MatchNow, min: number): string[] {
   const home = c.venue === "home", results = c.results ?? [], one = !s.twoLegs;
   // With ten men a draw is a good day, whatever the table says.
   const ten = s.reds.some((r) => r.ours);
+  // One view of a draw at a time: what makes it too little, or enough.
+  const h = c.h2h ?? [], day = (i: number) => (Date.parse(c.kickoff ?? "") - Date.parse(h[i]?.date ?? "")) / 86_400_000;
+  const won = run(h, (m) => m.mine > m.theirs), lost = run(h, (m) => m.mine < m.theirs);
+  const recent = Math.min(Math.max(won, lost), h.filter((_, i) => day(i) <= RUN_DAYS).length);
+  const drawn = results.filter((r) => r.result === "D").length;
+  const tooLittle = (c.league && count(c.myForm, "W") === 0) || (count(c.myForm, "D") ?? 0) >= 3 || drawn >= 5 || (won >= 3 && recent >= 3);
   const out: string[] = [];
   /// The first that holds: one fact is said one way at a time.
   const add = (...l: Lines) => out.push(...holding(l).slice(0, 1));
@@ -60,7 +66,7 @@ function factLines(s: MatchNow, min: number): string[] {
       [up && min < 75, `Don't you dare start celebrating yet.`], [down && min >= 60, `Nothing to save anyone for. Get every striker on.`]);
   } else if (one && c.target) {
     add([level && min < 60, `You don't have to play well in a cup tie. Just get through.`],
-      [lead >= 2 && min >= 70 && c.target !== "the final", `Who do you want in the next round?`],
+      [lead >= 3 && min >= 70 && c.target !== "the final", `Who do you want in the next round?`],
       [down && min >= 65, `There's no next week in this one. Get another striker on.`]);
   }
   if (c.derby && c.league) {
@@ -75,11 +81,11 @@ function factLines(s: MatchNow, min: number): string[] {
       [early && (d === -1 || d === -2), `Win this and ${team} go above ${opp}. Any win will do.`],
       [early && d === -3, `Win this and ${team} catch ${opp}. Level on points.`],
       [level && (d === -1 || d === -2), `One goal would put ${team} above ${opp} in the table.`],
-      [level && !home && (d === 1 || d === 2), `A draw keeps ${team} above ${opp}. Away, I'd take that.`],
-      [level && home && (d === 1 || d === 2), `Lose this and ${opp} go above them. Can't have that.`],
+      [level && !home && !tooLittle && (d === 1 || d === 2), `A draw keeps ${team} above ${opp}. Away, I'd take that.`],
+      [level && (home || tooLittle) && (d === 1 || d === 2), `Lose this and ${opp} go above them. Can't have that.`],
       [level && !early && d === 0, `Level here and level on points. One goal splits them.`],
-      [level && !ten && min >= 70 && d <= -3 && d >= -6, `A draw's no good if they want to catch ${opp}.`],
-      [level && min >= 60 && !home && d >= 3 && d <= 6, `A draw keeps ${opp} ${pts(d)} off. Away, I'd take it.`],
+      [level && !ten && (tooLittle || lost < 3 || recent < 3) && min >= 70 && d <= -3 && d >= -6, `A draw's no good if they want to catch ${opp}.`],
+      [level && !tooLittle && min >= 60 && !home && d >= 3 && d <= 6, `A draw keeps ${opp} ${pts(d)} off. Away, I'd take it.`],
       [up && d === -3, `Stay like this and ${team} have caught ${opp}.`],
       [up && d < 0 && d > -3, `Stay like this and ${team} jump above ${opp}.`],
       [up && d < -3 && now <= 3, `Win this and ${opp} are just ${pts(now)} away.`],
@@ -94,16 +100,13 @@ function factLines(s: MatchNow, min: number): string[] {
       [level && !ten && home && b >= 15 && b - a >= 8 && min >= 60, `You can't be drawing at home to ${rankB}.`],
       [(lead === -1 || lead === -2) && top, `These are the games that cost you in May.`],
       [level && s.mine === 0 && away6 && min < 25, `Nil-nil after half an hour and this crowd gets edgy.`],
-      [level && away6 && min >= 60, `You'd take a point away at ${rankB}, wouldn't you?`],
+      [level && !tooLittle && away6 && min >= 60, `You'd take a point away at ${rankB}, wouldn't you?`],
       [up && a - b >= 8 && min < 75, `${opp} are going to come at them now. This is the hard bit.`],
     );
     add([c.league && early && count(c.myForm, "W") === 4 && a >= 5, `Four wins in five. I'm starting to believe, which is dangerous.`]);
   }
 
-  const h = c.h2h ?? [], day = (i: number) => (Date.parse(c.kickoff ?? "") - Date.parse(h[i]?.date ?? "")) / 86_400_000;
   // A run counts only if all of it is recent: three wins back to 2019 is no habit.
-  const won = run(h, (m) => m.mine > m.theirs), lost = run(h, (m) => m.mine < m.theirs);
-  const recent = Math.min(Math.max(won, lost), h.filter((_, i) => day(i) <= RUN_DAYS).length);
   // The feed gives five meetings, so five may be more.
   const last = recent >= 5 ? "each of the last five" : `the last ${numberWord(recent)}`;
   const m = h[0], month = m && day(0) >= 45 && day(0) <= 330 ? MONTHS[Number(m.date.slice(5, 7)) - 1] : undefined;
@@ -113,24 +116,24 @@ function factLines(s: MatchNow, min: number): string[] {
       [lead >= 2 && min >= 70, `${team} have just got ${opp}'s number, haven't they?`],
       [down, `Won ${last} against ${opp}, and it had to be today.`]);
   } else if (lost >= 3 && recent >= 3) {
-    add([early, `${opp} are a bogey team. They've lost ${last} to them.`],
-      [level && min >= 60 && !!t && t.theirs.rank < t.mine.rank, `Lost ${last} to ${opp}. Level isn't bad at all.`],
+    add([early, `Lost ${last} to ${opp}. Proper bogey team.`],
+      [level && !tooLittle && min >= 60 && !!t && t.theirs.rank < t.mine.rank, `Lost ${last} to ${opp}. Level isn't bad at all.`],
       [up, `Lost ${last} to ${opp}. Please don't blow this one.`],
       [down, `${opp} again. Proper bogey team.`]);
   } else if (m && month && m.mine !== m.theirs) {
     const score = `${Math.max(m.mine, m.theirs)}-${Math.min(m.mine, m.theirs)}`;
     add([m.mine > m.theirs && early, `Beat ${opp} ${score} in ${month}. Same again would do nicely.`],
       [m.mine < m.theirs && early, `${team} lost ${score} to ${opp} in ${month}. They owe them one.`],
-      [m.mine < m.theirs && up && min >= 60, `That's for the ${score} in ${month}.`]);
+      [m.mine < m.theirs && lead >= 2 && min >= 70, `That's for the ${score} in ${month}.`]);
   }
 
   if (c.league) {
     const w = count(c.myForm, "W"), draws = count(c.myForm, "D") ?? 0;
     add([w === 0 && early && !results.slice(0, 5).some((r) => r.result === "W"), `I don't care how they play today. Just win one.`],
-      [w === 0 && level && !ten && min >= 60, `A draw's no good to them. They need an actual win.`],
+      [w === 0 && level && !ten && min >= 60, `A draw's no good. They need a league win from somewhere.`],
       [w === 0 && lead === 1 && min >= 45, `No league win in five. Please just hold on to this.`],
       [draws >= 3 && level && !ten && !!results[0] && results[0].result !== "W", `${cap(numberWord(draws))} league draws in the last five. They need to win one of these.`],
-      [count(c.myForm, "L") === 0 && down && !!t && t.theirs.rank - t.mine.rank >= 5, `The run had to end sometime, but not against ${opp}.`]);
+      [count(c.myForm, "L") === 0 && !results.slice(0, 5).some((r) => r.result === "L") && lead === -1 && !!t && t.theirs.rank - t.mine.rank >= 5, `Unbeaten in five. Don't let ${opp} be the ones to end it.`]);
     const poor = count(c.oppForm, "W") === 0;
     add([poor && early && !home, `No league win in five for ${opp}. Score first and their fans turn.`],
       [poor && early, `${opp} haven't won in five league games. Go at them.`],
@@ -145,7 +148,8 @@ function factLines(s: MatchNow, min: number): string[] {
   const groundWins = ground.filter((r) => r.result === "W");
   add([home && unbeaten >= 4 && early, `Nobody's won here in the last ${numberWord(unbeaten)}. ${opp} won't fancy this.`],
     [home && unbeaten >= 4 && lead === -1 && min < 75, `Haven't lost any of the last ${numberWord(unbeaten)} here. There's a goal in them.`],
-    [!home && winless >= 3 && early, `No win in the last ${numberWord(winless)} away. Keep it tight and nick one.`],
+    [!home && winless >= 3 && early && !!t && t.theirs.rank - t.mine.rank >= 8, `No win in the last ${numberWord(winless)} away. Today's the day to fix that.`],
+    [!home && winless >= 3 && early && run(results, (r) => r.conceded > 0) < 5, `No win in the last ${numberWord(winless)} away. Keep it tight and nick one.`],
     [!home && winless >= 4 && lead === 1 && min >= 45, `First away win in ages, if they don't do something daft.`],
     [!home && winless >= 4 && down && ground.slice(0, winless).filter((r) => r.result === "L").length >= 2 && atHome.length >= 3 &&
       atHome.filter((r) => r.result === "L").length <= 1 && atHome.filter((r) => r.result === "W").length >= 2,
@@ -166,7 +170,7 @@ function factLines(s: MatchNow, min: number): string[] {
     [s.mine === 1 && s.theirs === 0 && sheets >= 3, `${cap(numberWord(sheets))} clean sheets in a row. One goal might actually be enough.`],
     [early && leaky >= 5, `${team} have conceded in each of the last ${numberWord(leaky)}. They'll need two.`],
     [s.mine === 1 && s.theirs === 0 && min < 80 && leaky >= 5, `They've conceded in each of the last ${numberWord(leaky)}. One won't be enough.`]);
-  const drawn = results.filter((r) => r.result === "D").length, wins = results.filter((r) => r.result === "W").slice(0, 3);
+  const wins = results.filter((r) => r.result === "W").slice(0, 3);
   add([level && !ten && !!s.draws && min >= 60 && drawn >= 5, `${cap(numberWord(drawn))} draws in the last ${numberWord(results.length)}. They really don't need another one.`],
     [lead === 1 && min >= 70 && wins.length === 3 && wins.every((r) => r.scored - r.conceded === 1), `Their last three wins were all by one goal. They know how to do this.`]);
   return out;
@@ -211,7 +215,8 @@ function reserveLines(s: MatchNow, min: number): string[] {
     [nil && min < 30, `I'll calm down once they've scored.`],
     [lead === 0 && first && min >= 30, `Just don't let one in right before half-time.`],
     [lead === 0 && s.mine > 0 && s.status === "HT", `What would you change at half-time?`],
-    [lead === 0 && second && (s.mine > 0 || min < 60) && one, `Next goal wins this, I reckon.`],
+    [lead === 0 && second && s.mine === 1 && min >= 61 && one, `Next goal wins this, I reckon.`],
+    [lead === 0 && second && min < 61, `I'd settle for one going in off someone's knee.`],
     [lead === 0 && second && min >= 60, `Who would you bring on here?`],
     [lead === 0 && second && min >= 60 && !!s.draws && !needsWin(s), `Would you take a draw from here?`],
     [lead > 0 && first, `Get to half-time like this and I'm happy.`],
@@ -220,9 +225,10 @@ function reserveLines(s: MatchNow, min: number): string[] {
     [(lead === -1 || lead === -2) && first && one, `Get one before half-time and it's a different game.`],
     [lead === -2 && second && min < 60 && one, `Get one in the next ten minutes and they're back in this.`],
     [lead === -1 && second && min >= 60, `I'd make a change now. Don't wait any longer.`],
-    [lead > 0, `${s.team} are ahead. Don't sit back on it.`],
+    [lead > 0, `Whatever you do, don't sit back on it.`],
+    [lead === 1 && s.status !== "HT", `One more and I can breathe.`],
     [lead < 0, `Just get one. Don't care how.`],
-    [lead === 0, `The longer this stays level, the more nervous I get.`],
+    [lead === 0 && (min >= 30 || !nil), `The longer this stays level, the more nervous I get.`],
   ]);
 }
 

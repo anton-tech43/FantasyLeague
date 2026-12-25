@@ -147,7 +147,8 @@ Deno.test("say_facts: today's before kickoff, frozen after it, never another fix
 });
 
 Deno.test("an injured top scorer is not named", () => {
-  const list = [{ name: "O. McBurnie", reason: "injured" }, { name: "P. Groß" }, { name: "B. Šeško" }];
-  eq(["McBurnie", "Groß", "Sesko", "van McBurnie"].map((n) => isInjured(n, list)), [true, true, true, true], "by surname, accents aside");
-  eq([isInjured("Isak", list), isInjured("Isak", null), isInjured("Isak", {})], [false, false, false], "not listed, or no list");
+  const list = [{ name: "O. McBurnie", reason: "injured" }, { name: "P. Groß" }, { name: "Gabriel Magalhães" }];
+  const out = (...n: Array<string | null>) => isInjured(n, list);
+  eq([out("McBurnie"), out("Gross", "Pascal Gross"), out("Gabriel", "Gabriel Magalhaes")], [true, true, true], "by any name, accents aside");
+  eq([out("Isak", "A. Isak", null), isInjured(["Isak"], null), isInjured(["Isak"], {})], [false, false, false], "not listed, or no list");
 });

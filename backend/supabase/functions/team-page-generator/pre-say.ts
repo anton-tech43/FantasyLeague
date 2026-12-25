@@ -6,6 +6,7 @@
 
 import { getSupabaseClient } from "../_shared/supabase-client.ts";
 import type { Team } from "../_shared/types.ts";
+import { sameName } from "../_shared/featured-players.ts";
 import { spokenName } from "../_shared/last-match.ts";
 import { type PreSayContext, type PreSayRow, renderPreSayLine } from "../_shared/pre-say-lines.ts";
 import { type ClubPreMatchContext, knockoutTarget, renderClubPreMatch } from "../_shared/stakes-templates.ts";
@@ -82,11 +83,10 @@ export function buildPreSayContext(a: PreSayInput): PreSayContext {
   };
 }
 
-/// On the club page's injury list ("O. McBurnie"), matched on surname as
-/// DATA_SOURCES.md says. Two men with one surname: silence, not a guess.
-export function isInjured(name: string, injuries: unknown): boolean {
-  const last = (s: unknown) => norm(String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")).split(" ").pop();
-  return Array.isArray(injuries) && injuries.some((i) => last((i as Row)?.name) === last(name));
+/// On the club page's injury list, by any name we hold for him (the list has
+/// the players-table name, she may say another one).
+export function isInjured(names: Array<string | null>, injuries: unknown): boolean {
+  return Array.isArray(injuries) && injuries.some((i) => names.some((n) => !!n && sameName(n, String((i as Row)?.name ?? ""))));
 }
 
 /// The opponent's leading league scorer, by the name she would say, or null
@@ -111,8 +111,13 @@ async function leadingScorer(
       new Map([[r.api_player_id as number, { name: r.name as string | null, knownAs: r.known_as as string | null }]]),
     );
     if (!name) return null;
-    const { data: page } = await supabase.from("team_pages").select("injuries:content->cards->injuries").eq("team_id", opponentTeamId).maybeSingle();
-    return isInjured(name, (page as Row | null)?.injuries) ? null : { name, goals: r.league_goals };
+    const { data: page, error } = await supabase.from("team_pages").select("injuries:content->cards->injuries").eq("team_id", opponentTeamId).maybeSingle();
+    // Not knowing is not the same as fit: name nobody.
+    if (error || !page) {
+      console.warn(`pre-say injuries read failed for ${opponentTeamId}:`, error?.message ?? "no page");
+      return null;
+    }
+    return isInjured([name, r.name as string | null, r.known_as as string | null], (page as Row).injuries) ? null : { name, goals: r.league_goals };
   } catch (e) {
     console.warn(`pre-say scorer read failed (non-fatal):`, e instanceof Error ? e.message : String(e));
     return null;

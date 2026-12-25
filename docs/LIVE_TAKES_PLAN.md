@@ -217,7 +217,7 @@ Live Activity: where there is no take, a line is built from the score, the
 scorers, red cards and the facts the club page froze at kickoff
 (`next_fixture.say_facts`: table, last meetings, form, derby, cup tie). A take
 still wins. The line changes on a goal or a red card and otherwise about every
-twelve minutes, silently at priority 5. Neutral devices get the home side's
+six to twelve minutes, silently at priority 5. Neutral devices get the home side's
 match line, never a take. The activity starts with a line. The end still
 carries none. Line ≤ 75 (`MAX_NOTE`); takes keep to 60.
 
