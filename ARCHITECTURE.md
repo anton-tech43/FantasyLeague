@@ -203,15 +203,16 @@ There is **no** content → review → send chain in production for pushes. The 
 File by file: `ios/GoalDigger/Views/MAP.md`, `ios/GoalDigger/Services/MAP.md`, `ios/GoalDigger/Models/MAP.md`. This section says how it behaves; the maps say where it lives.
 
 - **Tabs** (`App/GoalDiggerApp.swift`, `AppTab`): Feed · Matchday · {active club's name,
-  or "His Team"} · My Turn (2.4; until 2.3 the fourth tab was Settings and Pre-game lived
-  in My Turn). Matchday needs a followed club and the club tab an entity to show; each
+  or "His Team"} · Study (called My Turn until 2026-12-25, and still `MyTurn*` in code and
+  `my_turn` in analytics; until 2.3 the fourth tab was Settings and Pre-game lived there).
+  Matchday needs a followed club and the club tab an entity to show; each
   hides otherwise. Settings is a sheet behind a gear in the navigation bar of Feed and the
   club page (`SettingsButton` in `Views/Settings/SettingsView.swift`). ATT is asked once,
   1.5 s after the tabs first appear. A push whose `content_id` starts `myturn-prep` opens
   Matchday › Before, `live-ft-<fixture>` (match-watcher's full-time push) opens Matchday ›
   After, and article pushes open the detail view on the Feed tab. The tab view also owns
   the refresh of the club caches (`LiveClubPackService`, `LiveSquadService`) that Matchday
-  and My Turn read.
+  and Study read.
 - **`AppState`** (`@Observable`, `Models/AppState.swift`): the central store (follows,
   names, tier, flags, `activeContext`). `persistNow()` force-flushes UserDefaults at
   load-bearing moments.
@@ -251,29 +252,29 @@ File by file: `ios/GoalDigger/Views/MAP.md`, `ios/GoalDigger/Services/MAP.md`, `
     there is none) and the next game.
   - **Before {next}** is Pre-game (below), always about the next game
     (`MatchContext(preferBefore:)`).
-- **My Turn** (`Views/MyTurn/`): three segments (`MyTurnModule`): Quiz, Lingo, Say This.
-  Pre-game is `LingoView` in `.prep` mode, shown in Matchday › Before. Bundled content is four versioned JSON files under `Resources/MyTurn/`
+- **Study** (`Views/MyTurn/`): three segments (`MyTurnModule`): Say This, Lingo, Quiz.
+  Pre-game is `OpponentPrepView`, in Matchday › Before. Bundled content is four versioned JSON files under `Resources/MyTurn/`
   (quiz, lingo, saythis, hype), refreshed from `my_turn_content` when a newer
   `contentVersion` exists (`MyTurnContentService`). All of her state is one
   tolerant-decoded JSON blob in `MyTurnStore`.
   - **Pre-game** needs a followed club and always uses the first one, whatever the Feed
     switcher shows. It is always called "Pre-game" (the club page footer and back
-    buttons). Before a game it
-    stacks three full-screen cards, each shrinking to a small row once done: **"Get to
-    know {opponent}"** (a two-option quiz built on the phone by `LiveClubPack`, only for
-    the 20 Premier League clubs), **"7 words for the game"** (an Overheard round dealt by
-    `LingoDeck` from the fixture's context) and **"Prepare some sayings for the game"**
-    (`LingoCalls.offer`: up to seven lines, saved with `rpc/save_match_calls` into
-    `device_tokens.match_calls`, never pushed, marked "came up" on the phone after full
-    time). "Carry on with your words" continues in My Turn › Lingo.
+    buttons). It shows one
+    thing: **"Get to know {opponent}"**, a short lesson and then a two-option quiz built on
+    the phone by `LiveClubPack`, only for the 20 Premier League clubs; the card shrinks to
+    a small row once done. For any other opponent it is a box with the page's
+    `next_fixture.preview`, no quiz. The "Say this before" line, "7 words for the game" and
+    "Prepare some sayings for the game" went on 2026-12-25. A slip of sayings saved by an
+    earlier build still shows in Say This until its game is played, and still uploads with
+    `rpc/save_match_calls` (`MyTurnStore.uploadMatchCalls`).
   - **Quiz:** three options per question; bundled packs plus "His club, right now" and "His
     squad", built on the phone from the cached team page. The opponent quiz lives only in
     Pre-game.
   - **Lingo:** a 158-term dictionary in four groups (word counts, no progress counters)
     plus a seven-word Overheard practice round (two options).
   - **Say This:** situations with Safe/Bold lines and a practice mode. Its "Your lines" is
-    the one list of kept lines: the slip's lines for the game ahead first, then lines she
-    saved in Say This. One verb everywhere: "Save".
+    the one list of kept lines: a slip saved by an earlier build for the game ahead first,
+    then lines she saved in Say This. One verb everywhere: "Save".
   - Rules and the validator: `tools/myturn/CONTENT_PRINCIPLES.md`,
     `tools/myturn/validate_content.py`. No streaks and no dailies by design: she did not
     choose this hobby. The one reminder is the day-before push (§5).

@@ -16,14 +16,14 @@ Everything that talks to the backend, the OS or UserDefaults, plus the pure buil
 - `GlossaryService.swift`: `GlossaryService`, loads and indexes the bundled glossary (term or alias lookup).
 - `LingoCalls.swift`: `LingoCalls`, the "called it" slip (what is offered, and whether a line came up). Pure.
 - `LingoCallOutcomes.swift`: `LingoCalls.WireOutcome` and the outcomes for a played game, from the `last_match` card's `call_outcomes` (goal, half-time, full-time) or the scoreline. Pure.
-- `MatchdayActivity.swift`: `MatchdayLog`, the `matchday_action` event (element + action), and `MatchdayActivityObserver`, which logs each answer in the two Pre-game rounds from the store.
+- `MatchdayActivity.swift`: `MatchdayLog`, the `matchday_action` event (element + action), and `MatchdayActivityObserver`, which logs each answer in the Pre-game quiz from the store.
 - `LingoCallTemplates.swift`: `LingoCalls.personalised`, which fills a call's `lineTemplate` (`{opp}`, `{us}`, `{oppStar}`) for the fixture, and `MatchCalls.applying`. Pure.
 - `LingoDeck.swift`: `LingoCalendar` (hand-kept transfer-window dates), `MatchContext`, `LingoFixtures`, and the deck's self-check. Reads the fixture's context.
 - `LingoWeekendDeck.swift`: `LingoWeekendDeck` (the seven: which words, in what order, the two options) and `lingoLeadSelfCheck`.
 - `LiveClubPack.swift`: `LiveClubPack` (builder for "His club, right now") and `LiveClubPackService` (fetches `team_pages` and caches).
 - `LiveSquadPack.swift`: `LiveSquadPack` and `LiveSquadService`: the "His squad" and league big-names packs from the `players` table.
 - `MyTurnContentService.swift`: `MyTurnContentService`, bundled My Turn JSON plus newer downloads from `my_turn_content`.
-- `MyTurnStoreMatchCalls.swift`: `MyTurnStore.MatchCalls`, the stored slip (ids, and the words each line said when she picked it).
+- `MyTurnStoreMatchCalls.swift`: `MyTurnStore.MatchCalls`, the stored slip (ids, and the words each line said when she picked it), and its upload retry. Nothing fills in a slip since 2026-12-25.
 - `MyTurnStore.swift`: `MyTurnStore`, one tolerant-decoded JSON blob in UserDefaults (quiz rounds, drill sessions, saved lines, calls).
 - `NotificationService.swift`: `NotificationService` (permission, APNs token registration) and `LatestOnlyQueue`.
 - `PlayerHooks.swift`: `PlayerHooks`, one dated sentence per player from season columns. Pure.
@@ -46,4 +46,4 @@ Everything that talks to the backend, the OS or UserDefaults, plus the pure buil
 No unit-test target. `LingoCalls`, `PlayerHooks`, `PlayerSlots` and `MyTurnStore` carry self-checks (asserts, DEBUG builds); `myTurnTolerantDecodeSelfCheck` in `MyTurnStore.swift` guards old saved state. Otherwise the build and `gd-ui-check` screenshots. `scripts/verify-tracking-plan.sh` covers `Analytics.swift`.
 
 ## Behaviour
-See [ARCHITECTURE.md §6 iOS app structure](../../../ARCHITECTURE.md) (My Turn, caching, analytics, attribution), [§5 push and live match](../../../ARCHITECTURE.md) and [§9 data layer](../../../ARCHITECTURE.md).
+See [ARCHITECTURE.md §6 iOS app structure](../../../ARCHITECTURE.md) (Study, caching, analytics, attribution), [§5 push and live match](../../../ARCHITECTURE.md) and [§9 data layer](../../../ARCHITECTURE.md).

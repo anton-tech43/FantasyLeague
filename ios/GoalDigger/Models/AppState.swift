@@ -103,9 +103,6 @@ class AppState {
     /// Which Matchday section to show next, set by the two flags above on
     /// their way through the tab view. Consumed by MatchdayView.
     var requestedMatchdaySection: MatchdaySection?
-    /// A view asking for another tab ("Carry on with your words" in Matchday
-    /// continues in My Turn › Lingo). Consumed by the tab view.
-    var requestedTab: AppTab?
     /// Set after Delete My Data has wiped this phone. Shown by RootView, since
     /// the wipe sends her back to onboarding and takes Settings (and any alert
     /// it was showing) off screen. Session-only.

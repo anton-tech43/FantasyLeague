@@ -6,8 +6,8 @@ import SwiftUI
 /// Reveal shows the lines, so the words are not brand new when the match is on.
 /// Under it the bank stays, switched in place (no push, no back button in the
 /// nav bar): level 1 lists situations in three groups with "Your lines" pinned
-/// on top (the game's slip first, then what she saved here: one list, wherever
-/// she saved them from); level 2 shows the lines for one situation. Built for
+/// on top (a slip an earlier build saved for the game first, then what she
+/// saved here); level 2 shows the lines for one situation. Built for
 /// the four-second, one-hand look during a match, so the line is the biggest
 /// thing in the row.
 struct SayThisView: View {
@@ -15,7 +15,7 @@ struct SayThisView: View {
     /// For the "Lingo" chip on a line that leans on a real saying.
     let lingo: LingoContent
     @Bindable var store: MyTurnStore
-    /// The game Pre-game is about, so "Your lines" can lead with its slip.
+    /// The game ahead, so "Your lines" can lead with a slip saved for it.
     let context: MatchContext
 
     /// The practise session. `@State`, not `MyTurnStore`: the module views stay
@@ -91,6 +91,7 @@ struct SayThisView: View {
             if !Task.isCancelled { store.lastUnstarred = nil }
         }
         .onDisappear { store.lastUnstarred = nil }
+        .task { await store.uploadMatchCalls(from: LingoCalls.published(lingo)) }
         #if DEBUG
         .onAppear(perform: applyPractiseArguments)
         #endif
@@ -107,6 +108,7 @@ struct SayThisView: View {
         if let i = args.firstIndex(of: "-gdSaySave"), i + 1 < args.count, !store.isStarred(args[i + 1]) {
             store.toggleStar(args[i + 1])
         }
+        store.debugPickCalls(from: LingoCalls.published(lingo), context: context)
         guard args.contains("-gdSayPractise") else { return }
         let seed = args.firstIndex(of: "-gdSaySeed").flatMap { $0 + 1 < args.count ? UInt64(args[$0 + 1]) : nil } ?? 7
         var session = SayThisPractiseSession(situations: content.situations, seed: seed)
@@ -137,12 +139,10 @@ struct SayThisView: View {
         .padding(.top, 8)
         .padding(.bottom, 20)
 
-        // Your lines, one tap from the top of the tab: one list, whichever
-        // screen she saved them from (Anton, 2026-10-07). The game's slip
-        // first, under the game's name, then the ones saved here.
+        // Your lines, one tap from the top of the tab. The game's slip first,
+        // when an earlier build saved one, then the ones saved here.
         MyTurnSectionLabel(text: "Your lines")
-        LingoCallsView(calls: LingoCalls.published(lingo), store: store, context: context,
-                       presentation: .list) { _ in }
+        LingoCallsView(calls: LingoCalls.published(lingo), store: store, context: context)
         if let removed = store.lastUnstarred {
             HStack {
                 Text("Removed from your lines")

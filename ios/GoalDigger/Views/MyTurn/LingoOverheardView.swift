@@ -7,7 +7,7 @@ import SwiftUI
 /// "squeaky bum time", the telly says "they've gone route one", what did that
 /// mean. Snippet, two options, then the reveal with a line she can say back.
 ///
-/// Seven items, dealt by `LingoWeekendDeck` from this weekend's fixture. No
+/// Seven items, dealt by `LingoWeekendDeck`. No
 /// re-queue of a missed word inside the round: the same snippet with the same
 /// two options in the same order tests where her thumb was. Across rounds
 /// the same defence is the session's `salt`, which reshuffles the options on
@@ -15,36 +15,18 @@ import SwiftUI
 struct LingoOverheardView: View {
     let content: LingoContent
     @Bindable var store: MyTurnStore
-    /// This weekend, for the line the end card offers her to use at it.
-    let context: MatchContext
-    /// The dealt words that name a real player from this fixture, keyed by
-    /// term id (`PlayerSlots`). At most two of the seven, and empty whenever
-    /// nothing resolved. Only the round reads it: the glossary keeps rendering
-    /// the plain text, because a name in a definition is noise when she is
-    /// looking up what a word means mid-match.
-    var named: [String: LingoTerm] = [:]
-    /// A fresh seven from the same weekend, from the end card.
+    /// A fresh seven, from the end card.
     let onDealAgain: () -> Void
     /// "The words" on an unfinished round: the round is kept exactly where it
     /// is and the landing screen comes back, the way Quiz's "Packs" works. The
     /// four-second look-up is the reason Lingo exists; it cannot cost a round.
-    /// Where back goes, by name: "Pre-game" or "Lingo".
-    var backLabel = "Pre-game"
     let onPause: () -> Void
     @Environment(AppState.self) private var appState
     /// The named player's "defender, Arsenal", open over the bubble after a tap
     /// on his name.
     @State private var showingRole = false
 
-    private func term(_ id: String) -> LingoTerm? { named[id] ?? content.terms.first { $0.id == id } }
-
-    /// The word list the round speaks from. Used for the line the end card
-    /// offers so a committed line carries the name she just read on the card —
-    /// the heading, the bubble and the settle row a week later all have to say
-    /// the same words.
-    private var terms: [LingoTerm] {
-        named.isEmpty ? content.terms : content.terms.map { named[$0.id] ?? $0 }
-    }
+    private func term(_ id: String) -> LingoTerm? { content.terms.first { $0.id == id } }
 
     var body: some View {
         // Its own stack rather than borrowing the parent's: the round is a
@@ -75,7 +57,7 @@ struct LingoOverheardView: View {
             } label: {
                 HStack(spacing: 5) {
                     Image(systemName: "chevron.left").font(.system(size: 13, weight: .semibold))
-                    Text(backLabel).font(.jakarta(15, weight: .medium))
+                    Text("Lingo").font(.jakarta(15, weight: .medium))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
@@ -84,7 +66,7 @@ struct LingoOverheardView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Back to \(backLabel). This round is paused.")
+            .accessibilityLabel("Back to Lingo. This round is paused.")
 
             Spacer(minLength: 0)
 
@@ -272,8 +254,8 @@ struct LingoOverheardView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(session.queue.count == LingoWeekendDeck.roundLength
-                            ? "Go again. Another seven words for this weekend."
-                            : "Go again. Another round for this weekend.")
+                            ? "Go again. Another seven words."
+                            : "Go again. Another round.")
 
         Button {
             store.endDrill()

@@ -393,8 +393,7 @@ enum LingoCalls {
     static let slipSize = 7
 
     /// The lines the content publishes, or the harness's three under
-    /// `-gdLingoCalls`. Pre-game and Say This's "Your lines" read the same
-    /// list, so a slip planted for a screenshot shows in both.
+    /// `-gdLingoCalls`.
     static func published(_ content: LingoContent) -> [LingoCall] {
         #if DEBUG
         if debugRequested { return debugCalls }
@@ -467,7 +466,7 @@ extension LingoCalls {
 
     /// `-gdLingoCallsPick`, which fills the slip in out of whatever content is
     /// loaded — the published calls unless `-gdLingoCalls` is there too. See
-    /// `LingoView.debugPickCalls`.
+    /// `MyTurnStore.debugPickCalls`.
     static let debugPickArgument = "-gdLingoCallsPick"
 
     /// Only the fixture lines. Kept separate from the pick flag so a slip can

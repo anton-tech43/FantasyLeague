@@ -29,6 +29,16 @@ Owner: Anton.
 - `my_turn_module_switched` has no `prep_available`: Pre-game left My Turn for
   the Matchday tab on 2026-10-27, so module values are `quiz`, `lingo`,
   `saythis`.
+- **Retired 2026-12-25** (the first build after 2.4 (21) that has it): Pre-game
+  lost its seven words and its slip of sayings, so these values stop arriving
+  and mean older builds only: `pregame_card_completed.card` = `seven_words`
+  and `slip` (with the slip's `fixture_id`), `line_saved.source` = `slip`,
+  `matchday_action.element` = `seven_words` and `slip`, and
+  `overheard_round_finished.origin` = `game`. Event names are unchanged. The
+  tab reads "Study" on screen; `tab_viewed.tab` is still `my_turn`.
+  `pregame_card_completed` now needs the opponent quiz, which exists only
+  against the 20 clubs, so Activated and Ready for a match cannot happen for a
+  fixture against anyone else.
 - `scripts/verify-tracking-plan.sh` checks that the app, the RPC's allow-list
   and the tables below name the same events, and that each is logged somewhere.
 - `push_delivered` (added 2026-10-29, migration 144): a Notification Service
@@ -360,7 +370,7 @@ app's own rawValues wherever one exists.
 |---|---|---|
 | `feed_card_opened` | `position`, `content_type`, `zone` (story, things_to_say) | `ImmersiveCard` zone taps |
 | `line_shared` | `surface` (article, talking_point, quiz, copy; `feed` until 2.4 — the card share button was removed 2026-10-30) | the `ShareLink`s and `CopyButton` |
-| `line_saved` | `source` (slip, say_this) | slip "Save for the game", Say This star |
+| `line_saved` | `source` (say_this; slip retired 2026-12-25) | Say This star |
 | `club_history_opened` | `club` (the page's club, which may be her second) | `ClubHistoryView` appears, from the "The history" box on the club page's Info tab (`Views/Team/ClubHistoryView.swift`). Migration 172. |
 | `recap_opened` | `source` (push, feed), `club` (the brief's club) | `WeeklyRecapView` appears, from a Monday brief (`sunday_brief`) tapped in the feed or from its push, when that week has a `weekly_recaps` row (`Views/Recap/RecapGate.swift`). Without a row the brief opens as an article and nothing is logged. Migration 173. |
 
@@ -371,11 +381,11 @@ app's own rawValues wherever one exists.
 | `my_turn_module_switched` | `from`, `to` (quiz, lingo, saythis) | `MyTurnView` segmented control |
 | `pregame_opened` | `entry` (tab, link), `phase` (before), `fixture_id` | `MatchdayView` when Before shows |
 | `matchday_after_opened` | `entry` (tab, link), `hours_since_ft`, `fixture_id` | `MatchdayView` when After shows |
-| `pregame_card_completed` | `card` (opponent_quiz, seven_words, slip), `score`, `of`, `phase`, `fixture_key`, `fixture_id` (slip) | `MyTurnStore.nextQuestion` / `nextDrillCard` finish, `LingoCallsView.answer` past the last line |
+| `pregame_card_completed` | `card` (opponent_quiz; seven_words and slip retired 2026-12-25), `score`, `of`, `phase`, `fixture_key` | `MyTurnStore.nextQuestion` finish with a fixture |
 | `practice_completed` | `module` (quiz), `pack`, `score`, `of` | `MyTurnStore.nextQuestion` finish without a fixture |
 | `overheard_round_finished` | `score`, `of`, `deck`, `origin` | `MyTurnStore.nextDrillCard` finish |
 | `hype_shown` | `category` (streak), `streak_tick` | `HypeStreakOverlay` shows the card |
-| `matchday_action` | `element`, `action`, and per element: `opponent_quiz` start / answer (`index`, `correct`) / review (`index`); `seven_words` start / answer (`index`, `correct`: right first time); `lesson` open / page (`index`); `slip` yes / no (`call_id`); `scorers` next / previous (`index`); `cl_night` shown (`count`, once per appearance of the Champions League section); `cl_bell` on / off / permission_needed (`fixture_id`; a refused seventh bell is not logged) | `MatchdayLog` (`Services/MatchdayActivity.swift`): `MatchdayActivityObserver` in `MatchdayView` watches the store for the two Pre-game rounds (only rounds with a fixture key); one-line hooks in `LingoCallsView.answer`, `OpponentLessonView`, `QuizView` (Pre-game only), `ScorerPager` and `ChampionsNightSection`. Migration 171. |
+| `matchday_action` | `element`, `action`, and per element (`seven_words` and `slip` retired 2026-12-25): `opponent_quiz` start / answer (`index`, `correct`) / review (`index`); `lesson` open / page (`index`); `scorers` next / previous (`index`); `cl_night` shown (`count`, once per appearance of the Champions League section); `cl_bell` on / off / permission_needed (`fixture_id`; a refused seventh bell is not logged) | `MatchdayLog` (`Services/MatchdayActivity.swift`): `MatchdayActivityObserver` in `MatchdayView` watches the store for the Pre-game quiz (only rounds with a fixture key); one-line hooks in `OpponentLessonView`, `QuizView` (Pre-game only), `ScorerPager` and `ChampionsNightSection`. Migration 171. |
 
 ### D. What she changes
 

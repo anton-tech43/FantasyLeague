@@ -68,4 +68,48 @@ extension MyTurnStore {
             !a.isEmpty && !b.isEmpty && a.dropFirst() == b.dropFirst()
         }
     }
+
+    /// The slip on the device row, retried on every opening of Say This until
+    /// it lands: one saved offline by the build that offered slips (until
+    /// 2026-12-25) may still be waiting.
+    ///
+    /// Never blocks and never throws: a failed upload leaves the local pick
+    /// exactly where it is. Without a push token there is nothing to attach it
+    /// to, so it is not an error either.
+    func uploadMatchCalls(from calls: [LingoCall]) async {
+        #if DEBUG
+        // A slip the screenshot harness planted is not a pick, and the fixture
+        // id under it may not be one either.
+        if LingoCalls.debugRequested || LingoCalls.debugPickRequested { return }
+        #endif
+        guard let slip = matchCalls, slip.uploadedAt == nil, slip.fixtureId > 0,
+              let token = UserDefaults.standard.string(forKey: "apnsToken"), !token.isEmpty,
+              APIClient.shared.isConfigured else { return }
+        let byId = Dictionary(slip.applying(to: calls).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let picks = slip.pickedIds.compactMap { byId[$0] }
+        guard !picks.isEmpty else { return }
+        do {
+            try await APIClient.shared.saveMatchCalls(token: token, fixtureId: slip.fixtureId, picks: picks)
+            noteMatchCallsUploaded()
+        } catch {
+            // Deliberately quiet. She has her slip; the next open tries again.
+        }
+    }
+
+    #if DEBUG
+    /// `-gdLingoCallsPick`: a filled slip for this game, the longest line in
+    /// each band (the worst case for the layout), since nothing offers one any
+    /// more. Never uploaded.
+    func debugPickCalls(from calls: [LingoCall], context: MatchContext) {
+        guard LingoCalls.debugPickRequested else { return }
+        let picks = LingoCalls.Band.allCases.compactMap { band in
+            calls.filter { LingoCalls.usable($0) && $0.band == band.rawValue }
+                .max { ($0.line.count, $0.id) < ($1.line.count, $1.id) }
+        }
+        // 900001 is a fixture id no calendar row carries.
+        commitMatchCalls(fixtureId: context.fixtureId ?? 900001, fixtureKey: context.fixtureKey,
+                         pickedIds: picks.map(\.id),
+                         lines: Dictionary(picks.map { ($0.id, $0.line) }, uniquingKeysWith: { a, _ in a }))
+    }
+    #endif
 }

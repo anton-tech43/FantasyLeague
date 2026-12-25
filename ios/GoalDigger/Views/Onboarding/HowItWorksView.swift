@@ -36,7 +36,7 @@ struct HowItWorksView: View {
             .init(
                 icon: "sportscourt.fill",
                 title: "Matchday: before and after",
-                body: "Before: get to know the opponent, the seven words you'll hear, sayings to pick and a line for kickoff.\nAfter: the result, who scored and the line to say now."
+                body: "Before: get to know the opponent.\nAfter: the result, who scored and the line to say now."
             ),
             .init(
                 icon: "shield.lefthalf.filled",

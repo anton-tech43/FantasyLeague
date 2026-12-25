@@ -480,52 +480,5 @@ enum PlayerSlots {
         guard Slot("theirs.forward")?.raw == "theirs.forward" else { return false }
         return true
     }
-
-    // MARK: - Screenshot harness
-
-    /// `-gdLingoPlayerVariant`: a round with two named cards on it, using the
-    /// PUBLISHED named lines, never made-up ones. It deals first one real term
-    /// with a `theirs.forward` variant and one with an `ours` variant (the two
-    /// sides `debugInputs` can fill, one a side as the resolver requires), then
-    /// the rest of the deal. An earlier version pasted a generic "plays up
-    /// front" line onto whatever word came first, which put nonsense like a
-    /// red card asking who plays up front in front of Anton.
-    static let debugArgument = "-gdLingoPlayerVariant"
-
-    static var debugRequested: Bool { ProcessInfo.processInfo.arguments.contains(debugArgument) }
-
-    /// The fixture lines say nothing the squad table cannot back: which end of
-    /// the pitch he plays at, and then a question, which cannot be wrong and is
-    /// on voice. An earlier draft appended "{slot} will punish that." to the
-    /// dealt word's own line, which reports one event and predicts another —
-    /// the exact failure mode a templated line has to avoid, in a fixture whose
-    /// whole job is to be photographed. A line may only say what we hold about
-    /// him: his position, his club, that he is in the squad, his shirt number.
-    /// It must also read correctly with him on the bench, because `players`
-    /// has no injury or suspension column.
-    static func debugInjected(_ dealt: [LingoTerm], from all: [LingoTerm]) -> [LingoTerm] {
-        func carrying(_ match: (String) -> Bool) -> LingoTerm? {
-            all.first { $0.playerVariants?.contains { match($0.slot) } == true }
-        }
-        let named = [carrying { $0 == "theirs.forward" }, carrying { ["ours.midfielder", "ours.keeper", "ours.defender"].contains($0) }].compactMap { $0 }
-        let rest = dealt.filter { d in !named.contains { $0.id == d.id } }
-        return Array((named + rest).prefix(dealt.count))
-    }
-
-    /// Arsenal and Spurs, close enough to the real rows to be a fair picture.
-    static let debugInputs = Inputs(
-        squad: [
-            LiveSquadPack.Player(api_player_id: 1, name: "M. Odegaard", position: "Midfielder",
-                                 photo_url: nil, number: nil, appearances: 4, minutes: 400),
-            LiveSquadPack.Player(api_player_id: 2, name: "D. Raya", position: "Goalkeeper",
-                                 photo_url: nil, number: nil, appearances: 4, minutes: 360),
-            LiveSquadPack.Player(api_player_id: 3, name: "W. Saliba", position: "Defender",
-                                 photo_url: nil, number: nil, appearances: 4, minutes: 340),
-        ],
-        theirPicks: [
-            LiveSquadPack.Player(api_player_id: 9, name: "D. Solanke", position: "Attacker",
-                                 photo_url: nil, number: nil, appearances: 5, minutes: 420),
-        ],
-        opponentKnown: true, ourTeam: "Arsenal", theirTeam: "Tottenham")
     #endif
 }

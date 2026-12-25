@@ -2,26 +2,27 @@
 
 Every SwiftUI screen, grouped by subfolder. `ios/GoalDigger/App/GoalDiggerApp.swift` (outside this folder) owns the tab bar and the root; each tab's top view is below. Shared design tokens and components live in `ios/GoalDigger/Design`, not here.
 
-**Entry points**: `Feed/FeedView.swift` (Feed tab), `Matchday/MatchdayView.swift` (Matchday tab), `Team/TeamPageView.swift` (club tab, `.id(teamId)`), `MyTurn/MyTurnView.swift` (My Turn tab), `Onboarding/OnboardingFlow.swift` (first run), `Settings/SettingsView.swift` (sheet behind the gear).
+**Entry points**: `Feed/FeedView.swift` (Feed tab), `Matchday/MatchdayView.swift` (Matchday tab), `Team/TeamPageView.swift` (club tab, `.id(teamId)`), `MyTurn/MyTurnView.swift` (Study tab; "My Turn" in code), `Onboarding/OnboardingFlow.swift` (first run), `Settings/SettingsView.swift` (sheet behind the gear).
 
 ## Detail
 - `Detail/ContentDetailView.swift`: article detail ("Good to know", "Things to say", backstory, post-match, Ones to watch) plus `InfoCardView`, `TalkingPointCard`, `PostMatchCard`. Opened from Feed and from article pushes.
 ## Feed
 - `Feed/FeedView.swift`: immersive full-screen cards, live box, notification banner, `FreshnessCard`; keyed on `appState.activeContext`.
 ## Matchday
-- `Matchday/MatchdayView.swift`: After and Before sections, `MatchdayCard` (also used by the My Turn cards); After reads `cards.last_match`.
+- `Matchday/MatchdayView.swift`: After and Before sections, `MatchdayCard` (also used by "Get to know"); After reads `cards.last_match`.
 - `Matchday/MatchdayView+Debug.swift`: DEBUG-only `LastMatchCard.debugSample` behind `-gdLastMatch`; no shipping code.
 - `Matchday/ChampionsNightSection.swift`: "Champions League tonight" above After/Before (absent with no rows): each match's score or kick-off, its stat line and a bell (`ios/GoalDigger/Services/WatchBells.swift`); refreshes on appear and every 60 s while a match is on. DEBUG `-gdChampionsNight` (sample night), `-gdChampionsNightBell`, `-gdChampionsNightEnd`.
-- `Matchday/PregameSayBox.swift`: "Say this before:", the compact box that opens Before, from `next_fixture.talking_point`; uses `OutlinedBox` and `Quote` from `Matchday/MatchdayView.swift`.
+- `Matchday/OpponentPrepView.swift`: Before: "Get to know {opponent}" (lesson, quiz, the small "You know X" row), or the page's `next_fixture.preview` for a side outside the twenty clubs.
+- `Matchday/OpponentPrepView+Debug.swift`: DEBUG-only `-gdLingoContext` page (`napoli`, `napoli-bare`, `none` or a `LingoFixtures` name), `-gdPrepOpponentQuiz`, `-gdPrepOpponentDone`, `-gdAuditDump`.
+- `Matchday/OpponentLessonView.swift`: `OpponentLesson` (which pages, and which quiz questions they teach) and its pager.
 - `Matchday/OnesToWatchView.swift`: the Ones to Watch block, used by `Detail/ContentDetailView.swift`.
 ## MyTurn
 - `MyTurn/MyTurnView.swift`: three-segment shell (Say This, Lingo, Quiz) and the shared rows, popups and option buttons.
 - `MyTurn/MyTurnPopup.swift`: `MyTurnPopup` (scrim, top placement, expand-in, VoiceOver modal), `MyTurnAnswerBox` (the mauve box with the rose frame) and the right/wrong badge; used by the quiz and the Overheard reveal.
 - `MyTurn/HypeOverlay.swift`: `HypeCard`, the one-line reply after a round, and `HypeContent`.
-- `MyTurn/LingoCallsView.swift`: the "called it" slip in Pre-game; reads `ios/GoalDigger/Services/LingoCalls.swift`.
-- `MyTurn/LingoFrameDebug.swift`: DEBUG only, the `-gdLingoFrames` frame measurement `LingoView` reports to.
+- `MyTurn/LingoCallsView.swift`: a slip of sayings an earlier build saved for the next game, on top of Say This's "Your lines"; reads `ios/GoalDigger/Services/LingoCalls.swift`.
 - `MyTurn/LingoOverheardView.swift`: the Overheard round and its reveal popup.
-- `MyTurn/LingoView.swift`: Lingo landing, glossary, Pre-game (`.prep` mode) and `OpponentLessonView`; opened by My Turn and by Matchday Before.
+- `MyTurn/LingoView.swift`: Lingo: search, the glossary and Practise. DEBUG: runs the deck, slip and store self-checks.
 - `MyTurn/MyTurnPractiseButton.swift`: the one primary button at the top of each module.
 - `MyTurn/QuizView.swift`: quiz packs and rounds, including the live packs from `ios/GoalDigger/Services/LiveClubPack.swift`.
 - `MyTurn/QuizAnswerContent.swift`: what sits inside the quiz's answer box (explanation, line to use, "Who he is"); shared by the popup and the review under the options.
@@ -78,4 +79,4 @@ Every SwiftUI screen, grouped by subfolder. `ios/GoalDigger/App/GoalDiggerApp.sw
 No unit-test target. The build, and `gd-ui-check` before/after screenshots after any change under `Views` or `Design` (CLAUDE.md). Layout traps are in `IOS_GOTCHAS.md`.
 
 ## Behaviour
-See [ARCHITECTURE.md §6 iOS app structure](../../../ARCHITECTURE.md) (tabs, Feed, Team page, Matchday, My Turn, tiers) and [§7 Onboarding flow](../../../ARCHITECTURE.md).
+See [ARCHITECTURE.md §6 iOS app structure](../../../ARCHITECTURE.md) (tabs, Feed, Team page, Matchday, Study, tiers) and [§7 Onboarding flow](../../../ARCHITECTURE.md).

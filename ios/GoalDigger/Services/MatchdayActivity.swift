@@ -10,18 +10,11 @@ enum MatchdayLog {
     static func log(_ element: String, _ action: String, _ extra: [String: Any] = [:]) {
         Analytics.shared.log(.matchdayAction, extra.merging(["element": element, "action": action]) { _, new in new })
     }
-
-    /// A line on the slip: yes or no. Yes is also `line_saved`, as before.
-    @MainActor
-    static func slip(_ callId: String, yes: Bool) {
-        if yes { Analytics.shared.log(.lineSaved, ["source": "slip"]) }
-        log("slip", yes ? "yes" : "no", ["call_id": callId])
-    }
 }
 
-/// Watches the shared store for the two Pre-game rounds, so the quiz and the
-/// seven words log each answer without a hook in the store. Only rounds that
-/// belong to a fixture count: a My Turn quiz or a practise round has none.
+/// Watches the shared store for the Pre-game quiz, so it logs each answer
+/// without a hook in the store. Only a round that belongs to a fixture counts:
+/// a quiz in the Study tab has none.
 struct MatchdayActivityObserver: View {
     @State private var store = MyTurnStore.shared
 
@@ -39,24 +32,5 @@ struct MatchdayActivityObserver: View {
             .onChange(of: store.quizRound?.fixtureKey == nil ? nil : store.quizRound?.questionIds) { _, new in
                 if new != nil { MatchdayLog.log("opponent_quiz", "start") }
             }
-            .onChange(of: drillKey) { _, key in
-                guard let key, let s = store.drillSession else { return }
-                switch key.last {
-                case "s": MatchdayLog.log("seven_words", "start")
-                case "r": MatchdayLog.log("seven_words", "answer", ["index": s.index, "correct": true])
-                case "w": MatchdayLog.log("seven_words", "answer", ["index": s.index, "correct": false])
-                default: break
-                }
-            }
-    }
-
-    /// The game's seven only (no origin, a fixture key): "<index>s" when it
-    /// starts, "<index>r" right first time, "<index>w" on a miss.
-    private var drillKey: String? {
-        guard let s = store.drillSession, s.origin == nil, s.fixtureKey != nil, !s.finished else { return nil }
-        if s.missed != nil { return "\(s.index)w" }
-        if s.selected != nil { return "\(s.index)r" }
-        // The deal's salt, so a fresh deal over an unanswered first card still counts.
-        return s.index == 0 ? "\(s.salt)0s" : nil
     }
 }

@@ -64,7 +64,9 @@
 		AA000035 /* OnesToWatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000035 /* OnesToWatchView.swift */; };
 		AA0F0001 /* MatchdayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0F0001 /* MatchdayView.swift */; };
 		AA0F0005 /* MatchdayView+Debug.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0F0005 /* MatchdayView+Debug.swift */; };
-		ABDCD505D18AB335FD06F345 /* PregameSayBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABCC5F6575BD9D10C2C957C6 /* PregameSayBox.swift */; };
+		AB5D0E1F2A3B4C5D6E7F0002 /* OpponentPrepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5D0E1F2A3B4C5D6E7F0001 /* OpponentPrepView.swift */; };
+		AB5D0E1F2A3B4C5D6E7F0004 /* OpponentPrepView+Debug.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5D0E1F2A3B4C5D6E7F0003 /* OpponentPrepView+Debug.swift */; };
+		AB5D0E1F2A3B4C5D6E7F0006 /* OpponentLessonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5D0E1F2A3B4C5D6E7F0005 /* OpponentLessonView.swift */; };
 		AA000036 /* PlayerCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000036 /* PlayerCardView.swift */; };
 		AA000037 /* TeamPageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000037 /* TeamPageView.swift */; };
 		AA000040 /* ProgressDotsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000040 /* ProgressDotsView.swift */; };
@@ -143,7 +145,6 @@
 		AB45B25882D3045235B58F1B /* MyTurnStoreMatchCalls.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABAB75A5602E421F1D3A4498 /* MyTurnStoreMatchCalls.swift */; };
 		CA11ED11CA11ED11CA11ED11 /* call_vectors.json in Resources */ = {isa = PBXBuildFile; fileRef = CA11ED10CA11ED10CA11ED10 /* call_vectors.json */; };
 		CA11ED21CA11ED21CA11ED21 /* LingoCallsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA11ED20CA11ED20CA11ED20 /* LingoCallsView.swift */; };
-		AB718B8D944745338E1F7A2E /* LingoFrameDebug.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB81103DF873A68B2EA88146 /* LingoFrameDebug.swift */; };
 		CA7E9F3D568141E95151BC0C /* MyTurnView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9B7B4A91229A7B66DD56083 /* MyTurnView.swift */; };
 		CCD1E4EDA6BD470832977407 /* InsiderItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCC2F8DAF9A3D770423F8C38 /* InsiderItem.swift */; };
 		CEE0AA64A8A71768C7DAE896 /* AudioPlayerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36F66AB00E15F67DAA68C18A /* AudioPlayerService.swift */; };
@@ -259,7 +260,9 @@
 		AB000035 /* OnesToWatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnesToWatchView.swift; sourceTree = "<group>"; };
 		AB0F0001 /* MatchdayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchdayView.swift; sourceTree = "<group>"; };
 		AB0F0005 /* MatchdayView+Debug.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MatchdayView+Debug.swift"; sourceTree = "<group>"; };
-		ABCC5F6575BD9D10C2C957C6 /* PregameSayBox.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PregameSayBox.swift; sourceTree = "<group>"; };
+		AB5D0E1F2A3B4C5D6E7F0001 /* OpponentPrepView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OpponentPrepView.swift; sourceTree = "<group>"; };
+		AB5D0E1F2A3B4C5D6E7F0003 /* OpponentPrepView+Debug.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "OpponentPrepView+Debug.swift"; sourceTree = "<group>"; };
+		AB5D0E1F2A3B4C5D6E7F0005 /* OpponentLessonView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OpponentLessonView.swift; sourceTree = "<group>"; };
 		AB000036 /* PlayerCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerCardView.swift; sourceTree = "<group>"; };
 		AB000037 /* TeamPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamPageView.swift; sourceTree = "<group>"; };
 		AB000040 /* ProgressDotsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressDotsView.swift; sourceTree = "<group>"; };
@@ -334,7 +337,6 @@
 		ABAB75A5602E421F1D3A4498 /* MyTurnStoreMatchCalls.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MyTurnStoreMatchCalls.swift; sourceTree = "<group>"; };
 		CA11ED10CA11ED10CA11ED10 /* call_vectors.json */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json; name = call_vectors.json; path = ../../../tools/myturn/call_vectors.json; sourceTree = "<group>"; };
 		CA11ED20CA11ED20CA11ED20 /* LingoCallsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LingoCallsView.swift; sourceTree = "<group>"; };
-		AB81103DF873A68B2EA88146 /* LingoFrameDebug.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LingoFrameDebug.swift; sourceTree = "<group>"; };
 		CCC2F8DAF9A3D770423F8C38 /* InsiderItem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InsiderItem.swift; sourceTree = "<group>"; };
 		D5A88D0BF10EC36C829985F7 /* LiveMatchCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveMatchCard.swift; sourceTree = "<group>"; };
 		D8C25D6C48090CD68B903A14 /* InsiderCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InsiderCard.swift; sourceTree = "<group>"; };
@@ -387,7 +389,6 @@
 				AB1D2E3F4A5B6C7D8E9F0A11 /* MyTurnPopup.swift */,
 				6F3A0B91CD9D833177EB1A31 /* LingoOverheardView.swift */,
 				CA11ED20CA11ED20CA11ED20 /* LingoCallsView.swift */,
-				AB81103DF873A68B2EA88146 /* LingoFrameDebug.swift */,
 			);
 			name = MyTurn;
 			path = MyTurn;
@@ -671,7 +672,9 @@
 				AB000035 /* OnesToWatchView.swift */,
 				AB0F0001 /* MatchdayView.swift */,
 				AB0F0005 /* MatchdayView+Debug.swift */,
-				ABCC5F6575BD9D10C2C957C6 /* PregameSayBox.swift */,
+				AB5D0E1F2A3B4C5D6E7F0001 /* OpponentPrepView.swift */,
+				AB5D0E1F2A3B4C5D6E7F0003 /* OpponentPrepView+Debug.swift */,
+				AB5D0E1F2A3B4C5D6E7F0005 /* OpponentLessonView.swift */,
 				AB0009D3 /* ChampionsNightSection.swift */,
 			);
 			path = Matchday;
@@ -933,7 +936,9 @@
 				AA000035 /* OnesToWatchView.swift in Sources */,
 				AA0F0001 /* MatchdayView.swift in Sources */,
 				AA0F0005 /* MatchdayView+Debug.swift in Sources */,
-				ABDCD505D18AB335FD06F345 /* PregameSayBox.swift in Sources */,
+				AB5D0E1F2A3B4C5D6E7F0002 /* OpponentPrepView.swift in Sources */,
+				AB5D0E1F2A3B4C5D6E7F0004 /* OpponentPrepView+Debug.swift in Sources */,
+				AB5D0E1F2A3B4C5D6E7F0006 /* OpponentLessonView.swift in Sources */,
 				AA000040 /* ProgressDotsView.swift in Sources */,
 				AA000036 /* PlayerCardView.swift in Sources */,
 				AA000037 /* TeamPageView.swift in Sources */,
@@ -1020,7 +1025,6 @@
 				D0E1A2B3C4D5E6F708192A4 /* LingoWeekendDeck.swift in Sources */,
 				DFF6288FF22ACD8929487E28 /* LingoOverheardView.swift in Sources */,
 				CA11ED21CA11ED21CA11ED21 /* LingoCallsView.swift in Sources */,
-				AB718B8D944745338E1F7A2E /* LingoFrameDebug.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

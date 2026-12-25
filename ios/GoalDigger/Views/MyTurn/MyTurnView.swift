@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The toolbox tab. One segmented control, three modules, exactly one visible:
+/// The toolbox tab, called "Study" on screen since 2026-12-25. One segmented control, three modules, exactly one visible:
 /// Say This, Lingo and Quiz. Pre-game, the first segment until 2026-10-07, is
 /// the Matchday tab's "Before" now.
 ///
@@ -34,7 +34,7 @@ struct MyTurnView: View {
                         .allowsHitTesting(module == .sayThis)
                         .accessibilityHidden(module != .sayThis)
                     LingoView(content: content.lingo, store: store,
-                              team: appState.contextTeam, page: live.page, mode: .dictionary)
+                              team: appState.contextTeam)
                         .opacity(module == .lingo ? 1 : 0)
                         .allowsHitTesting(module == .lingo)
                         .accessibilityHidden(module != .lingo)
@@ -54,7 +54,7 @@ struct MyTurnView: View {
                 .id(store.resetTick)
             }
         }
-        .navigationTitle("My Turn")
+        .navigationTitle("Study")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Color.appBackground, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
@@ -70,7 +70,7 @@ struct MyTurnView: View {
     /// Screenshot harness, see MainTabView. `-gdMyTurnModule quiz`,
     /// `-gdMyTurnSituation sideways`, `-gdMyTurnPack legends`,
     /// `-gdLingoQuery offside`, `-gdLingoExpand offside`. Everything else Lingo
-    /// takes is handled in `LingoView.applyLingoArguments`.
+    /// takes is in `LingoView.applyLingoArguments`.
     private func applyLaunchArguments() {
         let args = ProcessInfo.processInfo.arguments
         func value(_ flag: String) -> String? {
@@ -338,8 +338,8 @@ extension Date {
 
 extension MatchContext {
     /// The context My Turn is about. The screenshot harness can pin it with
-    /// `-gdLingoContext <fixture>`, the same flag the prep reads, so every
-    /// module agrees on which game it is.
+    /// `-gdLingoContext <fixture>`, the same flag Matchday › Before reads
+    /// (`TeamPageContent.debugBefore`), so both agree on which game it is.
     static func current(page: TeamPageContent?, team: Team?, now: Date = .gdNow) -> MatchContext {
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments

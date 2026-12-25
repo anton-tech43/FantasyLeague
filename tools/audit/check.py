@@ -251,28 +251,6 @@ for f in sorted(glob.glob(f"{S}/dumps/myturn-audit-*-{label}.json")):
         if m.group(1) == "pos":
             want = {"Goalkeeper": "Goalkeeper", "Defender": "Defender", "Midfielder": "Midfielder", "Attacker": "Forward"}.get(p["position"], p["position"])
             if q["answer"] != want: bad(club, w, f"{q['answer']} vs {p['position']}")
-    # ── 7 words: named players ──
-    for t in d["words"]:
-        nm = t.get("named")
-        if not nm: continue
-        who = nm["name"]; role = nm["role"]
-        side_club = team_of_name(role.split(", ")[-1]) if ", " in role else None
-        pool = squad_rows(side_club) if side_club else []
-        hit = [p for p in pool if surname(p["name"]) == surname(who)]
-        if not side_club: bad(club, f"word {t['id']}", f"named {who} ({role}): club not resolvable")
-        elif not hit: bad(club, f"word {t['id']}", f"named {who} ({role}) not in {side_club}'s squad")
-        else:
-            p = hit[0]
-            if (p["minutes"] or 0) == 0: bad(club, f"word {t['id']}", f"named {who} has 0 minutes")
-            pos = {"Goalkeeper": "goalkeeper", "Defender": "defender", "Midfielder": "midfielder", "Attacker": "forward"}.get(p["position"], "?")
-            if pos not in role.lower(): bad(club, f"word {t['id']}", f"{who} called '{role}', squad says {p['position']}")
-            if side_club not in (club, opp_id): bad(club, f"word {t['id']}", f"{who} is from {side_club}, neither side of this fixture")
-    # ── Calendar words before a game ──
-    if ph["kind"] == "before":
-        for t in d["words"]:
-            if t["when"] and set(t["when"]) <= {"window", "early-season", "run-in"}: bad(club, f"word {t['id']}", f"calendar-only word {t['when']} before a game")
-    # ── Slip ──
-    if ph["kind"] == "before" and len(d["slip"]) < 3: bad(club, "slip", f"only {len(d['slip'])} sayings offered")
     # ── Copy hygiene across everything ──
     def walk(x):
         if isinstance(x, str): yield x

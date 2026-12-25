@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The Matchday tab (2026-10-07): "After {opponent}", the game just played,
-/// and "Before {next}", which is Pre-game, moved here from My Turn.
+/// and "Before {next}", which is Pre-game: "Get to know {next}".
 ///
 /// It opens on After for a day after the whistle, unless the next game is
 /// inside that day too; otherwise on Before. Both sections stay mounted
@@ -14,7 +14,6 @@ import SwiftUI
 struct MatchdayView: View {
     @Environment(AppState.self) private var appState
     @State private var store = MyTurnStore.shared
-    @State private var content = MyTurnContentService.shared
     @State private var live = LiveClubPackService.shared
     @State private var liveBriefs = LiveBriefPoller.shared
     /// What she picked. Nil means the default for this moment, so a new game
@@ -64,8 +63,7 @@ struct MatchdayView: View {
                             .allowsHitTesting(section == .after)
                             .accessibilityHidden(section != .after)
                     }
-                    LingoView(content: content.lingo, store: store,
-                              team: appState.contextTeam, page: live.page, mode: .prep)
+                    OpponentPrepView(store: store, team: appState.contextTeam, page: beforePage, context: nextContext)
                         .opacity(section == .before ? 1 : 0)
                         .allowsHitTesting(section == .before)
                         .accessibilityHidden(section != .before)
@@ -128,8 +126,11 @@ struct MatchdayView: View {
         return card
     }
 
+    /// The club page Before reads, or the harness's.
+    private var beforePage: TeamPageContent? { .debugBefore ?? live.page }
+
     private var nextContext: MatchContext {
-        MatchContext(page: live.page, team: appState.contextTeam, now: .gdNow, preferBefore: true)
+        MatchContext(page: beforePage, team: appState.contextTeam, now: .gdNow, preferBefore: true)
     }
 
     /// The club's live brief, when the poll is on this club.
@@ -148,7 +149,7 @@ struct MatchdayView: View {
     }
 
     private var beforeFavorite: FavoriteVerdict? {
-        guard case .before(let opponent, _) = nextContext.phase, let f = live.page?.cards.nextFixture,
+        guard case .before(let opponent, _) = nextContext.phase, let f = beforePage?.cards.nextFixture,
               MatchContext.sameClub(f.opponent, opponent) else { return nil }
         return f.favorite
     }
@@ -446,9 +447,8 @@ private struct GoalList: View {
 
 /// Matchday's one card shape (Anton's design, 2026-10-07): rounded, a share of
 /// the screen so the next card shows below it, a title in League Spartan Black and
-/// one or two Jakarta lines under it. The result card on After, and each of the
-/// three Pre-game cards on Before, with a thin arrow when it is something to
-/// press.
+/// one or two Jakarta lines under it. The result card on After, and "Get to
+/// know" on Before, with a thin arrow when it is something to press.
 struct MatchdayCard: View {
     /// Before's cards: 90% of the screen (Anton, 2026-10-08). After's result
     /// card hugs its content instead (ResultCard).

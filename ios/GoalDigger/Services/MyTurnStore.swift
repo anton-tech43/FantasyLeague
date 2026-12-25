@@ -136,20 +136,15 @@ final class MyTurnStore {
         /// decoded — the round carries on at this build's arity, and a stamp
         /// left behind would migrate the same session again on every launch.
         let optionCount: Int
-        /// Which tab dealt it: nil is the game prep (every session written
-        /// before 2026-09-29 was one), "practise" is Lingo's general round.
-        /// Each tab only resumes its own, so a round from anywhere never shows
-        /// as "Carry on with your words" under the fixture.
-        // ponytail: one round slot shared by both tabs — starting one replaces
-        // the other. A slot per origin if she ever loses progress this way.
+        /// Which screen dealt it: "practise" is Lingo's general round, nil the
+        /// game's seven words, which left Matchday on 2026-12-25. One of those
+        /// still in the blob must decode; nothing resumes it, and the next
+        /// practise round replaces it.
         var origin: String? = nil
-        /// The game a prep round was dealt for, so finishing it can be
-        /// remembered against that game (`prepRoundDone`). Nil for practise.
-        var fixtureKey: String? = nil
 
         enum CodingKeys: String, CodingKey {
             case deckId, queue, index, selected, missed, finished, knew, knewIds, streak, hypeLine, salt
-            case optionCount, origin, fixtureKey
+            case optionCount, origin
         }
 
         /// Fields the flashcard build wrote and this one does not.
@@ -185,7 +180,6 @@ final class MyTurnStore {
             hypeLine = try c.decodeIfPresent(String.self, forKey: .hypeLine)
             salt = try c.decodeIfPresent(String.self, forKey: .salt) ?? ""
             origin = try? c.decodeIfPresent(String.self, forKey: .origin)
-            fixtureKey = try? c.decodeIfPresent(String.self, forKey: .fixtureKey)
             let old = try decoder.container(keyedBy: LegacyKeys.self)
             legacy = old.contains(.flipped) || old.contains(.done)
 
@@ -236,13 +230,8 @@ final class MyTurnStore {
         /// The fixture My Turn last opened on the prep for. A new one opens it
         /// again once; after that she stays wherever she chose to be.
         var prepShownFor: String? = nil
-        /// The game's seven, once she has played them through: which fixture
-        /// and which words. The prep card goes small after it, and the next
-        /// practise round in Lingo deals around these rather than the same
-        /// seven again (Anton, 2026-10-01).
-        var prepRoundDone: PrepRoundDone? = nil
         /// "Get to know Leeds", played through for this game, and how it went.
-        /// Its card goes small after, like the words' (Anton, 2026-10-02).
+        /// Its card goes small after (Anton, 2026-10-02).
         var opponentQuizDone: OpponentQuizDone? = nil
     }
 
@@ -250,11 +239,6 @@ final class MyTurnStore {
         let fixtureKey: String
         let score: Int
         let total: Int
-    }
-
-    struct PrepRoundDone: Codable, Equatable {
-        let fixtureKey: String
-        let ids: [String]
     }
 
     private var state: Persisted {
@@ -343,7 +327,6 @@ final class MyTurnStore {
         lingoQuery = ""
         streakTick = 0
         lingoDealNonce = 0
-        practiseHandoff = false
         defaults?.removeObject(forKey: Self.key)
         resetTick += 1
     }
@@ -355,9 +338,9 @@ final class MyTurnStore {
     /// The modules keep real state of their own that this store never sees and
     /// a relaunch would have thrown away: SayThisView's practise session
     /// (deliberately `@State`, so "Continue · 4 of 10" survives a segment
-    /// switch), QuizView's paused flag, LingoView's dealt weekend deck and open
-    /// folds. Without this, Delete My Data leaves her mid-round in a session
-    /// she just asked us to forget.
+    /// switch), QuizView's paused flag, LingoView's open folds. Without
+    /// this, Delete My Data leaves her mid-round in a session she just asked
+    /// us to forget.
     var resetTick: Int = 0
 
     // MARK: Module
@@ -372,17 +355,7 @@ final class MyTurnStore {
         set { state.lastModule = newValue }
     }
 
-    var prepRoundDone: PrepRoundDone? {
-        get { state.prepRoundDone }
-        set { state.prepRoundDone = newValue }
-    }
-
     var opponentQuizDone: OpponentQuizDone? { state.opponentQuizDone }
-
-    /// Set by the prep's "Carry on with your words" when it has dealt a
-    /// practise round and moved her to Lingo; Lingo puts the round on screen
-    /// and clears it. Not persisted: a handoff only means something now.
-    var practiseHandoff = false
 
     // MARK: Say This
 
@@ -598,13 +571,10 @@ final class MyTurnStore {
     }
 
     /// The queue is stored exactly as dealt — `LingoWeekendDeck` has already
-    /// decided which words and in what order, and it knows things the store
-    /// does not (this weekend's fixture).
-    func startDrill(deckId: String, queue: [String], origin: String? = nil, fixtureKey: String? = nil) {
+    /// decided which words and in what order.
+    func startDrill(deckId: String, queue: [String], origin: String? = nil) {
         guard !queue.isEmpty else { return }
-        var s = DrillSession(deckId: deckId, queue: queue, origin: origin)
-        s.fixtureKey = fixtureKey
-        state.drillSession = s
+        state.drillSession = DrillSession(deckId: deckId, queue: queue, origin: origin)
     }
 
     /// One tap on an option. Right moves the word up a bucket (new → learning
@@ -656,13 +626,6 @@ final class MyTurnStore {
         guard var s = state.drillSession, s.selected != nil else { return }
         if s.index + 1 >= s.queue.count {
             s.finished = true
-            // The game's seven, played through: the prep card goes small and
-            // Lingo's next practise deals around them.
-            if s.origin == nil, let key = s.fixtureKey {
-                state.prepRoundDone = PrepRoundDone(fixtureKey: key, ids: s.queue)
-                analytics?.log(.pregameCardCompleted, ["card": "seven_words", "score": s.knew,
-                    "of": s.queue.count, "phase": Self.phase(key), "fixture_key": key])
-            }
             analytics?.log(.overheardRoundFinished, ["score": s.knew, "of": s.queue.count,
                 "deck": s.deckId, "origin": s.origin ?? "game"])
         } else {
@@ -718,7 +681,7 @@ final class MyTurnStore {
     /// An EMPTY slip is a slip. She said no to all three, and that has to be
     /// remembered or the same three come back on every open of the tab, which
     /// is the nagging this feature exists not to do. Nothing is sent for one —
-    /// `LingoView.uploadSlip` refuses a slip with no picks — and the seven-day
+    /// `uploadMatchCalls` refuses a slip with no picks — and the seven-day
     /// `slipLifetime` retires it like any other.
     func commitMatchCalls(fixtureId: Int, fixtureKey: String, pickedIds: [String],
                           lines: [String: String] = [:], at now: Date = Date()) {
@@ -946,12 +909,4 @@ func myTurnMissSelfCheck() {
     assert(store.opponentQuizDone == .init(fixtureKey: "b|Leeds|2026-10-10", score: 1, total: 1),
            "a finished opponent quiz was not remembered, so its card never goes small")
     store.endRound()
-
-    // Finishing the game's seven is remembered against that game.
-    store.startDrill(deckId: "lingo", queue: ["var"], fixtureKey: "b|Leeds|2026-10-3")
-    store.answerDrill(0, correct: true)
-    store.nextDrillCard()
-    assert(store.prepRoundDone == .init(fixtureKey: "b|Leeds|2026-10-3", ids: ["var"]),
-           "a finished prep round was not remembered, so its card never goes small")
-    store.endDrill()
 }

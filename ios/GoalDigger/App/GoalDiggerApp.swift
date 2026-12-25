@@ -336,9 +336,7 @@ struct MainTabView: View {
             .tag(AppTab.feed)
 
             // Tab 2: Matchday. "After" the game just played, "Before" the next
-            // one (today's Pre-game, moved here from My Turn 2026-10-07). Its
-            // words, slip and opponent all come from his club, so no club, no
-            // tab.
+            // one (Pre-game). Both come from his club, so no club, no tab.
             if appState.selectedTeam != nil {
                 NavigationStack(path: $matchdayPath) {
                     MatchdayView()
@@ -390,12 +388,12 @@ struct MainTabView: View {
                 .tag(AppTab.club)
             }
 
-            // Tab 4: My Turn — the toolbox. Quiz / Lingo / Say This.
+            // Tab 4: Study (My Turn in code) — the toolbox. Quiz / Lingo / Say This.
             NavigationStack {
                 MyTurnView()
             }
             .tabItem {
-                Label("My Turn", systemImage: "text.book.closed")
+                Label("Study", systemImage: "text.book.closed")
             }
             .tag(AppTab.myTurn)
 
@@ -432,12 +430,6 @@ struct MainTabView: View {
         }
         .onChange(of: scenePhase) { old, new in
             if old == .background && new == .active { foregroundTick += 1 }
-        }
-        .onChange(of: appState.requestedTab) { _, tab in
-            if let tab {
-                selectedTab = tab
-                appState.requestedTab = nil
-            }
         }
         .task {
             // ATT, 1.5 s after the tabs first appear — never in onboarding,
