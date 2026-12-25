@@ -24,9 +24,12 @@ struct LiveMatchBrief: Codable, Identifiable, Equatable {
     let standings: LiveStandings?
     /// Who scored and when, chronological. Nil/empty when no goals yet.
     let scorers: [Scorer]?
+    /// The match page behind the card. Nil from an older server, and on the
+    /// first poll that cannot be read: then the card is not tappable.
+    let detail: LiveMatchDetail?
 
     enum CodingKeys: String, CodingKey {
-        case id, minute, standings, scorers
+        case id, minute, standings, scorers, detail
         case teamId = "team_id"
         case matchId = "match_id"
         case headline, body
@@ -81,6 +84,27 @@ struct LiveMatchBrief: Codable, Identifiable, Equatable {
         }
     }
 
+    /// The clock only runs in play. At a break or in a shoot-out the server's
+    /// minute stands still and `RunningMinute` would not.
+    var runningMinute: Int? {
+        ["HT", "BREAK", "PENALTIES"].contains(triggerLabel ?? "") ? nil : minute
+    }
+
+    #if DEBUG
+    /// `-gdLiveMatch`: a match in play on whatever club the poll is about.
+    static func debugSample(teamId: String) -> LiveMatchBrief? {
+        guard ProcessInfo.processInfo.arguments.contains("-gdLiveMatch") else { return nil }
+        let d = LiveMatchDetail.sample
+        return LiveMatchBrief(
+            id: UUID(), teamId: teamId, matchId: "9000001", headline: "Arsenal 2-1 Leeds",
+            body: "Second half under way.", minute: 71, triggerLabel: "2ND HALF", generatedAt: Date(), standings: nil,
+            scorers: d.events.filter(\.isGoal).map {
+                Scorer(side: $0.side, team: $0.isHome ? "Arsenal" : "Leeds", player: $0.player ?? "Own goal",
+                       minute: $0.minute, penalty: $0.kind == "penalty", photo: nil)
+            }, detail: d)
+    }
+    #endif
+
     /// Display-friendly label for the card header.
     var displayTriggerLabel: String {
         guard let label = triggerLabel else { return "LIVE" }
@@ -108,6 +132,8 @@ final class LiveBriefPoller {
     /// No successful poll for three minutes: the card's clock stops.
     private(set) var isPaused = false
     private var lastAt = Date()
+    /// The match page she has open (Anton, 2026-12-25); the tab view presents it.
+    var openMatch: LiveMatchBrief?
 
     /// Polls live-brief-current until cancelled: every 60 s near a match,
     /// ten minutes otherwise.
@@ -115,6 +141,9 @@ final class LiveBriefPoller {
         if entityId != self.entityId { brief = nil; isPaused = false }
         self.entityId = entityId
         guard let teamId = entityId else { return }
+        #if DEBUG
+        if let sample = LiveMatchBrief.debugSample(teamId: teamId) { brief = sample; return }
+        #endif
 
         while !Task.isCancelled {
             do {

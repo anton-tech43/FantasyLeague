@@ -16,7 +16,7 @@
 613 backend/supabase/functions/notification-sender/index.ts
 723 backend/supabase/functions/routine-ingest/ingest.ts  # +2 on 2026-11-10: manager_question in, talking_point dropped
 405 backend/supabase/functions/team-season-state-generator/index.ts
-518 ios/GoalDigger/App/GoalDiggerApp.swift
+519 ios/GoalDigger/App/GoalDiggerApp.swift  # +1 on 2026-12-25: the match page sheet, which must outlive the live card
 401 ios/GoalDigger/Design/Components/ImmersiveCard.swift
 434 ios/GoalDigger/Models/AppState.swift
 1075 ios/GoalDigger/Models/ContentItem.swift

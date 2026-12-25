@@ -17,6 +17,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         Settings.shared.isAdvertiserIDCollectionEnabled = true
         #if DEBUG
         Attribution.selfCheck()
+        assert(LiveMatchDetail.selfCheck(), "the match page tells the wrong score or an unknown event")
         assert(MatchdaySection.selfCheck(), "Matchday opens on the wrong section")
         assert(NamedPlayer.selfCheck(), "Who's who matches the wrong players")
         assert(SharedAnalytics.pushKind("live-goal-123") == "goal" && SharedAnalytics.pushKind("myturn-prep-arsenal-9") == "prep"

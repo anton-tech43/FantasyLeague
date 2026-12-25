@@ -401,6 +401,7 @@ struct MainTabView: View {
             // quarter of the bar. It is the gear on Feed and the club page.
         }
         .tint(.hotRose)
+        .sheet(item: Bindable(LiveBriefPoller.shared).openMatch) { LiveMatchSheet(opened: $0) }
         // Tab 1 can disappear (see teamPageEntityId). A selection pointing at
         // a tag no tab carries leaves the TabView showing nothing at all, so
         // send her to the feed instead.

@@ -21,6 +21,7 @@ Plain value types and the one central store: the decoded shapes of what Supabase
 - `Team.swift`: `Team`, the 20 selectable Premier League clubs for the season.
 - `TeamSeasonState.swift`: `TeamSeasonState`, the `team_season_state` row behind the Season Primer.
 - `TierGating.swift`: `TierGating.isAvailable(_:tier:)`; gated features are absent, never locked.
+- `LiveMatchDetail.swift`: what the match page shows (sides, events with the running score, possession, passes, shots on target), the `detail` key of the live brief; an unknown event kind is dropped.
 - `WatchFixture.swift`: `WatchFixture`, a `watch_fixtures` row (migration 175, `docs/CL_NIGHT_DESIGN.md`), tolerant decode (unknown status, null goals and line), its phase and the night's window; fetched by `ios/GoalDigger/Services/APIClient+Watch.swift`.
 - `WeeklyRecap.swift`: `WeeklyRecap`, the `weekly_recaps` row (facts from `backend/supabase/functions/_shared/recap-facts.ts`, optional prose) and `weekKey(for:)`, the London Monday a brief belongs to; fetched by `ios/GoalDigger/Services/APIClient+Recap.swift`.
 - `WeeklyRecap+DebugSample.swift`: DEBUG only, the recap of 12-14 Dec 2026 behind `-gdRecap`.

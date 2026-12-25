@@ -75,8 +75,9 @@ and the notification extension in the archive.
 ## 2026-12-16: pushes, club history, weekly recap, Champions League night
 
 - **Live on the server:** every match push carries the competition as its subtitle and no longer repeats the title (PUSH_RULES §1). Migrations 172–175 applied. `match-watcher` deployed with the Champions League watch path; bell pushes are a DRY RUN until the secret `WATCH_PUSH_ENABLED=1` is set.
-- **Routines main:** gd-sunday-brief writes a facts-only `weekly_recaps` row before the briefs push (step 0a2). The prose step is off until `recap_checks.py` is an allowlist. **`routine-ingest` must be deployed** for it to work (refused on 16 Dec, a cup match was live).
+- **Routines main:** gd-sunday-brief writes a facts-only `weekly_recaps` row before the briefs push (step 0a2). The prose step is off until `recap_checks.py` is an allowlist. `routine-ingest` deployed 16 Dec.
 - **In the code, needs an app build:** club history page (Arsenal only, `Resources/ClubHistory/`), weekly recap page (`Views/Recap/`), Champions League night section and bells (`Views/Matchday/ChampionsNightSection.swift`).
+- **25 Dec, live on the server:** migration 177 (`match_status_state.live_detail`), and the club page stays on a match while it is played, so "Get to know" keeps the right opponent (every build). **Needs the app build:** the tab reads Study, Before is only "Get to know {opponent}", the live card opens a match page. Before that build, compare `live_detail` from one real match with BBC (`DATA_SOURCES.md`, `/fixtures?ids=` is unverified live).
 - **Before that build:** apply migration 176 (polls league 2 on nights with no English club; from then deploys are refused about 17:15–23:00 UTC on CL nights), run bug-hunt, the other 19 club histories, Codex job `2026-12-16-hist1` (19 stickers, not claimed yet).
 - **First real CL night:** 19 Jan 2027. Check `pipeline_health` for `watch_*` rows before setting the secret. Whether `/fixtures/statistics` fills mid-match for non-English games is unverified (DATA_SOURCES.md).
 - Design notes: `docs/PLAN_2026-12-16.md`, `docs/CL_NIGHT_DESIGN.md`, `docs/RECAP_DESIGN.md`.

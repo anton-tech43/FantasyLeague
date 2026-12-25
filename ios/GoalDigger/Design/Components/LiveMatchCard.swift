@@ -36,6 +36,27 @@ struct LiveMatchCard: View {
     }
 
     var body: some View {
+        if brief.detail != nil {
+            Button { open() } label: { card.contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens the match: goals, cards and the numbers.")
+                #if DEBUG
+                // `-gdLiveMatchOpen` opens it: simctl cannot tap.
+                .task { if ProcessInfo.processInfo.arguments.contains("-gdLiveMatchOpen") { open() } }
+                #endif
+        } else {
+            card
+        }
+    }
+
+    /// Presented by MainTabView, not here: at the whistle the card goes, and a
+    /// page it presented would shut in her face.
+    private func open() {
+        MatchdayLog.log("live_match", "open")
+        LiveBriefPoller.shared.openMatch = brief
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 10) {
             // Top row: pulsing dot + LIVE + trigger label + minute
             HStack(spacing: 8) {
@@ -65,8 +86,6 @@ struct LiveMatchCard: View {
                     .tracking(1)
                     .foregroundColor(.warmWhite.opacity(0.8))
 
-                // The clock only runs in play. At a break or in a shoot-out the
-                // server's minute stands still and RunningMinute would not.
                 if isPaused {
                     Text("·")
                         .font(.jakarta(11, weight: .bold))
@@ -74,8 +93,7 @@ struct LiveMatchCard: View {
                     Text("Score paused, reconnecting")
                         .font(.jakarta(11, weight: .semiBold))
                         .foregroundColor(.warmWhite.opacity(0.8))
-                } else if let minute = brief.minute,
-                   !["HT", "BREAK", "PENALTIES"].contains(brief.triggerLabel ?? "") {
+                } else if let minute = brief.runningMinute {
                     Text("·")
                         .font(.jakarta(11, weight: .bold))
                         .foregroundColor(.warmWhite.opacity(0.5))
@@ -85,6 +103,11 @@ struct LiveMatchCard: View {
                 }
 
                 Spacer()
+                if brief.detail != nil {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(.hotRose)
+                }
             }
 
             // Headline — the hook, bold
@@ -168,6 +191,22 @@ struct LiveMatchCard: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Live match update for your team: \(brief.headline)." + (isPaused ? " Score paused, reconnecting." : "") + (showsProse ? " \(brief.body)" : ""))
+    }
+}
+
+/// "2nd half · 71' / 90", the status line of the match page.
+struct LiveStatusLine: View {
+    let brief: LiveMatchBrief
+    let isPaused: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(isPaused ? "Score paused, reconnecting" : brief.displayTriggerLabel)
+            if !isPaused, let minute = brief.runningMinute {
+                Text("·")
+                RunningMinute(minute: minute)
+            }
+        }
     }
 }
 
