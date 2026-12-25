@@ -4,7 +4,7 @@
 // api_football_fixtures_last payloads as read on 2026-11-10.
 
 import { pickPreSay, renderPreSayLine } from "../_shared/pre-say-lines.ts";
-import { buildPreSayContext, preMatchSay, type PreSayInput } from "./pre-say.ts";
+import { buildPreSayContext, isInjured, preMatchSay, type PreSayInput } from "./pre-say.ts";
 
 function eq<T>(a: T, b: T, m: string): void {
   if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m}: ${JSON.stringify(a)} !== ${JSON.stringify(b)}`);
@@ -144,4 +144,10 @@ Deno.test("say_facts: today's before kickoff, frozen after it, never another fix
   eq((await run({ seed, team: "old" }, ko - 1)).say_facts?.team, "Spurs", "refreshed before kickoff");
   eq((await run({ seed, team: "old" }, ko + 1)).say_facts?.team, "old", "frozen once it has kicked off");
   eq((await run({ seed: "1:spurs", team: "old" }, ko + 1)).say_facts, undefined, "another fixture's facts are dropped");
+});
+
+Deno.test("an injured top scorer is not named", () => {
+  const list = [{ name: "O. McBurnie", reason: "injured" }, { name: "P. Groß" }, { name: "B. Šeško" }];
+  eq(["McBurnie", "Groß", "Sesko", "van McBurnie"].map((n) => isInjured(n, list)), [true, true, true, true], "by surname, accents aside");
+  eq([isInjured("Isak", list), isInjured("Isak", null), isInjured("Isak", {})], [false, false, false], "not listed, or no list");
 });

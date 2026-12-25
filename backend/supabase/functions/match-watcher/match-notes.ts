@@ -36,7 +36,8 @@ export function withNewGoal(events: StoredGoalEvent[] | null | undefined, home: 
 /// follows both, or neither) hears it from the home side; every line names
 /// the club it is about.
 export function fillNotes(takes: TakeNotes, a: NotesInput, facts: ReadonlyMap<string, PreSayContext>): TakeNotes {
-  const twoLegs = parseRound(a.round, a.leagueId).stage !== 0 && !isSingleLegTie(a.leagueId, a.round);
+  const draws = parseRound(a.round, a.leagueId).stage === 0;
+  const twoLegs = !draws && !isSingleLegTie(a.leagueId, a.round);
   const events = withNewGoal(a.events, a.home.goals, a.away.goals, a.elapsed);
   const line = (side: "home" | "away") => {
     const me = a[side], them = a[side === "home" ? "away" : "home"], seed = `${a.fixtureId}:${me.id}`;
@@ -45,7 +46,7 @@ export function fillNotes(takes: TakeNotes, a: NotesInput, facts: ReadonlyMap<st
       seed, status: a.status, elapsed: a.elapsed, team: me.name, opp: them.name, mine: me.goals, theirs: them.goals,
       goals: sideGoals(events, side),
       reds: (a.detail?.events ?? []).filter((e) => e.kind === "red").map((e) => ({ ours: e.side === side, minute: e.minute })),
-      twoLegs,
+      twoLegs, draws,
       // The page may already be about another game: facts for this one only.
       facts: f?.seed === seed ? f : null,
     });

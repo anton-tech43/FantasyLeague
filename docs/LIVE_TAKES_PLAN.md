@@ -221,6 +221,14 @@ twelve minutes, silently at priority 5. Neutral devices get the home side's
 match line, never a take. The activity starts with a line. The end still
 carries none. Line ≤ 75 (`MAX_NOTE`); takes keep to 60.
 
+Rewritten the same day after Anton's "why would you say it's a derby, your
+partner knows that": a fresh agent judged all ~140 lines as he would hear them
+and about 20 survived. The bar is the eight rules at the top of
+`match-line.ts` (what just happened: `match-line-moments.ts`); run a cold critic over any new line. A run of meetings must be
+under three years old, table lines need a small gap, tactics need the right
+minute, and an injured scorer is never named (`isInjured`, which also covers
+the "Say this before" line).
+
 **Phase 2: HT push + live card + After (backend + one app build)**
 - HT: `renderHalfTimePush` takes an optional take per side. When present it
   replaces the `HT_SAY_*` pick.

@@ -20,7 +20,7 @@ const table = (mine: [number, number], theirs: [number, number]) => ({
 function now(o: Partial<MatchNow> & { events?: StoredGoalEvent[] } = {}): MatchNow {
   const goals = sideGoals(o.events ?? [], "home"), last = goals[goals.length - 1];
   return {
-    seed: "1:palace", status: "1H", elapsed: 20, team: "Crystal Palace", opp: "Nottm Forest",
+    seed: "1:palace", status: "1H", elapsed: 20, team: "Crystal Palace", opp: "Nottm Forest", draws: !o.twoLegs,
     mine: last?.mine ?? 0, theirs: last?.theirs ?? 0, goals, reds: [], facts: null, ...o,
   };
 }
@@ -63,7 +63,7 @@ Deno.test("there is always a line: never empty, never too long, no stray value, 
     assert(!/undefined|null|NaN|\$\{|\bone points\b| {2}/.test(line), line);
     assert(!BANNED.some((b) => line.toLowerCase().includes(b)), line);
     // Over two games this score settles nothing.
-    if (s.twoLegs) assert(!/are in the|are out|win the trophy|only need one|miracle|pride|mountain|enjoy this|see this out/.test(line), line);
+    if (s.twoLegs && !s.facts?.league) assert(!/are in the|are out|win the trophy|only need one|one down|one in it|Damage|gone|the point|a draw|penalties written|wins this|Win this|Lose this/i.test(line), line);
     assertEquals(matchLine(s), line);
   }
   assert(n > 50_000, String(n));
@@ -71,13 +71,13 @@ Deno.test("there is always a line: never empty, never too long, no stray value, 
 
 Deno.test("the longest names we hold still get a line about the match, not the last resort", () => {
   const s = now({ facts: facts({ table: table([18, 12], [1, 40]), derby: true }), elapsed: 10 });
-  assert(!/just need that first goal/.test(matchLine(s)), matchLine(s));
+  assert(!/more nervous I get|Don't care how|are ahead\. Don't/.test(matchLine(s)), matchLine(s));
 });
 
 Deno.test("a goal is the line for twelve minutes, by the name she would say", () => {
   assertMatch(matchLine(now({ events: [ev("home", 30)], elapsed: 34 })), /Saka/);
-  assertMatch(matchLine(now({ events: [ev("home", 20), ev("home", 30)], elapsed: 34 })), /Saka.*(two now|mood)|Two for Saka/);
-  assertMatch(matchLine(now({ events: [ev("home", 20), ev("away", 30)], elapsed: 34 })), /were ahead|Level again/);
+  assertMatch(matchLine(now({ events: [ev("home", 20), ev("home", 30)], elapsed: 34 })), /Saka has two now/);
+  assertMatch(matchLine(now({ events: [ev("home", 20), ev("away", 30)], elapsed: 34 })), /Calm it down/);
   // An own goal never names the man, nor does a four-word legal name.
   assert(!/Saka/.test(matchLine(now({ events: [ev("home", 30, "Bukayo Saka", { isOwnGoal: true })], elapsed: 31 }))));
   assert(!/Rocha/.test(matchLine(now({ events: [ev("home", 30, "Alysson Edward Franco da Rocha")], elapsed: 31 }))));
@@ -89,20 +89,36 @@ Deno.test("a goal list that does not add up to the score names nobody", () => {
   assert(!/Saka/.test(line), line);
 });
 
-Deno.test("as it stands: only between the two clubs, and the sums are right", () => {
-  const line = (mine: number, theirs: number, a: [number, number], b: [number, number]) => {
-    const events = mine > theirs ? [ev("home", 5, null)] : [ev("away", 5, null)];
-    const seen = new Set<string>();
+Deno.test("the table: only between the two clubs, the sums right, and silent when the gap is wide", () => {
+  const line = (us: boolean, a: [number, number], b: [number, number]) => {
+    const events = us ? [ev("home", 5, null)] : [ev("away", 5, null)], seen = new Set<string>();
     for (let t = 20; t < 80; t++) seen.add(matchLine(now({ events, elapsed: t, status: "2H", facts: facts({ table: table(a, b) }) })));
-    return [...seen].filter((l) => l.startsWith("As it stands"));
+    return [...seen].filter((l) => /^(Stay|Win|Lose) /.test(l));
   };
-  assertEquals(line(1, 0, [7, 25], [6, 27]), ["As it stands, Crystal Palace go above Nottm Forest in the table."]);
-  assertEquals(line(0, 1, [6, 27], [7, 25]), ["As it stands, Nottm Forest go above Crystal Palace in the table."]);
-  assertEquals(line(1, 0, [7, 24], [6, 27]), ["As it stands, Crystal Palace and Nottm Forest are level on points."]);
-  assertEquals(line(1, 0, [6, 27], [7, 25]), ["As it stands, Crystal Palace are five points clear of Nottm Forest."]);
-  assertEquals(line(1, 0, [9, 20], [6, 27]), ["As it stands, the gap to Nottm Forest is down to four points."]);
-  assertEquals(line(0, 1, [6, 27], [9, 23]), ["As it stands, Crystal Palace are only one point ahead of Nottm Forest."]);
-  assertEquals(line(1, 0, [18, 10], [1, 40]), [], "22 points behind is not a gap closing");
+  assertEquals(line(true, [7, 25], [6, 27]), ["Stay like this and Crystal Palace jump above Nottm Forest."]);
+  assertEquals(line(false, [6, 27], [7, 25]), ["Stay like this and Nottm Forest go above them. Can't have that."]);
+  assertEquals(line(true, [7, 24], [6, 27]), ["Stay like this and Crystal Palace have caught Nottm Forest."]);
+  assertEquals(line(true, [6, 27], [7, 25]), ["Win this and it's five points to Nottm Forest. That's a proper gap."]);
+  assertEquals(line(true, [9, 21], [6, 27]), ["Win this and Nottm Forest are just three points away."]);
+  assertEquals(line(true, [18, 10], [1, 40]), []);
+  assertEquals(line(true, [1, 40], [18, 10]), []);
+});
+
+Deno.test("a run of meetings back to 2019 is no habit, and a year-old month is not named", () => {
+  const all = (h2h: PreSayContext["h2h"]) => {
+    const seen = new Set<string>();
+    for (let t = 0; t < 30; t++) seen.add(matchLine(now({ elapsed: t, facts: facts({ h2h }) })));
+    return [...seen].join(" ");
+  };
+  const won = (...dates: string[]) => dates.map((date) => ({ date, mine: 2, theirs: 1, home: true }));
+  assertMatch(all(won("2026-05-01", "2025-12-01", "2025-05-01")), /lost the last three/);
+  assert(!/last three/.test(all(won("2026-05-01", "2021-12-01", "2019-04-01"))));
+  assertMatch(all(won("2026-05-01")), /in May/);
+  assert(!/December/.test(all(won("2025-12-20"))));
+});
+
+Deno.test("she never tells him what he can see: no score read out, no derby announced", () => {
+  for (const s of states()) assert(!/\bderby\b|as it stands|are behind\.|could go either way/i.test(matchLine(s)), matchLine(s));
 });
 
 Deno.test("fillNotes: the take wins, the match line fills the rest, and another match's facts are not used", () => {
@@ -124,8 +140,8 @@ Deno.test("the update that brings a goal already talks about it, without a name"
     events: [ev("home", 20)], detail: null,
   };
   const n = fillNotes({}, a, new Map());
-  assertMatch(n.home!, /were ahead|Level again/);
-  assertMatch(n.away!, /are level/);
+  assertMatch(n.home!, /Calm it down/);
+  assertMatch(n.away!, /level/);
   // The scorer of the first goal is never given the second.
   assert(!/Saka/.test(n.home! + n.away!));
   assertEquals(withNewGoal([ev("home", 20)], 2, 1, 60).length, 1, "two missing: not guessed");
@@ -135,7 +151,26 @@ Deno.test("the update that brings a goal already talks about it, without a name"
 Deno.test("extra time is not the last minutes until the last minutes", () => {
   const s = { events: [ev("home", 20), ev("away", 30), ev("home", 40)], status: "ET" };
   for (const seed of ["1:x", "2:x", "3:x"]) {
-    assert(!/Nearly there|not long left/.test(matchLine(now({ ...s, elapsed: 96, seed }))));
-    assertMatch(matchLine(now({ ...s, elapsed: 117, seed })), /Nearly there|not long left/);
+    assert(!/corner|silly free kicks/.test(matchLine(now({ ...s, elapsed: 96, seed }))));
+    assertMatch(matchLine(now({ ...s, elapsed: 117, seed })), /corner|silly free kicks/);
   }
+});
+
+Deno.test("nothing is said twice in a row, and never the same two lines all half", () => {
+  for (const [events, c] of [[[], facts()], [[ev("home", 5, "Saka")], facts()], [[ev("away", 5, "Isak")], null], [[], null]] as const) {
+    const said: string[] = [];
+    for (const [status, t] of [["1H", 0], ["1H", 6], ["1H", 18], ["1H", 30], ["HT", 45], ["2H", 46], ["2H", 53], ["2H", 61], ["2H", 70]] as const) {
+      said.push(matchLine(now({ events: events.filter((e) => e.minute! <= t), elapsed: t, status, facts: c })));
+    }
+    said.forEach((l, i) => assert(i === 0 || l !== said[i - 1], `${l} twice in a row`));
+    for (const l of said) assert(said.filter((x) => x === l).length <= 2, `${l} more than twice: ${said.join(" | ")}`);
+  }
+});
+
+Deno.test("the clock is right: no half-time line at half-time, no corner flag with extra time to play", () => {
+  const at = (status: string, elapsed: number, ...events: ReturnType<typeof ev>[]) => matchLine(now({ status, elapsed, events }));
+  assert(!/half-time without|five minutes/.test(at("HT", 45, ev("away", 20, null), ev("away", 38, null))));
+  assert(!/corner|free kicks/.test(at("ET", 95, ev("home", 93, null))), at("ET", 95, ev("home", 93, null)));
+  assert(!/corner|free kicks/.test(at("BT", 105, ev("home", 93, null))));
+  assertMatch(at("2H", 74, ev("away", 73, null)), /that's all .* need/);
 });

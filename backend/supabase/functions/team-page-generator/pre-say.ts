@@ -82,7 +82,15 @@ export function buildPreSayContext(a: PreSayInput): PreSayContext {
   };
 }
 
-/// The opponent's leading league scorer, by the name she would say. The
+/// On the club page's injury list ("O. McBurnie"), matched on surname as
+/// DATA_SOURCES.md says. Two men with one surname: silence, not a guess.
+export function isInjured(name: string, injuries: unknown): boolean {
+  const last = (s: unknown) => norm(String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")).split(" ").pop();
+  return Array.isArray(injuries) && injuries.some((i) => last((i as Row)?.name) === last(name));
+}
+
+/// The opponent's leading league scorer, by the name she would say, or null
+/// when he is injured: "watch McBurnie" about a man who is out. The
 /// season tally is as of the nightly player sync, so it can be a goal behind
 /// after the opponent's last game.
 // ponytail: no check that the sync ran after their last match; upgrade is
@@ -102,7 +110,9 @@ async function leadingScorer(
       { player: r.name as string, playerApiId: r.api_player_id as number },
       new Map([[r.api_player_id as number, { name: r.name as string | null, knownAs: r.known_as as string | null }]]),
     );
-    return name ? { name, goals: r.league_goals } : null;
+    if (!name) return null;
+    const { data: page } = await supabase.from("team_pages").select("injuries:content->cards->injuries").eq("team_id", opponentTeamId).maybeSingle();
+    return isInjured(name, (page as Row | null)?.injuries) ? null : { name, goals: r.league_goals };
   } catch (e) {
     console.warn(`pre-say scorer read failed (non-fatal):`, e instanceof Error ? e.message : String(e));
     return null;

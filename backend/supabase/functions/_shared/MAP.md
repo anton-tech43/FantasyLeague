@@ -22,6 +22,7 @@ Match end and After card (match-watcher unless noted)
 - `match-take.ts`: live take per moment (30', HT, 70', FT); dry run only.
 - `la-notes.ts`: the take, or the match line, as the note on the Live Activity, per audience.
 - `match-line.ts`: the line when there is no take, so the Live Activity always has one (score, scorers, red cards, `next_fixture.say_facts`).
+- `match-line-moments.ts`: what just happened, for `match-line.ts`: a goal, a red card, the last ten minutes, extra time.
 - `lineup-notable.ts`: is a lineup worth a line to her (dry run).
 - `matchup-verdict.ts`: who is favoured and "as expected" or "upset" framing; also matchday-reminder, team-page-generator.
 - `page-refresh.ts`: plan a team-page refresh at full time.

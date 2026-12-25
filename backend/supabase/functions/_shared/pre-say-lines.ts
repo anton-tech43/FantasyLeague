@@ -78,7 +78,7 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const points = (n: number) => n === 1 ? "a point" : `${numberWord(n)} points`;
 export const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MIN_PLAYED = 5; // a position after four games is not worth repeating
-export const WITHIN_DAYS = 400; // "the last meeting" is not one from three seasons ago
+const WITHIN_DAYS = 400; // "the last meeting" is not one from three seasons ago
 
 /// Both clubs' rows, once each has played enough for a position to mean something.
 export function placed(c: PreSayContext): { mine: PreSayRow; theirs: PreSayRow; size: number } | null {
@@ -87,7 +87,7 @@ export function placed(c: PreSayContext): { mine: PreSayRow; theirs: PreSayRow; 
 }
 
 /// What a win does between the two, never about anyone else.
-export function winEffect(c: PreSayContext, t: { mine: PreSayRow; theirs: PreSayRow }): string {
+function winEffect(c: PreSayContext, t: { mine: PreSayRow; theirs: PreSayRow }): string {
   const d = t.mine.points - t.theirs.points;
   if (d < 0 && d >= -2) return `a win puts ${c.team} above ${c.opp}`;
   if (d === -3) return `a win draws ${c.team} level with ${c.opp} on points`;
