@@ -93,7 +93,7 @@ Goal: is the backend actually serving the app, and will it keep serving until Fr
 | A4 | Routines producing | latest `content_items` per source (gd-news, gd-insider, gd-season-state, gd-saturday-quiz, gd-matchday) | each within its cadence window | a stale routine → **push** (its own repo is `anton-tech43/goaldigger-routines`; do not fix here) |
 | A5 | Push contract | `./scripts/verify-push-eligible.sh` **and** `./scripts/verify-push-rules.sh` | both exit 0 | a push-eligible violation → **push**; a push-rules drift means someone changed a notification without updating `PUSH_RULES.md` — fix the page, it is a one-line edit |
 | A6 | API balance sanity | is `team-page-generator` failing with IDLE_TIMEOUT? | function healthy or idle | IDLE_TIMEOUT pattern = **balance depleted, not broken** (`BACKFILL_RULES.md`). Do NOT refire. **Push.** |
-| A7 | Secret hygiene | `./scripts/pre-commit-secret-scan.sh`; `ls .claude/worktrees/` | clean; no stray worktrees holding `.env` | remove abandoned worktrees; **push** if a secret leaked |
+| A7 | Secret hygiene | the scan in §4, after staging the report; `ls .claude/worktrees/` | clean; no stray worktrees holding `.env` | remove abandoned worktrees; **push** if a secret leaked |
 | A8 | Content still true | section 8 of `./scripts/db-health.sh` (runs with A1) | the featured players clear their minutes bar, no card claiming a league-wide rank, no club's prose older than 8 days, history under 5 MB | **report only, no push, until ~2026-10-14** — see below |
 | A9 | Usage digest | `./scripts/tracking-digest.sh` and `./scripts/verify-tracking-plan.sh` | the digest runs; the verify exits 0 | **report only, never a push**: paste the digest into the report. A verify failure means an event was added or renamed without the plan — fix the plan, it is a table row |
 
@@ -150,7 +150,7 @@ Every run, regardless of outcome:
 - **Write** `reports/maintenance/YYYY-MM-DD-pass{A,B}.md`: what was checked, green/red
   per item, every auto-fix with its before-value, and every push sent.
 - **Commit** it to the repo so the history is readable on return
-  (`git add reports/ && git commit`). Commit any doc self-revision (§5) too.
+  (`git add reports/ && ./scripts/pre-commit-secret-scan.sh && git commit`; the scan reads only staged files, so it means nothing before the `git add`). Commit any doc self-revision (§5) too.
 
 **Push to the phone (`PushNotification`) ONLY when** — so vacation isn't spammed:
 - something is **RED** (backend down / broken), or
