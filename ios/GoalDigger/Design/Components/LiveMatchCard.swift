@@ -15,6 +15,7 @@ struct LiveMatchCard: View {
     var isPaused = false
 
     @State private var pulseOn = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private func scorerColumn(_ goals: [LiveMatchBrief.Scorer], alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 4) {
@@ -102,13 +103,15 @@ struct LiveMatchCard: View {
                         .foregroundColor(.warmWhite.opacity(0.8))
                 }
 
-                Spacer()
+                Spacer(minLength: 0)
                 if brief.detail != nil {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundColor(.hotRose)
                 }
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
 
             // Headline — the hook, bold
             Text(brief.headline)
@@ -121,7 +124,10 @@ struct LiveMatchCard: View {
             // minute order, under the scoreline the headline carries (Anton
             // 2026-10-27: "goalscorers per side", not one mixed list).
             if let scorers = brief.scorers, !scorers.isEmpty {
-                HStack(alignment: .top, spacing: 12) {
+                // One above the other at the accessibility sizes: side by side
+                // the names were cut to "Bukayo S…".
+                let columns = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+                columns {
                     scorerColumn(scorers.filter { $0.side != "away" }, alignment: .leading)
                     scorerColumn(scorers.filter { $0.side == "away" }, alignment: .trailing)
                 }

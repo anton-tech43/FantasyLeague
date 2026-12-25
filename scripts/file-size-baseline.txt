@@ -30,7 +30,7 @@
 484 ios/GoalDigger/Services/PlayerSlots.swift
 806 ios/GoalDigger/Views/Detail/ContentDetailView.swift
 825 ios/GoalDigger/Views/Feed/FeedView.swift
-787 ios/GoalDigger/Views/Matchday/MatchdayView.swift  # +1 on 2026-12-25: a page behind the result; +1 on 2026-11-10: matchday_action observer; +10: the favourite chip on Before; +24 on 2026-12-25: Ongoing and Before {next} during a match
+694 ios/GoalDigger/Views/Matchday/MatchdayView.swift  # MatchdayCard moved out on 2026-12-25
 472 ios/GoalDigger/Views/MyTurn/LingoView.swift
 530 ios/GoalDigger/Views/MyTurn/QuizView.swift  # +1 on 2026-11-10: matchday_action hook (review)
 944 ios/GoalDigger/Views/Settings/SettingsView.swift

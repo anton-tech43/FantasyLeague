@@ -9,7 +9,8 @@ Every SwiftUI screen, grouped by subfolder. `ios/GoalDigger/App/GoalDiggerApp.sw
 ## Feed
 - `Feed/FeedView.swift`: immersive full-screen cards, live box, notification banner, `FreshnessCard`; keyed on `appState.activeContext`.
 ## Matchday
-- `Matchday/MatchdayView.swift`: After and Before sections, `MatchdayCard` (also used by "Get to know"); After reads `cards.last_match`.
+- `Matchday/MatchdayView.swift`: After and Before sections; After reads `cards.last_match`.
+- `Matchday/MatchdayCard.swift`: the card shape for the result on After and "Get to know" on Before.
 - `Matchday/MatchdayView+Debug.swift`: DEBUG-only `LastMatchCard.debugSample` behind `-gdLastMatch`; no shipping code.
 - `Matchday/LiveMatchSheet.swift`: the match page behind the live card (Feed and Matchday; tap `ios/GoalDigger/Design/Components/LiveMatchCard.swift`), presented by `MainTabView` off `LiveBriefPoller.openMatch` so it outlives the card at the whistle. DEBUG `-gdLiveMatch` (sample match), `-gdLiveMatchOpen`.
 - `Matchday/ChampionsNightSection.swift`: "Champions League tonight" above After/Before (absent with no rows): each match's score or kick-off, its stat line and a bell (`ios/GoalDigger/Services/WatchBells.swift`); refreshes on appear and every 60 s while a match is on. DEBUG `-gdChampionsNight` (sample night), `-gdChampionsNightBell`, `-gdChampionsNightEnd`.

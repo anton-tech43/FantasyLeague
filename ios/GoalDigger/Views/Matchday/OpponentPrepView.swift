@@ -20,6 +20,7 @@ struct OpponentPrepView: View {
     /// The opponent quiz, hosted here over the card while a round of it is
     /// going and she has not stepped back.
     @State private var showingQuiz = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showingLesson = false
     /// The build that has had its chance. Until then a missing quiz may still
     /// be on its way, and the pre-match talk must not flash up in its place.
@@ -196,7 +197,7 @@ struct OpponentPrepView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .containerRelativeFrame(.vertical) { h, _ in h * MatchdayCard.beforeHeight }
+            .containerRelativeFrame(typeSize.isAccessibilitySize ? [] : .vertical) { h, _ in h * MatchdayCard.beforeHeight }
             .accessibilityLabel("Get to know \(club). Who they are, then a quiz on it.")
         }
     }
