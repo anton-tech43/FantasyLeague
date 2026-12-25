@@ -2,7 +2,7 @@
 // The line that is always there on the Live Activity (match-line.ts).
 
 import { assert, assertEquals, assertMatch } from "https://deno.land/std@0.177.0/testing/asserts.ts";
-import { fillNotes, type NotesInput } from "../match-watcher/match-notes.ts";
+import { fillNotes, type NotesInput, withNewGoal } from "../match-watcher/match-notes.ts";
 import type { StoredGoalEvent } from "./goal-push.ts";
 import { sideGoals } from "./last-match.ts";
 import { type MatchNow, matchLine, MAX_MATCH_LINE } from "./match-line.ts";
@@ -63,7 +63,7 @@ Deno.test("there is always a line: never empty, never too long, no stray value, 
     assert(!/undefined|null|NaN|\$\{|\bone points\b| {2}/.test(line), line);
     assert(!BANNED.some((b) => line.toLowerCase().includes(b)), line);
     // Over two games this score settles nothing.
-    if (s.twoLegs) assert(!/are in the|are out|win the trophy|only need one|miracle/.test(line), line);
+    if (s.twoLegs) assert(!/are in the|are out|win the trophy|only need one|miracle|pride|mountain|enjoy this|see this out/.test(line), line);
     assertEquals(matchLine(s), line);
   }
   assert(n > 50_000, String(n));
@@ -115,4 +115,27 @@ Deno.test("fillNotes: the take wins, the match line fills the rest, and another 
   assert(n.away && n.neutral && n.neutral !== "A take.");
   const old = new Map([["forest", facts({ seed: "99:forest", team: "Nottm Forest", opp: "Leeds", derby: true })]]);
   assertEquals(fillNotes({}, a, old), fillNotes({}, a, new Map()));
+});
+
+Deno.test("the update that brings a goal already talks about it, without a name", () => {
+  const a: NotesInput = {
+    fixtureId: 1, leagueId: 39, round: "Regular Season - 18", status: "2H", elapsed: 60,
+    home: { id: "palace", name: "Crystal Palace", goals: 1 }, away: { id: "forest", name: "Nottm Forest", goals: 1 },
+    events: [ev("home", 20)], detail: null,
+  };
+  const n = fillNotes({}, a, new Map());
+  assertMatch(n.home!, /were ahead|Level again/);
+  assertMatch(n.away!, /are level/);
+  // The scorer of the first goal is never given the second.
+  assert(!/Saka/.test(n.home! + n.away!));
+  assertEquals(withNewGoal([ev("home", 20)], 2, 1, 60).length, 1, "two missing: not guessed");
+  assertEquals(withNewGoal([ev("home", 20)], 0, 0, 60).length, 1, "a goal ruled out adds nothing");
+});
+
+Deno.test("extra time is not the last minutes until the last minutes", () => {
+  const s = { events: [ev("home", 20), ev("away", 30), ev("home", 40)], status: "ET" };
+  for (const seed of ["1:x", "2:x", "3:x"]) {
+    assert(!/Nearly there|not long left/.test(matchLine(now({ ...s, elapsed: 96, seed }))));
+    assertMatch(matchLine(now({ ...s, elapsed: 117, seed })), /Nearly there|not long left/);
+  }
 });

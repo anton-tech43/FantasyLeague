@@ -22,17 +22,28 @@ export interface NotesInput {
   detail: LiveDetail | null | undefined;
 }
 
+/// The feed lists a goal a minute or more after the score moves. Until then the
+/// goal is in the list without a name, so the update that brings the score has
+/// a line about the goal. Only when exactly one goal is missing.
+export function withNewGoal(events: StoredGoalEvent[] | null | undefined, home: number, away: number, elapsed: number | null): StoredGoalEvent[] {
+  const list = Array.isArray(events) ? events : [];
+  const h = home - list.filter((e) => e.side === "home").length, a = away - list.filter((e) => e.side === "away").length;
+  if (elapsed === null || h < 0 || a < 0 || h + a !== 1) return list;
+  return [...list, { side: h ? "home" : "away", player: null, minute: elapsed, extra: 99, isOwnGoal: false, isPenalty: false }];
+}
+
 /// Pure: the takes, with the match line wherever there is none. Neutral (she
 /// follows both, or neither) hears it from the home side; every line names
 /// the club it is about.
 export function fillNotes(takes: TakeNotes, a: NotesInput, facts: ReadonlyMap<string, PreSayContext>): TakeNotes {
   const twoLegs = parseRound(a.round, a.leagueId).stage !== 0 && !isSingleLegTie(a.leagueId, a.round);
+  const events = withNewGoal(a.events, a.home.goals, a.away.goals, a.elapsed);
   const line = (side: "home" | "away") => {
     const me = a[side], them = a[side === "home" ? "away" : "home"], seed = `${a.fixtureId}:${me.id}`;
     const f = facts.get(me.id);
     return matchLine({
       seed, status: a.status, elapsed: a.elapsed, team: me.name, opp: them.name, mine: me.goals, theirs: them.goals,
-      goals: sideGoals(a.events, side),
+      goals: sideGoals(events, side),
       reds: (a.detail?.events ?? []).filter((e) => e.kind === "red").map((e) => ({ ours: e.side === side, minute: e.minute })),
       twoLegs,
       // The page may already be about another game: facts for this one only.

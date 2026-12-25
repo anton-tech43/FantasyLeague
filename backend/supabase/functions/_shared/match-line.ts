@@ -83,6 +83,8 @@ function goalLines(s: MatchNow, goals: readonly SideGoal[]): string[] {
   const tally = name ? goals.filter((x) => !x.isOwnGoal && x.ours === g.ours && x.player === g.player).length : 0;
   const wasBehind = before.some((x) => x.mine < x.theirs), wasAhead = before.some((x) => x.mine > x.theirs);
   const early = g.minute <= 10 && goals.length === 1;
+  // Over two games "three down" on the night may still be ahead.
+  if (s.twoLegs && Math.abs(lead) >= 2 && tally < 2) return [];
   if (g.ours) {
     if (tally === 3) return [`That's a hat-trick for ${name}. Remember this one.`];
     if (tally === 2) return [`${name} has two now. Just keep giving him the ball.`, `Two for ${name}. He's in the mood today.`];
@@ -129,6 +131,7 @@ function redLines(s: MatchNow, freshOnly: boolean): string[] {
   const at = s.reds[0].minute;
   if (freshOnly && (at === null || minuteOf(s) - at > FRESH_MINUTES)) return [];
   const { team, opp } = s, lead = s.mine - s.theirs;
+  if (s.twoLegs) return [`${theirs ? opp : team} are down to ten men. That changes everything.`];
   if (theirs) {
     return lead > 0
       ? [`${opp} are down to ten men. ${team} should see this out.`]
@@ -139,7 +142,7 @@ function redLines(s: MatchNow, freshOnly: boolean): string[] {
   return lead > 0
     ? [`Ten men and still ahead. ${team} just have to hang on.`]
     : lead === 0
-    ? [`${team} are down to ten men. A draw would be a good result.`]
+    ? [`${team} are down to ten men. Staying level would be some effort.`]
     : [`Ten men and behind. That's a long way back for ${team}.`];
 }
 
@@ -327,7 +330,7 @@ export function matchLine(s: MatchNow): string {
   if (red.length && (redAt >= goalAt || !goal.length)) return variant(red);
   if (goal.length) return variant(goal);
 
-  if (min >= LATE_MINUTE && s.status !== "HT") {
+  if (min >= (s.status === "ET" ? 115 : LATE_MINUTE) && s.status !== "HT") {
     const late = fits(lateLines(s));
     if (late.length) return variant(late);
   }
