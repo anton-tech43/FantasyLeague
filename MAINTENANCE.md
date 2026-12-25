@@ -137,9 +137,10 @@ Goal: nothing user-visible states something out of date going into the weekend.
 4. **Store / hardcoded copy**: price is **free** (never £4.99 — it was never restored
    after the World Cup); season strings current. Fix copy that has a known-correct
    value; push anything ambiguous.
-5. **The World Championship is retired** (merged in d1e43e9; the countries have been
-   inactive since migration 079). A World Championship surface that still shows is a
-   bug to report, not data to refresh.
+5. **The World Championship is retired** (merged in d1e43e9, `CountryFollowing.isEnabled
+   = false` in `ios/GoalDigger/Models/Country.swift`; the countries have been inactive
+   since migration 079). A World Championship surface that still shows is a bug to
+   report, not data to refresh.
 
 ---
 
