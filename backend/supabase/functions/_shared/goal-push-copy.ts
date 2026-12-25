@@ -371,6 +371,7 @@ export const FT_COPY: Record<FtSituation, SituationCopy> = {
   cup_out: {
     body: ["Lost{how}.", "Beaten{how}."],
     say: [
+      "Out of the cup. That one stings.",
       "Gutted. Liked having a cup run.",
       "Bit gutted. We'll go again next season.",
       "Wanted a proper cup run this year.",
