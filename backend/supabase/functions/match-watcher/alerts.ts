@@ -225,8 +225,11 @@ export async function queueAlerts(ctx: TickCtx, fc: FixtureCtx): Promise<void> {
           supabase,
           reconcileGoalEvents(toStoredGoalEvents(events, homeApiId, awayApiId), homeGoals ?? 0, awayGoals ?? 0),
         );
-        fc.goalEventsStored = enriched.events;
-        if (side !== "both" && scorerLine === null && !waiting) {
+        // An unreadable feed never empties the stored list.
+        if (enriched.events.length > 0) fc.goalEventsStored = enriched.events;
+        // In stoppage time the next poll may read FT, and a waiting push is
+        // only sent while live: go now, without the name.
+        if (side !== "both" && scorerLine === null && !waiting && (elapsed ?? 0) < (status === "ET" ? 120 : 90)) {
           stateMarkers.push(`GOAL_WAIT:${score}:${side}`);
           console.log(`goal ${score} fixture=${fixtureId}: scorer not in events yet, push waits one tick`);
         } else {

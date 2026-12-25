@@ -10,7 +10,7 @@ import { formatMinute, type StoredGoalEvent } from "../_shared/goal-push.ts";
 import type { SideStats } from "../_shared/last-match.ts";
 
 interface StoredDetail {
-  at?: string;
+  stats_at?: string | null;
   api?: { home: number; away: number } | null;
   events?: Array<{ side: "home" | "away"; kind: string; player: string | null; minute: number | null; extra: number | null }>;
   stats?: { home?: SideStats; away?: SideStats } | null;
@@ -50,7 +50,7 @@ export function buildDetail(state: MatchDetailInput, nameOf: (id: string) => str
     .sort((a, b) => clock(a.e) - clock(b.e) || a.i - b.i)
     .map(({ e }) => ({ side: e.side, kind: e.kind, player: e.player, minute: e.kind.startsWith("shootout") ? "" : formatMinute(e.minute, e.extra) }));
 
-  const old = !!stored?.at && now.getTime() - Date.parse(stored.at) > STATS_MAX_AGE_MS;
+  const old = !!stored?.stats_at && now.getTime() - Date.parse(stored.stats_at) > STATS_MAX_AGE_MS;
   const h = old ? null : stored?.stats?.home, a = old ? null : stored?.stats?.away;
   // Both sides or nothing: a bar with one number on it says nothing.
   const pair = (k: keyof SideStats) =>

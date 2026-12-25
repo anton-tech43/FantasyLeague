@@ -38,6 +38,8 @@ export interface LiveDetail {
   api?: { home: number; away: number } | null;
   events: DetailEvent[];
   stats: { home: SideStats; away: SideStats } | null;
+  /// When `stats` was read: later polls without numbers keep the old ones.
+  stats_at?: string | null;
 }
 
 function kindOf(type: string, detail: string, comments: string): DetailKind | null {
@@ -106,6 +108,7 @@ export function parseLiveDetail(item: unknown, prior: LiveDetail | null, now: Da
     stats: hasStats
       ? { home: listedNullsAsZero(fx.statistics, homeId, home), away: listedNullsAsZero(fx.statistics, awayId, away) }
       : prior?.stats ?? null,
+    stats_at: hasStats ? now.toISOString() : prior?.stats_at ?? null,
   };
 }
 
